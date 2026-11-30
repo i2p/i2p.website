@@ -71,7 +71,9 @@ Firefox has its own proxy settings independent of the system, making it ideal fo
 
 1. Select **Manual proxy configuration**
 2. Enter the following:
-   - **HTTP Proxy**: `127.0.0.1` **Port**: `4444`
+   - **HTTP Proxy**: `127.0.0.1`
+   - **Port**: `4444`
+   - **Also use this proxy for HTTPS**: `Enable`
 3. Leave **SOCKS Host** empty (unless you specifically need SOCKS proxy)
 4. Check **Proxy DNS when using SOCKS** only if using SOCKS proxy
 5. Click **OK** to save
