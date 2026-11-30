@@ -9,7 +9,7 @@ aliases:
   - "/vi/htproxyports/"
 lastUpdated: "2025-10"
 accurateFor: "2.10.0"
-type: tài liệu
+type: docs
 ---
 
 Hướng dẫn này chỉ ra cách cấu hình các trình duyệt phổ biến để gửi lưu lượng truy cập qua HTTP proxy tích hợp sẵn của I2P. Hướng dẫn bao gồm Safari, Firefox và các trình duyệt Chrome/Chromium với các bước chi tiết từng bước.
@@ -70,10 +70,12 @@ Firefox có cài đặt proxy riêng độc lập với hệ thống, khiến n�
 ### Bước 1: Mở Cài đặt
 
 1. Chọn **Cấu hình proxy thủ công**
-2. Nhập thông tin sau:
-   - **HTTP Proxy**: `127.0.0.1` **Port**: `4444`
-3. Để trống **SOCKS Host** (trừ khi bạn cần dùng SOCKS proxy)
-4. Đánh dấu **Proxy DNS when using SOCKS** chỉ khi sử dụng SOCKS proxy
+2. Nhập các thông tin sau:
+   - **Proxy HTTP**: `127.0.0.1`
+   - **Cổng**: `4444`
+   - **Cũng dùng proxy này cho HTTPS**: `Enable`
+3. Để trống **SOCKS Host** (trừ khi cần riêng proxy SOCKS)
+4. Chỉ chọn **Proxy DNS khi dùng SOCKS** nếu đang dùng proxy SOCKS
 5. Nhấn **OK** để lưu
 
 ![Cấu hình Proxy thủ công trên Firefox](/images/guides/browser-config/accessi2p_5.png)

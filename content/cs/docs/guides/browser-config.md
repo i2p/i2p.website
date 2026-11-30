@@ -9,7 +9,7 @@ aliases:
   - "/cs/htproxyports/"
 lastUpdated: "2025-10"
 accurateFor: "2.10.0"
-type: dokumentace
+type: docs
 ---
 
 Tento průvodce ukazuje, jak nakonfigurovat běžné prohlížeče pro odesílání provozu přes vestavěnou HTTP proxy I2P. Pokrývá prohlížeče Safari, Firefox a Chrome/Chromium s podrobnými pokyny krok za krokem.
@@ -69,12 +69,14 @@ Firefox má vlastní nastavení proxy nezávislé na systému, což z něj čin�
 
 ### Krok 1: Otevřete Nastavení
 
-1. Vyberte **Ruční konfigurace proxy**
+1. Zvolte **Ruční konfigurace proxy**
 2. Zadejte následující:
-   - **HTTP Proxy**: `127.0.0.1` **Port**: `4444`
-3. Nechte **SOCKS Host** prázdné (pokud specificky nepotřebujete SOCKS proxy)
-4. Zaškrtněte **Proxy DNS when using SOCKS** pouze pokud používáte SOCKS proxy
-5. Klikněte na **OK** pro uložení
+   - **HTTP Proxy**: `127.0.0.1`
+   - **Port**: `4444`
+   - **Použít tuto proxy i pro HTTPS**: `Enable`
+3. Pole **SOCKS Host** ponechte prázdné (pokud SOCKS proxy výslovně nepotřebujete)
+4. Zaškrtněte **Proxy DNS při použití SOCKS** pouze v případě, že používáte SOCKS proxy
+5. Kliknutím na **OK** uložte
 
 ![Ruční konfigurace proxy ve Firefoxu](/images/guides/browser-config/accessi2p_5.png)
 

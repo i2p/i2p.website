@@ -69,11 +69,13 @@ Firefox, sistemden bağımsız kendi proxy ayarlarına sahiptir, bu da onu özel
 
 ### Adım 1: Ayarları Açın
 
-1. **Manuel vekil sunucu yapılandırması**'nı seçin
+1. **Manuel proxy yapılandırması** seçeneğini seçin
 2. Aşağıdakileri girin:
-   - **HTTP Proxy**: `127.0.0.1` **Port**: `4444`
-3. **SOCKS Host** alanını boş bırakın (özellikle SOCKS proxy'ye ihtiyacınız olmadığı sürece)
-4. Yalnızca SOCKS proxy kullanıyorsanız **Proxy DNS when using SOCKS** seçeneğini işaretleyin
+   - **HTTP Proxy**: `127.0.0.1`
+   - **Port**: `4444`
+   - **Bu proxy'yi HTTPS için de kullan**: `Enable`
+3. **SOCKS Host** alanını boş bırakın (özellikle SOCKS proxy'ye ihtiyacınız yoksa)
+4. **SOCKS kullanırken DNS'i proxy'le** seçeneğini yalnızca SOCKS proxy kullanıyorsanız işaretleyin
 5. Kaydetmek için **Tamam**'a tıklayın
 
 ![Firefox Manuel Proxy Yapılandırması](/images/guides/browser-config/accessi2p_5.png)

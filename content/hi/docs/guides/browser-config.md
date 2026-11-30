@@ -9,7 +9,7 @@ aliases:
   - "/hi/htproxyports/"
 lastUpdated: "2025-10"
 accurateFor: "2.10.0"
-type: दस्तावेज़
+type: docs
 ---
 
 यह गाइड दर्शाती है कि सामान्य ब्राउज़रों को I2P के built‑in HTTP proxy के माध्यम से ट्रैफ़िक भेजने के लिए कैसे कॉन्फ़िगर करें। इसमें Safari, Firefox, और Chrome/Chromium ब्राउज़रों के लिए विस्तृत चरण-दर-चरण निर्देश शामिल हैं।
@@ -69,11 +69,13 @@ Firefox के पास सिस्टम से स्वतंत्र अ�
 
 ### चरण 1: सेटिंग्स खोलें
 
-1. **Manual proxy configuration** चुनें
+1. **मैन्युअल प्रॉक्सी कॉन्फ़िगरेशन** चुनें
 2. निम्नलिखित दर्ज करें:
-   - **HTTP Proxy**: `127.0.0.1` **Port**: `4444`
-3. **SOCKS Host** को खाली छोड़ें (जब तक कि आपको विशेष रूप से SOCKS proxy की आवश्यकता न हो)
-4. **Proxy DNS when using SOCKS** को केवल तभी चेक करें जब SOCKS proxy का उपयोग कर रहे हों
+   - **HTTP प्रॉक्सी**: `127.0.0.1`
+   - **पोर्ट**: `4444`
+   - **HTTPS के लिए भी इस प्रॉक्सी का उपयोग करें**: `Enable`
+3. **SOCKS Host** खाली छोड़ें (जब तक कि आपको विशेष रूप से SOCKS प्रॉक्सी की आवश्यकता न हो)
+4. **SOCKS** प्रॉक्सी का उपयोग करते समय ही **Proxy DNS when using SOCKS** चुनें
 5. सहेजने के लिए **OK** पर क्लिक करें
 
 ![Firefox Manual Proxy Configuration](/images/guides/browser-config/accessi2p_5.png)

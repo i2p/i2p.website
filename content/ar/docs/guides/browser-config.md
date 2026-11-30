@@ -69,12 +69,14 @@ type: docs
 
 ### الخطوة 1: افتح الإعدادات
 
-1. اختر **إعداد البروكسي يدوياً**
+1. اختر **إعداد proxy اليدوي**
 2. أدخل ما يلي:
-   - **HTTP Proxy**: `127.0.0.1` **Port**: `4444`
-3. اترك **SOCKS Host** فارغاً (إلا إذا كنت تحتاج بروكسي SOCKS تحديداً)
-4. حدد **Proxy DNS when using SOCKS** فقط إذا كنت تستخدم بروكسي SOCKS
-5. انقر **OK** للحفظ
+   - **HTTP Proxy**: `127.0.0.1`
+   - **المنفذ**: `4444`
+   - **استخدام هذا proxy لـ HTTPS أيضًا**: `Enable`
+3. اترك **SOCKS Host** فارغًا (ما لم تكن بحاجة إلى SOCKS proxy تحديدًا)
+4. حدّد **Proxy DNS عند استخدام SOCKS** فقط إذا كنت تستخدم SOCKS proxy
+5. انقر على **OK** للحفظ
 
 ![إعداد الوكيل اليدوي في Firefox](/images/guides/browser-config/accessi2p_5.png)
 
