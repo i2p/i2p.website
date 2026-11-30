@@ -295,5 +295,137 @@
     "segments": 3,
     "cache_hits": 3,
     "cache_misses": 0
+  },
+  {
+    "timestamp": "2026-11-30T18:39:12.527200Z",
+    "source": "/home/runner/work/i2p.website/i2p.website/content/en/docs/api/samv3.md",
+    "target": "/home/runner/work/i2p.website/i2p.website/content/hi/docs/api/samv3.md",
+    "source_lang": "en",
+    "target_lang": "hi",
+    "model": "deepseek/deepseek-v4.1-flash-1017",
+    "segments": 305,
+    "cache_hits": 305,
+    "cache_misses": 0
+  },
+  {
+    "timestamp": "2026-11-30T18:39:12.719214Z",
+    "source": "/home/runner/work/i2p.website/i2p.website/content/en/docs/api/samv3.md",
+    "target": "/home/runner/work/i2p.website/i2p.website/content/pt/docs/api/samv3.md",
+    "source_lang": "en",
+    "target_lang": "pt",
+    "model": "deepseek/deepseek-v4.1-flash-1017",
+    "segments": 305,
+    "cache_hits": 305,
+    "cache_misses": 0
+  },
+  {
+    "timestamp": "2026-11-30T18:39:12.759728Z",
+    "source": "/home/runner/work/i2p.website/i2p.website/content/en/docs/api/samv3.md",
+    "target": "/home/runner/work/i2p.website/i2p.website/content/cs/docs/api/samv3.md",
+    "source_lang": "en",
+    "target_lang": "cs",
+    "model": "deepseek/deepseek-v4.1-flash-1017",
+    "segments": 305,
+    "cache_hits": 305,
+    "cache_misses": 0
+  },
+  {
+    "timestamp": "2026-11-30T18:39:12.798330Z",
+    "source": "/home/runner/work/i2p.website/i2p.website/content/en/docs/api/samv3.md",
+    "target": "/home/runner/work/i2p.website/i2p.website/content/vi/docs/api/samv3.md",
+    "source_lang": "en",
+    "target_lang": "vi",
+    "model": "deepseek/deepseek-v4.1-flash-1017",
+    "segments": 305,
+    "cache_hits": 305,
+    "cache_misses": 0
+  },
+  {
+    "timestamp": "2026-11-30T18:39:12.873614Z",
+    "source": "/home/runner/work/i2p.website/i2p.website/content/en/docs/api/samv3.md",
+    "target": "/home/runner/work/i2p.website/i2p.website/content/ru/docs/api/samv3.md",
+    "source_lang": "en",
+    "target_lang": "ru",
+    "model": "deepseek/deepseek-v4.1-flash-1017",
+    "segments": 305,
+    "cache_hits": 305,
+    "cache_misses": 0
+  },
+  {
+    "timestamp": "2026-11-30T18:39:12.885144Z",
+    "source": "/home/runner/work/i2p.website/i2p.website/content/en/docs/api/samv3.md",
+    "target": "/home/runner/work/i2p.website/i2p.website/content/ar/docs/api/samv3.md",
+    "source_lang": "en",
+    "target_lang": "ar",
+    "model": "deepseek/deepseek-v4.1-flash-1017",
+    "segments": 305,
+    "cache_hits": 305,
+    "cache_misses": 0
+  },
+  {
+    "timestamp": "2026-11-30T18:39:12.920925Z",
+    "source": "/home/runner/work/i2p.website/i2p.website/content/en/docs/api/samv3.md",
+    "target": "/home/runner/work/i2p.website/i2p.website/content/es/docs/api/samv3.md",
+    "source_lang": "en",
+    "target_lang": "es",
+    "model": "deepseek/deepseek-v4.1-flash-1017",
+    "segments": 305,
+    "cache_hits": 305,
+    "cache_misses": 0
+  },
+  {
+    "timestamp": "2026-11-30T18:39:12.922042Z",
+    "source": "/home/runner/work/i2p.website/i2p.website/content/en/docs/api/samv3.md",
+    "target": "/home/runner/work/i2p.website/i2p.website/content/zh/docs/api/samv3.md",
+    "source_lang": "en",
+    "target_lang": "zh",
+    "model": "deepseek/deepseek-v4.1-flash-1017",
+    "segments": 305,
+    "cache_hits": 305,
+    "cache_misses": 0
+  },
+  {
+    "timestamp": "2026-11-30T18:39:12.952062Z",
+    "source": "/home/runner/work/i2p.website/i2p.website/content/en/docs/api/samv3.md",
+    "target": "/home/runner/work/i2p.website/i2p.website/content/fr/docs/api/samv3.md",
+    "source_lang": "en",
+    "target_lang": "fr",
+    "model": "deepseek/deepseek-v4.1-flash-1017",
+    "segments": 305,
+    "cache_hits": 305,
+    "cache_misses": 0
+  },
+  {
+    "timestamp": "2026-11-30T18:39:12.984730Z",
+    "source": "/home/runner/work/i2p.website/i2p.website/content/en/docs/api/samv3.md",
+    "target": "/home/runner/work/i2p.website/i2p.website/content/tr/docs/api/samv3.md",
+    "source_lang": "en",
+    "target_lang": "tr",
+    "model": "deepseek/deepseek-v4.1-flash-1017",
+    "segments": 305,
+    "cache_hits": 305,
+    "cache_misses": 0
+  },
+  {
+    "timestamp": "2026-11-30T18:39:13.002926Z",
+    "source": "/home/runner/work/i2p.website/i2p.website/content/en/docs/api/samv3.md",
+    "target": "/home/runner/work/i2p.website/i2p.website/content/ko/docs/api/samv3.md",
+    "source_lang": "en",
+    "target_lang": "ko",
+    "model": "deepseek/deepseek-v4.1-flash-1017",
+    "segments": 305,
+    "cache_hits": 305,
+    "cache_misses": 0
+  },
+  {
+    "timestamp": "2026-11-30T18:39:13.014815Z",
+    "source": "/home/runner/work/i2p.website/i2p.website/content/en/docs/api/samv3.md",
+    "target": "/home/runner/work/i2p.website/i2p.website/content/de/docs/api/samv3.md",
+    "source_lang": "en",
+    "target_lang": "de",
+    "model": "deepseek/deepseek-v4.1-flash-1017",
+    "segments": 305,
+    "cache_hits": 305,
+    "cache_misses": 0
   }
 ]
