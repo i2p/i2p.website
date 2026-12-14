@@ -559,5 +559,137 @@
     "segments": 59,
     "cache_hits": 58,
     "cache_misses": 1
+  },
+  {
+    "timestamp": "2026-12-14T14:56:31.891266Z",
+    "source": "/home/runner/work/i2p.website/i2p.website/content/en/docs/api/streaming.md",
+    "target": "/home/runner/work/i2p.website/i2p.website/content/de/docs/api/streaming.md",
+    "source_lang": "en",
+    "target_lang": "de",
+    "model": "deepseek/deepseek-v4.1-flash-1017",
+    "segments": 77,
+    "cache_hits": 77,
+    "cache_misses": 0
+  },
+  {
+    "timestamp": "2026-12-14T14:56:32.014722Z",
+    "source": "/home/runner/work/i2p.website/i2p.website/content/en/docs/api/streaming.md",
+    "target": "/home/runner/work/i2p.website/i2p.website/content/zh/docs/api/streaming.md",
+    "source_lang": "en",
+    "target_lang": "zh",
+    "model": "deepseek/deepseek-v4.1-flash-1017",
+    "segments": 77,
+    "cache_hits": 77,
+    "cache_misses": 0
+  },
+  {
+    "timestamp": "2026-12-14T14:56:32.019161Z",
+    "source": "/home/runner/work/i2p.website/i2p.website/content/en/docs/api/streaming.md",
+    "target": "/home/runner/work/i2p.website/i2p.website/content/es/docs/api/streaming.md",
+    "source_lang": "en",
+    "target_lang": "es",
+    "model": "deepseek/deepseek-v4.1-flash-1017",
+    "segments": 77,
+    "cache_hits": 77,
+    "cache_misses": 0
+  },
+  {
+    "timestamp": "2026-12-14T14:56:32.058258Z",
+    "source": "/home/runner/work/i2p.website/i2p.website/content/en/docs/api/streaming.md",
+    "target": "/home/runner/work/i2p.website/i2p.website/content/pt/docs/api/streaming.md",
+    "source_lang": "en",
+    "target_lang": "pt",
+    "model": "deepseek/deepseek-v4.1-flash-1017",
+    "segments": 77,
+    "cache_hits": 77,
+    "cache_misses": 0
+  },
+  {
+    "timestamp": "2026-12-14T14:56:32.175792Z",
+    "source": "/home/runner/work/i2p.website/i2p.website/content/en/docs/api/streaming.md",
+    "target": "/home/runner/work/i2p.website/i2p.website/content/vi/docs/api/streaming.md",
+    "source_lang": "en",
+    "target_lang": "vi",
+    "model": "deepseek/deepseek-v4.1-flash-1017",
+    "segments": 77,
+    "cache_hits": 77,
+    "cache_misses": 0
+  },
+  {
+    "timestamp": "2026-12-14T14:56:32.321676Z",
+    "source": "/home/runner/work/i2p.website/i2p.website/content/en/docs/api/streaming.md",
+    "target": "/home/runner/work/i2p.website/i2p.website/content/hi/docs/api/streaming.md",
+    "source_lang": "en",
+    "target_lang": "hi",
+    "model": "deepseek/deepseek-v4.1-flash-1017",
+    "segments": 77,
+    "cache_hits": 77,
+    "cache_misses": 0
+  },
+  {
+    "timestamp": "2026-12-14T14:56:32.331848Z",
+    "source": "/home/runner/work/i2p.website/i2p.website/content/en/docs/api/streaming.md",
+    "target": "/home/runner/work/i2p.website/i2p.website/content/tr/docs/api/streaming.md",
+    "source_lang": "en",
+    "target_lang": "tr",
+    "model": "deepseek/deepseek-v4.1-flash-1017",
+    "segments": 77,
+    "cache_hits": 77,
+    "cache_misses": 0
+  },
+  {
+    "timestamp": "2026-12-14T14:56:32.367117Z",
+    "source": "/home/runner/work/i2p.website/i2p.website/content/en/docs/api/streaming.md",
+    "target": "/home/runner/work/i2p.website/i2p.website/content/ar/docs/api/streaming.md",
+    "source_lang": "en",
+    "target_lang": "ar",
+    "model": "deepseek/deepseek-v4.1-flash-1017",
+    "segments": 77,
+    "cache_hits": 77,
+    "cache_misses": 0
+  },
+  {
+    "timestamp": "2026-12-14T14:56:32.444926Z",
+    "source": "/home/runner/work/i2p.website/i2p.website/content/en/docs/api/streaming.md",
+    "target": "/home/runner/work/i2p.website/i2p.website/content/cs/docs/api/streaming.md",
+    "source_lang": "en",
+    "target_lang": "cs",
+    "model": "deepseek/deepseek-v4.1-flash-1017",
+    "segments": 77,
+    "cache_hits": 77,
+    "cache_misses": 0
+  },
+  {
+    "timestamp": "2026-12-14T14:56:32.487096Z",
+    "source": "/home/runner/work/i2p.website/i2p.website/content/en/docs/api/streaming.md",
+    "target": "/home/runner/work/i2p.website/i2p.website/content/ko/docs/api/streaming.md",
+    "source_lang": "en",
+    "target_lang": "ko",
+    "model": "deepseek/deepseek-v4.1-flash-1017",
+    "segments": 77,
+    "cache_hits": 77,
+    "cache_misses": 0
+  },
+  {
+    "timestamp": "2026-12-14T14:56:32.506607Z",
+    "source": "/home/runner/work/i2p.website/i2p.website/content/en/docs/api/streaming.md",
+    "target": "/home/runner/work/i2p.website/i2p.website/content/ru/docs/api/streaming.md",
+    "source_lang": "en",
+    "target_lang": "ru",
+    "model": "deepseek/deepseek-v4.1-flash-1017",
+    "segments": 77,
+    "cache_hits": 77,
+    "cache_misses": 0
+  },
+  {
+    "timestamp": "2026-12-14T14:56:32.512986Z",
+    "source": "/home/runner/work/i2p.website/i2p.website/content/en/docs/api/streaming.md",
+    "target": "/home/runner/work/i2p.website/i2p.website/content/fr/docs/api/streaming.md",
+    "source_lang": "en",
+    "target_lang": "fr",
+    "model": "deepseek/deepseek-v4.1-flash-1017",
+    "segments": 77,
+    "cache_hits": 77,
+    "cache_misses": 0
   }
 ]

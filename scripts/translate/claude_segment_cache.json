@@ -19715,8 +19715,1318 @@
       "file_hash": "b06736b9513ccf8e4ef6ba0ecc2c4cdc96aed48cde9a181216b431f9ae2a063a"
     },
     "en/docs/api/streaming.md": {
-      "segments": {},
-      "file_hash": "9c049a8f53973d2881274d3ba39ff9ffa4d81782db33cb6dbacf0cecadc398f5"
+      "segments": {
+        "fm_title": {
+          "source_hash": "c0e341330e34e9c9",
+          "translations": {
+            "zh": "Streaming Protocol",
+            "es": "Streaming Protocol",
+            "ko": "Streaming Protocol",
+            "ru": "Streaming Protocol",
+            "cs": "Streaming Protocol",
+            "de": "Streaming Protocol",
+            "fr": "Streaming Protocol",
+            "tr": "Streaming Protocol",
+            "vi": "Streaming Protocol",
+            "hi": "Streaming Protocol",
+            "ar": "Streaming Protocol",
+            "pt": "Streaming Protocol"
+          }
+        },
+        "fm_description": {
+          "source_hash": "994f3504704bcfa7",
+          "translations": {
+            "zh": "TCP-like transport used by most I2P applications",
+            "es": "TCP-like transport used by most I2P applications",
+            "ko": "TCP-like transport used by most I2P applications",
+            "ru": "TCP-like transport used by most I2P applications",
+            "cs": "TCP-like transport used by most I2P applications",
+            "de": "TCP-like transport used by most I2P applications",
+            "fr": "TCP-like transport used by most I2P applications",
+            "tr": "TCP-like transport used by most I2P applications",
+            "vi": "TCP-like transport used by most I2P applications",
+            "hi": "TCP-like transport used by most I2P applications",
+            "ar": "TCP-like transport used by most I2P applications",
+            "pt": "TCP-like transport used by most I2P applications"
+          }
+        },
+        "h2_001": {
+          "source_hash": "d96627b7641bfb3e",
+          "translations": {
+            "zh": "概述 {#overview}",
+            "es": "Overview",
+            "ko": "Overview",
+            "ru": "Overview",
+            "cs": "Overview",
+            "de": "Overview",
+            "fr": "Overview",
+            "tr": "Overview",
+            "vi": "Overview",
+            "hi": "Overview",
+            "ar": "Overview",
+            "pt": "Overview"
+          }
+        },
+        "p_001": {
+          "source_hash": "058e3ce3dfc85a4b",
+          "translations": {
+            "zh": "streaming库在技术上属于\"应用\"层的一部分，因为它不是核心router功能。但在实际应用中，它为几乎所有现有的I2P应用程序提供了重要功能，通过在I2P上提供类似TCP的流，并允许现有应用程序轻松移植到I2P。用于客户端通信的另一个端到端传输库是[datagram库](/docs/specs/datagrams)。",
+            "es": "The **I2P Streaming Library** provides reliable, in-order, authenticated transport over I2P’s message layer, similar to **TCP over IP**.   It sits above the [I2CP protocol](/docs/specs/i2cp/) and is used by nearly all interactive I2P applications, including HTTP proxies, IRC, BitTorrent, and email.",
+            "ko": "The **I2P Streaming Library** provides reliable, in-order, authenticated transport over I2P’s message layer, similar to **TCP over IP**.   It sits above the [I2CP protocol](/docs/specs/i2cp/) and is used by nearly all interactive I2P applications, including HTTP proxies, IRC, BitTorrent, and email.",
+            "ru": "The **I2P Streaming Library** provides reliable, in-order, authenticated transport over I2P’s message layer, similar to **TCP over IP**.   It sits above the [I2CP protocol](/docs/specs/i2cp/) and is used by nearly all interactive I2P applications, including HTTP proxies, IRC, BitTorrent, and email.",
+            "cs": "The **I2P Streaming Library** provides reliable, in-order, authenticated transport over I2P’s message layer, similar to **TCP over IP**.   It sits above the [I2CP protocol](/docs/specs/i2cp/) and is used by nearly all interactive I2P applications, including HTTP proxies, IRC, BitTorrent, and email.",
+            "de": "The **I2P Streaming Library** provides reliable, in-order, authenticated transport over I2P’s message layer, similar to **TCP over IP**.   It sits above the [I2CP protocol](/docs/specs/i2cp/) and is used by nearly all interactive I2P applications, including HTTP proxies, IRC, BitTorrent, and email.",
+            "fr": "The **I2P Streaming Library** provides reliable, in-order, authenticated transport over I2P’s message layer, similar to **TCP over IP**.   It sits above the [I2CP protocol](/docs/specs/i2cp/) and is used by nearly all interactive I2P applications, including HTTP proxies, IRC, BitTorrent, and email.",
+            "tr": "The **I2P Streaming Library** provides reliable, in-order, authenticated transport over I2P’s message layer, similar to **TCP over IP**.   It sits above the [I2CP protocol](/docs/specs/i2cp/) and is used by nearly all interactive I2P applications, including HTTP proxies, IRC, BitTorrent, and email.",
+            "vi": "The **I2P Streaming Library** provides reliable, in-order, authenticated transport over I2P’s message layer, similar to **TCP over IP**.   It sits above the [I2CP protocol](/docs/specs/i2cp/) and is used by nearly all interactive I2P applications, including HTTP proxies, IRC, BitTorrent, and email.",
+            "hi": "The **I2P Streaming Library** provides reliable, in-order, authenticated transport over I2P’s message layer, similar to **TCP over IP**.   It sits above the [I2CP protocol](/docs/specs/i2cp/) and is used by nearly all interactive I2P applications, including HTTP proxies, IRC, BitTorrent, and email.",
+            "ar": "The **I2P Streaming Library** provides reliable, in-order, authenticated transport over I2P’s message layer, similar to **TCP over IP**.   It sits above the [I2CP protocol](/docs/specs/i2cp/) and is used by nearly all interactive I2P applications, including HTTP proxies, IRC, BitTorrent, and email.",
+            "pt": "The **I2P Streaming Library** provides reliable, in-order, authenticated transport over I2P’s message layer, similar to **TCP over IP**.   It sits above the [I2CP protocol](/docs/specs/i2cp/) and is used by nearly all interactive I2P applications, including HTTP proxies, IRC, BitTorrent, and email."
+          }
+        },
+        "p_002": {
+          "source_hash": "9676f866ea0c3fdc",
+          "translations": {
+            "zh": "流传输库是基于核心 [I2CP API](/docs/specs/i2cp) 之上的一层，它允许在不可靠、无序且未认证的消息层上实现可靠、有序且经过认证的消息流。就像 TCP 与 IP 的关系一样，这种流传输功能有一系列可用的权衡和优化选项，但与其将该功能嵌入到基础 I2P 代码中，不如将其分离到独立的库中，这样既可以保持类 TCP 复杂性的分离，也允许实现替代的优化实现。",
+            "es": "This design enables small HTTP requests and responses to complete in a single round-trip.   A SYN packet may carry the request payload, while the responder’s SYN/ACK/FIN may contain the full response body.",
+            "ko": "This design enables small HTTP requests and responses to complete in a single round-trip.   A SYN packet may carry the request payload, while the responder’s SYN/ACK/FIN may contain the full response body.",
+            "ru": "This design enables small HTTP requests and responses to complete in a single round-trip.   A SYN packet may carry the request payload, while the responder’s SYN/ACK/FIN may contain the full response body.",
+            "cs": "This design enables small HTTP requests and responses to complete in a single round-trip.   A SYN packet may carry the request payload, while the responder’s SYN/ACK/FIN may contain the full response body.",
+            "de": "This design enables small HTTP requests and responses to complete in a single round-trip.   A SYN packet may carry the request payload, while the responder’s SYN/ACK/FIN may contain the full response body.",
+            "fr": "This design enables small HTTP requests and responses to complete in a single round-trip.   A SYN packet may carry the request payload, while the responder’s SYN/ACK/FIN may contain the full response body.",
+            "tr": "This design enables small HTTP requests and responses to complete in a single round-trip.   A SYN packet may carry the request payload, while the responder’s SYN/ACK/FIN may contain the full response body.",
+            "vi": "This design enables small HTTP requests and responses to complete in a single round-trip.   A SYN packet may carry the request payload, while the responder’s SYN/ACK/FIN may contain the full response body.",
+            "hi": "This design enables small HTTP requests and responses to complete in a single round-trip.   A SYN packet may carry the request payload, while the responder’s SYN/ACK/FIN may contain the full response body.",
+            "ar": "This design enables small HTTP requests and responses to complete in a single round-trip.   A SYN packet may carry the request payload, while the responder’s SYN/ACK/FIN may contain the full response body.",
+            "pt": "This design enables small HTTP requests and responses to complete in a single round-trip.   A SYN packet may carry the request payload, while the responder’s SYN/ACK/FIN may contain the full response body."
+          }
+        },
+        "p_003": {
+          "source_hash": "059c78bf47f32dd7",
+          "translations": {
+            "zh": "考虑到消息的相对高成本，streaming library 的消息调度和传递协议已经过优化，允许传递的单个消息包含尽可能多的可用信息。例如，通过 streaming library 代理的小型 HTTP 事务可以在单次往返中完成 - 第一个消息捆绑了 SYN、FIN 和小型 HTTP 请求负载，而回复则捆绑了 SYN、FIN、ACK 和 HTTP 响应负载。虽然必须传输额外的 ACK 来告知 HTTP 服务器已收到 SYN/FIN/ACK，但本地 HTTP 代理通常可以立即向浏览器传递完整响应。",
+            "es": "---",
+            "ko": "---",
+            "ru": "---",
+            "cs": "---",
+            "de": "---",
+            "fr": "---",
+            "tr": "---",
+            "vi": "---",
+            "hi": "---",
+            "ar": "---",
+            "pt": "---"
+          }
+        },
+        "p_004": {
+          "source_hash": "3df31c403d919717",
+          "translations": {
+            "zh": "流媒体库与TCP的抽象非常相似，具有滑动窗口、拥塞控制算法（包括慢启动和拥塞避免）以及常规数据包行为（ACK、SYN、FIN、RST、rto计算等）。",
+            "es": "The Java streaming API mirrors standard Java socket programming:",
+            "ko": "The Java streaming API mirrors standard Java socket programming:",
+            "ru": "The Java streaming API mirrors standard Java socket programming:",
+            "cs": "The Java streaming API mirrors standard Java socket programming:",
+            "de": "The Java streaming API mirrors standard Java socket programming:",
+            "fr": "The Java streaming API mirrors standard Java socket programming:",
+            "tr": "The Java streaming API mirrors standard Java socket programming:",
+            "vi": "The Java streaming API mirrors standard Java socket programming:",
+            "hi": "The Java streaming API mirrors standard Java socket programming:",
+            "ar": "The Java streaming API mirrors standard Java socket programming:",
+            "pt": "The Java streaming API mirrors standard Java socket programming:"
+          }
+        },
+        "p_005": {
+          "source_hash": "d3d518c618c16b58",
+          "translations": {
+            "zh": "流媒体库是一个针对 I2P 网络操作优化的强大库。它具有单阶段设置，并包含完整的窗口化实现。",
+            "es": "Full Javadocs are available from the I2P router console or [here](/docs/specs/streaming/).",
+            "ko": "Full Javadocs are available from the I2P router console or [here](/docs/specs/streaming/).",
+            "ru": "Full Javadocs are available from the I2P router console or [here](/docs/specs/streaming/).",
+            "cs": "Full Javadocs are available from the I2P router console or [here](/docs/specs/streaming/).",
+            "de": "Full Javadocs are available from the I2P router console or [here](/docs/specs/streaming/).",
+            "fr": "Full Javadocs are available from the I2P router console or [here](/docs/specs/streaming/).",
+            "tr": "Full Javadocs are available from the I2P router console or [here](/docs/specs/streaming/).",
+            "vi": "Full Javadocs are available from the I2P router console or [here](/docs/specs/streaming/).",
+            "hi": "Full Javadocs are available from the I2P router console or [here](/docs/specs/streaming/).",
+            "ar": "Full Javadocs are available from the I2P router console or [here](/docs/specs/streaming/).",
+            "pt": "Full Javadocs are available from the I2P router console or [here](/docs/specs/streaming/)."
+          }
+        },
+        "h2_002": {
+          "source_hash": "d4152f1025dc0389",
+          "translations": {
+            "zh": "API {#api}",
+            "es": "API Basics",
+            "ko": "API Basics",
+            "ru": "API Basics",
+            "cs": "API Basics",
+            "de": "API Basics",
+            "fr": "API Basics",
+            "tr": "API Basics",
+            "vi": "API Basics",
+            "hi": "API Basics",
+            "ar": "API Basics",
+            "pt": "API Basics"
+          }
+        },
+        "p_006": {
+          "source_hash": "6704152aa4b157c9",
+          "translations": {
+            "zh": "流媒体库API为Java应用程序提供了标准的套接字范式。底层的[I2CP](/docs/specs/i2cp) API完全被隐藏，除了应用程序可以通过流媒体库传递[I2CP参数](/docs/specs/i2cp#options)给I2CP解释。",
+            "es": "---",
+            "ko": "---",
+            "ru": "---",
+            "cs": "---",
+            "de": "---",
+            "fr": "---",
+            "tr": "---",
+            "vi": "---",
+            "hi": "---",
+            "ar": "---",
+            "pt": "---"
+          }
+        },
+        "p_007": {
+          "source_hash": "cb5d003034a5de2b",
+          "translations": {
+            "zh": "streaming lib 的标准接口是应用程序使用 I2PSocketManagerFactory 来创建 I2PSocketManager。然后应用程序向 socket 管理器请求一个 I2PSession，这将通过 [I2CP](/docs/specs/i2cp) 建立与 router 的连接。然后应用程序可以通过 I2PSocket 建立连接或通过 I2PServerSocket 接收连接。",
+            "es": "You can pass configuration properties when creating a socket manager via:",
+            "ko": "You can pass configuration properties when creating a socket manager via:",
+            "ru": "You can pass configuration properties when creating a socket manager via:",
+            "cs": "You can pass configuration properties when creating a socket manager via:",
+            "de": "You can pass configuration properties when creating a socket manager via:",
+            "fr": "You can pass configuration properties when creating a socket manager via:",
+            "tr": "You can pass configuration properties when creating a socket manager via:",
+            "vi": "You can pass configuration properties when creating a socket manager via:",
+            "hi": "You can pass configuration properties when creating a socket manager via:",
+            "ar": "You can pass configuration properties when creating a socket manager via:",
+            "pt": "You can pass configuration properties when creating a socket manager via:"
+          }
+        },
+        "p_008": {
+          "source_hash": "f8b1987d8f22c795",
+          "translations": {
+            "zh": "关于良好的使用示例，请参见 i2psnark 代码。",
+            "es": "Newer features since version 0.9.4 include reject log suppression, DSA list support (0.9.21), and mandatory protocol enforcement (0.9.36).   Routers since 2.10.0 include post-quantum hybrid encryption (ML-KEM + X25519) at the transport layer.",
+            "ko": "Newer features since version 0.9.4 include reject log suppression, DSA list support (0.9.21), and mandatory protocol enforcement (0.9.36).   Routers since 2.10.0 include post-quantum hybrid encryption (ML-KEM + X25519) at the transport layer.",
+            "ru": "Newer features since version 0.9.4 include reject log suppression, DSA list support (0.9.21), and mandatory protocol enforcement (0.9.36).   Routers since 2.10.0 include post-quantum hybrid encryption (ML-KEM + X25519) at the transport layer.",
+            "cs": "Newer features since version 0.9.4 include reject log suppression, DSA list support (0.9.21), and mandatory protocol enforcement (0.9.36).   Routers since 2.10.0 include post-quantum hybrid encryption (ML-KEM + X25519) at the transport layer.",
+            "de": "Newer features since version 0.9.4 include reject log suppression, DSA list support (0.9.21), and mandatory protocol enforcement (0.9.36).   Routers since 2.10.0 include post-quantum hybrid encryption (ML-KEM + X25519) at the transport layer.",
+            "fr": "Newer features since version 0.9.4 include reject log suppression, DSA list support (0.9.21), and mandatory protocol enforcement (0.9.36).   Routers since 2.10.0 include post-quantum hybrid encryption (ML-KEM + X25519) at the transport layer.",
+            "tr": "Newer features since version 0.9.4 include reject log suppression, DSA list support (0.9.21), and mandatory protocol enforcement (0.9.36).   Routers since 2.10.0 include post-quantum hybrid encryption (ML-KEM + X25519) at the transport layer.",
+            "vi": "Newer features since version 0.9.4 include reject log suppression, DSA list support (0.9.21), and mandatory protocol enforcement (0.9.36).   Routers since 2.10.0 include post-quantum hybrid encryption (ML-KEM + X25519) at the transport layer.",
+            "hi": "Newer features since version 0.9.4 include reject log suppression, DSA list support (0.9.21), and mandatory protocol enforcement (0.9.36).   Routers since 2.10.0 include post-quantum hybrid encryption (ML-KEM + X25519) at the transport layer.",
+            "ar": "Newer features since version 0.9.4 include reject log suppression, DSA list support (0.9.21), and mandatory protocol enforcement (0.9.36).   Routers since 2.10.0 include post-quantum hybrid encryption (ML-KEM + X25519) at the transport layer.",
+            "pt": "Newer features since version 0.9.4 include reject log suppression, DSA list support (0.9.21), and mandatory protocol enforcement (0.9.36).   Routers since 2.10.0 include post-quantum hybrid encryption (ML-KEM + X25519) at the transport layer."
+          }
+        },
+        "h3_001": {
+          "source_hash": "2a471dfb69a5081a",
+          "translations": {
+            "zh": "选项和默认值 {#options}",
+            "es": "Core Characteristics",
+            "ko": "Core Characteristics",
+            "ru": "Core Characteristics",
+            "cs": "Core Characteristics",
+            "de": "Core Characteristics",
+            "fr": "Core Characteristics",
+            "tr": "Core Characteristics",
+            "vi": "Core Characteristics",
+            "hi": "Core Characteristics",
+            "ar": "Core Characteristics",
+            "pt": "Core Characteristics"
+          }
+        },
+        "p_009": {
+          "source_hash": "16d7e035a2250d97",
+          "translations": {
+            "zh": "下面列出了选项和当前的默认值。选项区分大小写，可以为整个 router、特定客户端或基于每个连接的单独套接字设置。许多值都针对典型 I2P 条件下的 HTTP 性能进行了调优。强烈建议其他应用程序（如点对点服务）根据需要进行修改，通过设置选项并通过调用 I2PSocketManagerFactory.createManager(_i2cpHost, _i2cpPort, opts) 传递这些选项。时间值以毫秒为单位。",
+            "es": "---",
+            "ko": "---",
+            "ru": "---",
+            "cs": "---",
+            "de": "---",
+            "fr": "---",
+            "tr": "---",
+            "vi": "---",
+            "hi": "---",
+            "ar": "---",
+            "pt": "---"
+          }
+        },
+        "p_010": {
+          "source_hash": "088241ed7451c355",
+          "translations": {
+            "zh": "请注意，更高层的API，如 [SAM](/docs/api/samv3)、[BOB](/docs/legacy/bob) 和 [I2PTunnel](/docs/api/i2ptunnel)，可能会用它们自己的默认值覆盖这些默认设置。另外请注意，许多选项仅适用于监听传入连接的服务器。",
+            "es": "Each stream is identified by a **Stream ID**. Packets carry control flags similar to TCP: `SYNCHRONIZE`, `ACK`, `FIN`, and `RESET`.   Packets may contain both data and control flags simultaneously, improving efficiency for short-lived connections.",
+            "ko": "Each stream is identified by a **Stream ID**. Packets carry control flags similar to TCP: `SYNCHRONIZE`, `ACK`, `FIN`, and `RESET`.   Packets may contain both data and control flags simultaneously, improving efficiency for short-lived connections.",
+            "ru": "Each stream is identified by a **Stream ID**. Packets carry control flags similar to TCP: `SYNCHRONIZE`, `ACK`, `FIN`, and `RESET`.   Packets may contain both data and control flags simultaneously, improving efficiency for short-lived connections.",
+            "cs": "Each stream is identified by a **Stream ID**. Packets carry control flags similar to TCP: `SYNCHRONIZE`, `ACK`, `FIN`, and `RESET`.   Packets may contain both data and control flags simultaneously, improving efficiency for short-lived connections.",
+            "de": "Each stream is identified by a **Stream ID**. Packets carry control flags similar to TCP: `SYNCHRONIZE`, `ACK`, `FIN`, and `RESET`.   Packets may contain both data and control flags simultaneously, improving efficiency for short-lived connections.",
+            "fr": "Each stream is identified by a **Stream ID**. Packets carry control flags similar to TCP: `SYNCHRONIZE`, `ACK`, `FIN`, and `RESET`.   Packets may contain both data and control flags simultaneously, improving efficiency for short-lived connections.",
+            "tr": "Each stream is identified by a **Stream ID**. Packets carry control flags similar to TCP: `SYNCHRONIZE`, `ACK`, `FIN`, and `RESET`.   Packets may contain both data and control flags simultaneously, improving efficiency for short-lived connections.",
+            "vi": "Each stream is identified by a **Stream ID**. Packets carry control flags similar to TCP: `SYNCHRONIZE`, `ACK`, `FIN`, and `RESET`.   Packets may contain both data and control flags simultaneously, improving efficiency for short-lived connections.",
+            "hi": "Each stream is identified by a **Stream ID**. Packets carry control flags similar to TCP: `SYNCHRONIZE`, `ACK`, `FIN`, and `RESET`.   Packets may contain both data and control flags simultaneously, improving efficiency for short-lived connections.",
+            "ar": "Each stream is identified by a **Stream ID**. Packets carry control flags similar to TCP: `SYNCHRONIZE`, `ACK`, `FIN`, and `RESET`.   Packets may contain both data and control flags simultaneously, improving efficiency for short-lived connections.",
+            "pt": "Each stream is identified by a **Stream ID**. Packets carry control flags similar to TCP: `SYNCHRONIZE`, `ACK`, `FIN`, and `RESET`.   Packets may contain both data and control flags simultaneously, improving efficiency for short-lived connections."
+          }
+        },
+        "p_011": {
+          "source_hash": "2ba860b9a7d3c1a3",
+          "translations": {
+            "zh": "从 0.9.1 版本开始，大部分（但不是全部）选项都可以在活跃的套接字管理器或会话上进行更改。详情请参见 javadocs。",
+            "es": "Because I2P tunnels introduce latency and message reordering, the library buffers packets from unknown or early-arriving streams.   Buffered messages are stored until synchronization completes, ensuring complete, in-order delivery.",
+            "ko": "Because I2P tunnels introduce latency and message reordering, the library buffers packets from unknown or early-arriving streams.   Buffered messages are stored until synchronization completes, ensuring complete, in-order delivery.",
+            "ru": "Because I2P tunnels introduce latency and message reordering, the library buffers packets from unknown or early-arriving streams.   Buffered messages are stored until synchronization completes, ensuring complete, in-order delivery.",
+            "cs": "Because I2P tunnels introduce latency and message reordering, the library buffers packets from unknown or early-arriving streams.   Buffered messages are stored until synchronization completes, ensuring complete, in-order delivery.",
+            "de": "Because I2P tunnels introduce latency and message reordering, the library buffers packets from unknown or early-arriving streams.   Buffered messages are stored until synchronization completes, ensuring complete, in-order delivery.",
+            "fr": "Because I2P tunnels introduce latency and message reordering, the library buffers packets from unknown or early-arriving streams.   Buffered messages are stored until synchronization completes, ensuring complete, in-order delivery.",
+            "tr": "Because I2P tunnels introduce latency and message reordering, the library buffers packets from unknown or early-arriving streams.   Buffered messages are stored until synchronization completes, ensuring complete, in-order delivery.",
+            "vi": "Because I2P tunnels introduce latency and message reordering, the library buffers packets from unknown or early-arriving streams.   Buffered messages are stored until synchronization completes, ensuring complete, in-order delivery.",
+            "hi": "Because I2P tunnels introduce latency and message reordering, the library buffers packets from unknown or early-arriving streams.   Buffered messages are stored until synchronization completes, ensuring complete, in-order delivery.",
+            "ar": "Because I2P tunnels introduce latency and message reordering, the library buffers packets from unknown or early-arriving streams.   Buffered messages are stored until synchronization completes, ensuring complete, in-order delivery.",
+            "pt": "Because I2P tunnels introduce latency and message reordering, the library buffers packets from unknown or early-arriving streams.   Buffered messages are stored until synchronization completes, ensuring complete, in-order delivery."
+          }
+        },
+        "h2_003": {
+          "source_hash": "9154c030429ebc76",
+          "translations": {
+            "zh": "协议规范 {#spec}",
+            "es": "Configuration and Tuning",
+            "ko": "Configuration and Tuning",
+            "ru": "Configuration and Tuning",
+            "cs": "Configuration and Tuning",
+            "de": "Configuration and Tuning",
+            "fr": "Configuration and Tuning",
+            "tr": "Configuration and Tuning",
+            "vi": "Configuration and Tuning",
+            "hi": "Configuration and Tuning",
+            "ar": "Configuration and Tuning",
+            "pt": "Configuration and Tuning"
+          }
+        },
+        "p_012": {
+          "source_hash": "5e798189a2937e6b",
+          "translations": {
+            "zh": "[查看流库规范页面。](/docs/specs/streaming)",
+            "es": "The option `i2p.streaming.enforceProtocol=true` (default since 0.9.36) ensures connections use the correct I2CP protocol number, preventing conflicts between multiple subsystems sharing one destination.",
+            "ko": "The option `i2p.streaming.enforceProtocol=true` (default since 0.9.36) ensures connections use the correct I2CP protocol number, preventing conflicts between multiple subsystems sharing one destination.",
+            "ru": "The option `i2p.streaming.enforceProtocol=true` (default since 0.9.36) ensures connections use the correct I2CP protocol number, preventing conflicts between multiple subsystems sharing one destination.",
+            "cs": "The option `i2p.streaming.enforceProtocol=true` (default since 0.9.36) ensures connections use the correct I2CP protocol number, preventing conflicts between multiple subsystems sharing one destination.",
+            "de": "The option `i2p.streaming.enforceProtocol=true` (default since 0.9.36) ensures connections use the correct I2CP protocol number, preventing conflicts between multiple subsystems sharing one destination.",
+            "fr": "The option `i2p.streaming.enforceProtocol=true` (default since 0.9.36) ensures connections use the correct I2CP protocol number, preventing conflicts between multiple subsystems sharing one destination.",
+            "tr": "The option `i2p.streaming.enforceProtocol=true` (default since 0.9.36) ensures connections use the correct I2CP protocol number, preventing conflicts between multiple subsystems sharing one destination.",
+            "vi": "The option `i2p.streaming.enforceProtocol=true` (default since 0.9.36) ensures connections use the correct I2CP protocol number, preventing conflicts between multiple subsystems sharing one destination.",
+            "hi": "The option `i2p.streaming.enforceProtocol=true` (default since 0.9.36) ensures connections use the correct I2CP protocol number, preventing conflicts between multiple subsystems sharing one destination.",
+            "ar": "The option `i2p.streaming.enforceProtocol=true` (default since 0.9.36) ensures connections use the correct I2CP protocol number, preventing conflicts between multiple subsystems sharing one destination.",
+            "pt": "The option `i2p.streaming.enforceProtocol=true` (default since 0.9.36) ensures connections use the correct I2CP protocol number, preventing conflicts between multiple subsystems sharing one destination."
+          }
+        },
+        "h2_004": {
+          "source_hash": "42ee7da3e040437f",
+          "translations": {
+            "zh": "实现细节 {#implementation}",
+            "es": "Protocol Details",
+            "ko": "Protocol Details",
+            "ru": "Protocol Details",
+            "cs": "Protocol Details",
+            "de": "Protocol Details",
+            "fr": "Protocol Details",
+            "tr": "Protocol Details",
+            "vi": "Protocol Details",
+            "hi": "Protocol Details",
+            "ar": "Protocol Details",
+            "pt": "Protocol Details"
+          }
+        },
+        "h3_002": {
+          "source_hash": "5f4d5527a42dc0f1",
+          "translations": {
+            "zh": "设置 {#setup}",
+            "es": "Key Options",
+            "ko": "Key Options",
+            "ru": "Key Options",
+            "cs": "Key Options",
+            "de": "Key Options",
+            "fr": "Key Options",
+            "tr": "Key Options",
+            "vi": "Key Options",
+            "hi": "Key Options",
+            "ar": "Key Options",
+            "pt": "Key Options"
+          }
+        },
+        "p_013": {
+          "source_hash": "94762456025090c6",
+          "translations": {
+            "zh": "发起方发送一个设置了 SYNCHRONIZE 标志的数据包。此数据包也可能包含初始数据。对等方回复一个设置了 SYNCHRONIZE 标志的数据包。此数据包也可能包含初始响应数据。",
+            "es": "---",
+            "ko": "---",
+            "ru": "---",
+            "cs": "---",
+            "de": "---",
+            "fr": "---",
+            "tr": "---",
+            "vi": "---",
+            "hi": "---",
+            "ar": "---",
+            "pt": "---"
+          }
+        },
+        "p_014": {
+          "source_hash": "e16f0be1e74bbe1f",
+          "translations": {
+            "zh": "发起方可以在收到SYNCHRONIZE响应之前发送额外的数据包，最多可达初始窗口大小。这些数据包的发送Stream ID字段也将设置为0。接收方必须短时间缓冲在未知流上收到的数据包，因为它们可能会乱序到达，在SYNCHRONIZE数据包之前到达。",
+            "es": "The streaming protocol coexists with the **Datagram API**, giving developers the choice between connection-oriented and connectionless transports.",
+            "ko": "The streaming protocol coexists with the **Datagram API**, giving developers the choice between connection-oriented and connectionless transports.",
+            "ru": "The streaming protocol coexists with the **Datagram API**, giving developers the choice between connection-oriented and connectionless transports.",
+            "cs": "The streaming protocol coexists with the **Datagram API**, giving developers the choice between connection-oriented and connectionless transports.",
+            "de": "The streaming protocol coexists with the **Datagram API**, giving developers the choice between connection-oriented and connectionless transports.",
+            "fr": "The streaming protocol coexists with the **Datagram API**, giving developers the choice between connection-oriented and connectionless transports.",
+            "tr": "The streaming protocol coexists with the **Datagram API**, giving developers the choice between connection-oriented and connectionless transports.",
+            "vi": "The streaming protocol coexists with the **Datagram API**, giving developers the choice between connection-oriented and connectionless transports.",
+            "hi": "The streaming protocol coexists with the **Datagram API**, giving developers the choice between connection-oriented and connectionless transports.",
+            "ar": "The streaming protocol coexists with the **Datagram API**, giving developers the choice between connection-oriented and connectionless transports.",
+            "pt": "The streaming protocol coexists with the **Datagram API**, giving developers the choice between connection-oriented and connectionless transports."
+          }
+        },
+        "h3_003": {
+          "source_hash": "17a389f098419b97",
+          "translations": {
+            "zh": "MTU 选择和协商 {#mtu}",
+            "es": "Behavior by Workload",
+            "ko": "Behavior by Workload",
+            "ru": "Behavior by Workload",
+            "cs": "Behavior by Workload",
+            "de": "Behavior by Workload",
+            "fr": "Behavior by Workload",
+            "tr": "Behavior by Workload",
+            "vi": "Behavior by Workload",
+            "hi": "Behavior by Workload",
+            "ar": "Behavior by Workload",
+            "pt": "Behavior by Workload"
+          }
+        },
+        "p_015": {
+          "source_hash": "5a5a6697a1204e78",
+          "translations": {
+            "zh": "最大消息大小（也称为 MTU / MRU）会协商为两个对等节点支持的较小值。由于 tunnel 消息会填充到 1KB，糟糕的 MTU 选择会导致大量开销。MTU 通过选项 i2p.streaming.maxMessageSize 指定。当前默认的 1730 MTU 值被选择为恰好适合两个 1K I2NP tunnel 消息，包括典型情况下的开销。",
+            "es": "Applications can reuse existing tunnels by running as **shared clients**, allowing multiple services to share the same destination.   While this reduces overhead, it increases cross-service correlation risk—use with care.",
+            "ko": "Applications can reuse existing tunnels by running as **shared clients**, allowing multiple services to share the same destination.   While this reduces overhead, it increases cross-service correlation risk—use with care.",
+            "ru": "Applications can reuse existing tunnels by running as **shared clients**, allowing multiple services to share the same destination.   While this reduces overhead, it increases cross-service correlation risk—use with care.",
+            "cs": "Applications can reuse existing tunnels by running as **shared clients**, allowing multiple services to share the same destination.   While this reduces overhead, it increases cross-service correlation risk—use with care.",
+            "de": "Applications can reuse existing tunnels by running as **shared clients**, allowing multiple services to share the same destination.   While this reduces overhead, it increases cross-service correlation risk—use with care.",
+            "fr": "Applications can reuse existing tunnels by running as **shared clients**, allowing multiple services to share the same destination.   While this reduces overhead, it increases cross-service correlation risk—use with care.",
+            "tr": "Applications can reuse existing tunnels by running as **shared clients**, allowing multiple services to share the same destination.   While this reduces overhead, it increases cross-service correlation risk—use with care.",
+            "vi": "Applications can reuse existing tunnels by running as **shared clients**, allowing multiple services to share the same destination.   While this reduces overhead, it increases cross-service correlation risk—use with care.",
+            "hi": "Applications can reuse existing tunnels by running as **shared clients**, allowing multiple services to share the same destination.   While this reduces overhead, it increases cross-service correlation risk—use with care.",
+            "ar": "Applications can reuse existing tunnels by running as **shared clients**, allowing multiple services to share the same destination.   While this reduces overhead, it increases cross-service correlation risk—use with care.",
+            "pt": "Applications can reuse existing tunnels by running as **shared clients**, allowing multiple services to share the same destination.   While this reduces overhead, it increases cross-service correlation risk—use with care."
+          }
+        },
+        "p_016": {
+          "source_hash": "3729d1884888b6af",
+          "translations": {
+            "zh": "注意：这是仅有效载荷的最大大小，不包括头部。",
+            "es": "Because I2P adds several hundred milliseconds of base latency, applications should minimize round-trips.   Bundle data with connection setup where possible (e.g., HTTP requests in SYN).   Avoid designs relying on many small sequential exchanges.",
+            "ko": "Because I2P adds several hundred milliseconds of base latency, applications should minimize round-trips.   Bundle data with connection setup where possible (e.g., HTTP requests in SYN).   Avoid designs relying on many small sequential exchanges.",
+            "ru": "Because I2P adds several hundred milliseconds of base latency, applications should minimize round-trips.   Bundle data with connection setup where possible (e.g., HTTP requests in SYN).   Avoid designs relying on many small sequential exchanges.",
+            "cs": "Because I2P adds several hundred milliseconds of base latency, applications should minimize round-trips.   Bundle data with connection setup where possible (e.g., HTTP requests in SYN).   Avoid designs relying on many small sequential exchanges.",
+            "de": "Because I2P adds several hundred milliseconds of base latency, applications should minimize round-trips.   Bundle data with connection setup where possible (e.g., HTTP requests in SYN).   Avoid designs relying on many small sequential exchanges.",
+            "fr": "Because I2P adds several hundred milliseconds of base latency, applications should minimize round-trips.   Bundle data with connection setup where possible (e.g., HTTP requests in SYN).   Avoid designs relying on many small sequential exchanges.",
+            "tr": "Because I2P adds several hundred milliseconds of base latency, applications should minimize round-trips.   Bundle data with connection setup where possible (e.g., HTTP requests in SYN).   Avoid designs relying on many small sequential exchanges.",
+            "vi": "Because I2P adds several hundred milliseconds of base latency, applications should minimize round-trips.   Bundle data with connection setup where possible (e.g., HTTP requests in SYN).   Avoid designs relying on many small sequential exchanges.",
+            "hi": "Because I2P adds several hundred milliseconds of base latency, applications should minimize round-trips.   Bundle data with connection setup where possible (e.g., HTTP requests in SYN).   Avoid designs relying on many small sequential exchanges.",
+            "ar": "Because I2P adds several hundred milliseconds of base latency, applications should minimize round-trips.   Bundle data with connection setup where possible (e.g., HTTP requests in SYN).   Avoid designs relying on many small sequential exchanges.",
+            "pt": "Because I2P adds several hundred milliseconds of base latency, applications should minimize round-trips.   Bundle data with connection setup where possible (e.g., HTTP requests in SYN).   Avoid designs relying on many small sequential exchanges."
+          }
+        },
+        "p_017": {
+          "source_hash": "cc53fa6310929e6b",
+          "translations": {
+            "zh": "注意：对于ECIES连接，由于开销较小，推荐的MTU为1812。无论使用什么密钥类型，所有连接的默认MTU仍为1730。客户端必须使用发送和接收MTU中的最小值，这是通常的做法。参见提案155。",
+            "es": "---",
+            "ko": "---",
+            "ru": "---",
+            "cs": "---",
+            "de": "---",
+            "fr": "---",
+            "tr": "---",
+            "vi": "---",
+            "hi": "---",
+            "ar": "---",
+            "pt": "---"
+          }
+        },
+        "p_018": {
+          "source_hash": "f8d38fc9bddcceda",
+          "translations": {
+            "zh": "连接中的第一条消息包含由流式传输层添加的 387 字节（典型值）Destination，通常还有 898 字节（典型值）LeaseSet 和 Session 密钥，这些都由 router 打包在 Garlic 消息中。（如果之前已经建立了 ElGamal Session，则不会打包 LeaseSet 和 Session 密钥）。因此，将完整的 HTTP 请求装入单个 1KB I2NP 消息的目标并不总是能够实现。然而，MTU 的选择，以及在 tunnel gateway 处理器中仔细实现分片和批处理策略，是影响网络带宽、延迟、可靠性和效率的重要因素，特别是对于长连接而言。",
+            "es": "Performance depends heavily on tunnel configuration:   - **Short tunnels (1–2 hops)** → lower latency, reduced anonymity.   - **Long tunnels (3+ hops)** → higher anonymity, increased RTT.",
+            "ko": "Performance depends heavily on tunnel configuration:   - **Short tunnels (1–2 hops)** → lower latency, reduced anonymity.   - **Long tunnels (3+ hops)** → higher anonymity, increased RTT.",
+            "ru": "Performance depends heavily on tunnel configuration:   - **Short tunnels (1–2 hops)** → lower latency, reduced anonymity.   - **Long tunnels (3+ hops)** → higher anonymity, increased RTT.",
+            "cs": "Performance depends heavily on tunnel configuration:   - **Short tunnels (1–2 hops)** → lower latency, reduced anonymity.   - **Long tunnels (3+ hops)** → higher anonymity, increased RTT.",
+            "de": "Performance depends heavily on tunnel configuration:   - **Short tunnels (1–2 hops)** → lower latency, reduced anonymity.   - **Long tunnels (3+ hops)** → higher anonymity, increased RTT.",
+            "fr": "Performance depends heavily on tunnel configuration:   - **Short tunnels (1–2 hops)** → lower latency, reduced anonymity.   - **Long tunnels (3+ hops)** → higher anonymity, increased RTT.",
+            "tr": "Performance depends heavily on tunnel configuration:   - **Short tunnels (1–2 hops)** → lower latency, reduced anonymity.   - **Long tunnels (3+ hops)** → higher anonymity, increased RTT.",
+            "vi": "Performance depends heavily on tunnel configuration:   - **Short tunnels (1–2 hops)** → lower latency, reduced anonymity.   - **Long tunnels (3+ hops)** → higher anonymity, increased RTT.",
+            "hi": "Performance depends heavily on tunnel configuration:   - **Short tunnels (1–2 hops)** → lower latency, reduced anonymity.   - **Long tunnels (3+ hops)** → higher anonymity, increased RTT.",
+            "ar": "Performance depends heavily on tunnel configuration:   - **Short tunnels (1–2 hops)** → lower latency, reduced anonymity.   - **Long tunnels (3+ hops)** → higher anonymity, increased RTT.",
+            "pt": "Performance depends heavily on tunnel configuration:   - **Short tunnels (1–2 hops)** → lower latency, reduced anonymity.   - **Long tunnels (3+ hops)** → higher anonymity, increased RTT."
+          }
+        },
+        "h3_004": {
+          "source_hash": "eb9cb280a655fedc",
+          "translations": {
+            "zh": "数据完整性 {#integrity}",
+            "es": "Connection Lifecycle",
+            "ko": "Connection Lifecycle",
+            "ru": "Connection Lifecycle",
+            "cs": "Connection Lifecycle",
+            "de": "Connection Lifecycle",
+            "fr": "Connection Lifecycle",
+            "tr": "Connection Lifecycle",
+            "vi": "Connection Lifecycle",
+            "hi": "Connection Lifecycle",
+            "ar": "Connection Lifecycle",
+            "pt": "Connection Lifecycle"
+          }
+        },
+        "p_019": {
+          "source_hash": "8a2270e6da87e45a",
+          "translations": {
+            "zh": "数据完整性通过在[I2CP层](/docs/specs/i2cp#format)中实现的gzip CRC-32校验和来保证。流协议中没有校验和字段。",
+            "es": "---",
+            "ko": "---",
+            "ru": "---",
+            "cs": "---",
+            "de": "---",
+            "fr": "---",
+            "tr": "---",
+            "vi": "---",
+            "hi": "---",
+            "ar": "---",
+            "pt": "---"
+          }
+        },
+        "h3_005": {
+          "source_hash": "8858b1b037f67ce4",
+          "translations": {
+            "zh": "数据包封装 {#encapsulation}",
+            "es": "Fragmentation and Reordering",
+            "ko": "Fragmentation and Reordering",
+            "ru": "Fragmentation and Reordering",
+            "cs": "Fragmentation and Reordering",
+            "de": "Fragmentation and Reordering",
+            "fr": "Fragmentation and Reordering",
+            "tr": "Fragmentation and Reordering",
+            "vi": "Fragmentation and Reordering",
+            "hi": "Fragmentation and Reordering",
+            "ar": "Fragmentation and Reordering",
+            "pt": "Fragmentation and Reordering"
+          }
+        },
+        "p_020": {
+          "source_hash": "f1408203aa9df97a",
+          "translations": {
+            "zh": "每个数据包都作为单独的消息（或作为[Garlic Message](/docs/overview/garlic-routing)中的单独丁香）通过I2P发送。消息封装在底层的[I2CP](/docs/specs/i2cp)、[I2NP](/docs/specs/i2np)和[tunnel message](/docs/specs/tunnel-message)层中实现。流协议中没有数据包分隔符机制或载荷长度字段。",
+            "es": "---",
+            "ko": "---",
+            "ru": "---",
+            "cs": "---",
+            "de": "---",
+            "fr": "---",
+            "tr": "---",
+            "vi": "---",
+            "hi": "---",
+            "ar": "---",
+            "pt": "---"
+          }
+        },
+        "h3_006": {
+          "source_hash": "b2c42dac87683274",
+          "translations": {
+            "zh": "可选延迟 {#delay}",
+            "es": "Protocol Enforcement",
+            "ko": "Protocol Enforcement",
+            "ru": "Protocol Enforcement",
+            "cs": "Protocol Enforcement",
+            "de": "Protocol Enforcement",
+            "fr": "Protocol Enforcement",
+            "tr": "Protocol Enforcement",
+            "vi": "Protocol Enforcement",
+            "hi": "Protocol Enforcement",
+            "ar": "Protocol Enforcement",
+            "pt": "Protocol Enforcement"
+          }
+        },
+        "p_021": {
+          "source_hash": "1575d554da2b9042",
+          "translations": {
+            "zh": "数据包可能包含一个可选的延迟字段，指定接收方在确认数据包之前应等待的请求延迟时间（以毫秒为单位）。有效值为0到60000（包含）。值为0表示请求立即确认。这仅为建议性质，接收方应稍作延迟，以便可以用单个确认来确认多个数据包。某些实现可能在此字段中包含一个建议值（测量的RTT / 2）。对于非零的可选延迟值，接收方应将发送确认前的最大延迟限制在最多几秒钟。大于60000的可选延迟值表示阻塞，见下文。",
+            "es": "The **I2P Streaming Library** is the backbone of all reliable communication within I2P.   It ensures in-order, authenticated, encrypted message delivery and provides a near drop-in replacement for TCP in anonymous environments.",
+            "ko": "The **I2P Streaming Library** is the backbone of all reliable communication within I2P.   It ensures in-order, authenticated, encrypted message delivery and provides a near drop-in replacement for TCP in anonymous environments.",
+            "ru": "The **I2P Streaming Library** is the backbone of all reliable communication within I2P.   It ensures in-order, authenticated, encrypted message delivery and provides a near drop-in replacement for TCP in anonymous environments.",
+            "cs": "The **I2P Streaming Library** is the backbone of all reliable communication within I2P.   It ensures in-order, authenticated, encrypted message delivery and provides a near drop-in replacement for TCP in anonymous environments.",
+            "de": "The **I2P Streaming Library** is the backbone of all reliable communication within I2P.   It ensures in-order, authenticated, encrypted message delivery and provides a near drop-in replacement for TCP in anonymous environments.",
+            "fr": "The **I2P Streaming Library** is the backbone of all reliable communication within I2P.   It ensures in-order, authenticated, encrypted message delivery and provides a near drop-in replacement for TCP in anonymous environments.",
+            "tr": "The **I2P Streaming Library** is the backbone of all reliable communication within I2P.   It ensures in-order, authenticated, encrypted message delivery and provides a near drop-in replacement for TCP in anonymous environments.",
+            "vi": "The **I2P Streaming Library** is the backbone of all reliable communication within I2P.   It ensures in-order, authenticated, encrypted message delivery and provides a near drop-in replacement for TCP in anonymous environments.",
+            "hi": "The **I2P Streaming Library** is the backbone of all reliable communication within I2P.   It ensures in-order, authenticated, encrypted message delivery and provides a near drop-in replacement for TCP in anonymous environments.",
+            "ar": "The **I2P Streaming Library** is the backbone of all reliable communication within I2P.   It ensures in-order, authenticated, encrypted message delivery and provides a near drop-in replacement for TCP in anonymous environments.",
+            "pt": "The **I2P Streaming Library** is the backbone of all reliable communication within I2P.   It ensures in-order, authenticated, encrypted message delivery and provides a near drop-in replacement for TCP in anonymous environments."
+          }
+        },
+        "h3_007": {
+          "source_hash": "742e1a9305da7085",
+          "translations": {
+            "zh": "传输/接收窗口和阻塞 {#windows}",
+            "es": "Shared Clients",
+            "ko": "Shared Clients",
+            "ru": "Shared Clients",
+            "cs": "Shared Clients",
+            "de": "Shared Clients",
+            "fr": "Shared Clients",
+            "tr": "Shared Clients",
+            "vi": "Shared Clients",
+            "hi": "Shared Clients",
+            "ar": "Shared Clients",
+            "pt": "Shared Clients"
+          }
+        },
+        "p_022": {
+          "source_hash": "c224ce68eae36c12",
+          "translations": {
+            "zh": "TCP 报头包含以字节为单位的接收窗口；然而，流协议并不提供以字节或数据包为单位交换最大接收窗口大小的方式。只有一个简单的阻塞/非阻塞指示来表明接收缓冲区已满。每个端点必须维护自己对远端接收窗口的估计，无论是以字节还是数据包为单位。请注意，如果客户端应用程序清空缓冲区的速度较慢，接收缓冲区可能在任何窗口大小下都会溢出。",
+            "es": "To achieve optimal performance: - Minimize round-trips with SYN+payload bundling.   - Tune window and timeout parameters for your workload.   - Favor shorter tunnels for latency-sensitive applications.   - Use congestion-friendly designs to avoid overloading peers.",
+            "ko": "To achieve optimal performance: - Minimize round-trips with SYN+payload bundling.   - Tune window and timeout parameters for your workload.   - Favor shorter tunnels for latency-sensitive applications.   - Use congestion-friendly designs to avoid overloading peers.",
+            "ru": "To achieve optimal performance: - Minimize round-trips with SYN+payload bundling.   - Tune window and timeout parameters for your workload.   - Favor shorter tunnels for latency-sensitive applications.   - Use congestion-friendly designs to avoid overloading peers.",
+            "cs": "To achieve optimal performance: - Minimize round-trips with SYN+payload bundling.   - Tune window and timeout parameters for your workload.   - Favor shorter tunnels for latency-sensitive applications.   - Use congestion-friendly designs to avoid overloading peers.",
+            "de": "To achieve optimal performance: - Minimize round-trips with SYN+payload bundling.   - Tune window and timeout parameters for your workload.   - Favor shorter tunnels for latency-sensitive applications.   - Use congestion-friendly designs to avoid overloading peers.",
+            "fr": "To achieve optimal performance: - Minimize round-trips with SYN+payload bundling.   - Tune window and timeout parameters for your workload.   - Favor shorter tunnels for latency-sensitive applications.   - Use congestion-friendly designs to avoid overloading peers.",
+            "tr": "To achieve optimal performance: - Minimize round-trips with SYN+payload bundling.   - Tune window and timeout parameters for your workload.   - Favor shorter tunnels for latency-sensitive applications.   - Use congestion-friendly designs to avoid overloading peers.",
+            "vi": "To achieve optimal performance: - Minimize round-trips with SYN+payload bundling.   - Tune window and timeout parameters for your workload.   - Favor shorter tunnels for latency-sensitive applications.   - Use congestion-friendly designs to avoid overloading peers.",
+            "hi": "To achieve optimal performance: - Minimize round-trips with SYN+payload bundling.   - Tune window and timeout parameters for your workload.   - Favor shorter tunnels for latency-sensitive applications.   - Use congestion-friendly designs to avoid overloading peers.",
+            "ar": "To achieve optimal performance: - Minimize round-trips with SYN+payload bundling.   - Tune window and timeout parameters for your workload.   - Favor shorter tunnels for latency-sensitive applications.   - Use congestion-friendly designs to avoid overloading peers.",
+            "pt": "To achieve optimal performance: - Minimize round-trips with SYN+payload bundling.   - Tune window and timeout parameters for your workload.   - Favor shorter tunnels for latency-sensitive applications.   - Use congestion-friendly designs to avoid overloading peers."
+          }
+        },
+        "p_023": {
+          "source_hash": "7fe7a0f23f9fe385",
+          "translations": {
+            "zh": "Java 实现中的默认最大发送和接收窗口大小为 128 个数据包。将最大发送窗口大小设置为高于 128 的实现必须考虑以下问题：",
+            "es": "El tamaño máximo predeterminado de la ventana de transmisión y recepción en la implementación de Java es de 128 paquetes. Las implementaciones que establezcan un tamaño máximo de ventana de transmisión superior a 128 deben considerar los siguientes problemas:",
+            "ko": "Java 구현에서 기본 최대 송신 및 수신 윈도우 크기는 128개 패킷입니다. 최대 송신 윈도우 크기를 128보다 높게 설정하는 구현체는 다음 문제들을 고려해야 합니다:",
+            "ru": "Размер окна передачи и приема по умолчанию в Java-реализации составляет максимум 128 пакетов. Реализации, устанавливающие максимальный размер окна передачи выше 128, должны учитывать следующие проблемы:",
+            "cs": "Výchozí maximální velikost vysílacího a přijímacího okna v implementaci Java je 128 paketů. Implementace nastavující maximální velikost vysílacího okna vyšší než 128 musí zvážit následující problémy:",
+            "de": "Die standardmäßige maximale Übertragung- und Empfangsfenstergröße in der Java-Implementierung beträgt 128 Pakete. Implementierungen, die eine maximale Übertragungsfenstergröße höher als 128 setzen, müssen die folgenden Probleme berücksichtigen:",
+            "fr": "La taille maximale par défaut de la fenêtre de transmission et de réception dans l'implémentation Java est de 128 paquets. Les implémentations définissant une taille maximale de fenêtre de transmission supérieure à 128 doivent considérer les problèmes suivants :",
+            "tr": "Java uygulamasında varsayılan maksimum iletim ve alma penceresi boyutu 128 pakettir. Maksimum iletim penceresi boyutunu 128'den yüksek olarak ayarlayan uygulamalar aşağıdaki konuları göz önünde bulundurmalıdır:",
+            "vi": "Kích thước cửa sổ truyền và nhận tối đa mặc định trong triển khai Java là 128 gói tin. Các triển khai đặt kích thước cửa sổ truyền tối đa cao hơn 128 phải xem xét các vấn đề sau:",
+            "hi": "Java implementation में default maximum transmit और receive window size 128 packets है। 128 से अधिक maximum transmit window size सेट करने वाले implementations को निम्नलिखित मुद्दों पर विचार करना चाहिए:",
+            "ar": "الحد الأقصى الافتراضي لحجم نافذة الإرسال والاستقبال في تطبيق Java هو 128 حزمة. التطبيقات التي تحدد حداً أقصى لحجم نافذة الإرسال أعلى من 128 يجب أن تأخذ في الاعتبار المسائل التالية:",
+            "pt": "O tamanho máximo padrão da janela de transmissão e recepção na implementação Java é de 128 pacotes. Implementações que definem um tamanho máximo da janela de transmissão superior a 128 devem considerar as seguintes questões:"
+          }
+        },
+        "list_001": {
+          "source_hash": "7e9f7745fcc0d51a",
+          "translations": {
+            "zh": "- 由于接收缓冲区溢出，来自 Java router 的 CHOKE 响应更有可能发生。\n- 必须实现远端接收器缓冲区大小估算以减少重复溢出（见上文）\n- 必须正确处理 CHOKE（见下文）\n- 超过 256 的最大窗口大小更容易出错，因为 nack 计数选项字段长度为一个字节，将最大 NACK 数量限制为 255。本规范不涉及如何处理超过 255 个 NACK 的情况。不推荐使用超过 256 的最大窗口大小。",
+            "es": "- One-phase connection setup using **SYN**, **ACK**, and **FIN** flags that can be bundled with payload data to reduce round-trips.\n- **Sliding-window congestion control**, with slow start and congestion avoidance tuned for I2P’s high-latency environment.\n- Packet compression (default 4KB compressed segments) balancing retransmission cost and fragmentation latency.\n- Fully **authenticated, encrypted**, and **reliable** channel abstraction between I2P destinations.",
+            "ko": "- One-phase connection setup using **SYN**, **ACK**, and **FIN** flags that can be bundled with payload data to reduce round-trips.\n- **Sliding-window congestion control**, with slow start and congestion avoidance tuned for I2P’s high-latency environment.\n- Packet compression (default 4KB compressed segments) balancing retransmission cost and fragmentation latency.\n- Fully **authenticated, encrypted**, and **reliable** channel abstraction between I2P destinations.",
+            "ru": "- One-phase connection setup using **SYN**, **ACK**, and **FIN** flags that can be bundled with payload data to reduce round-trips.\n- **Sliding-window congestion control**, with slow start and congestion avoidance tuned for I2P’s high-latency environment.\n- Packet compression (default 4KB compressed segments) balancing retransmission cost and fragmentation latency.\n- Fully **authenticated, encrypted**, and **reliable** channel abstraction between I2P destinations.",
+            "cs": "- One-phase connection setup using **SYN**, **ACK**, and **FIN** flags that can be bundled with payload data to reduce round-trips.\n- **Sliding-window congestion control**, with slow start and congestion avoidance tuned for I2P’s high-latency environment.\n- Packet compression (default 4KB compressed segments) balancing retransmission cost and fragmentation latency.\n- Fully **authenticated, encrypted**, and **reliable** channel abstraction between I2P destinations.",
+            "de": "- One-phase connection setup using **SYN**, **ACK**, and **FIN** flags that can be bundled with payload data to reduce round-trips.\n- **Sliding-window congestion control**, with slow start and congestion avoidance tuned for I2P’s high-latency environment.\n- Packet compression (default 4KB compressed segments) balancing retransmission cost and fragmentation latency.\n- Fully **authenticated, encrypted**, and **reliable** channel abstraction between I2P destinations.",
+            "fr": "- One-phase connection setup using **SYN**, **ACK**, and **FIN** flags that can be bundled with payload data to reduce round-trips.\n- **Sliding-window congestion control**, with slow start and congestion avoidance tuned for I2P’s high-latency environment.\n- Packet compression (default 4KB compressed segments) balancing retransmission cost and fragmentation latency.\n- Fully **authenticated, encrypted**, and **reliable** channel abstraction between I2P destinations.",
+            "tr": "- One-phase connection setup using **SYN**, **ACK**, and **FIN** flags that can be bundled with payload data to reduce round-trips.\n- **Sliding-window congestion control**, with slow start and congestion avoidance tuned for I2P’s high-latency environment.\n- Packet compression (default 4KB compressed segments) balancing retransmission cost and fragmentation latency.\n- Fully **authenticated, encrypted**, and **reliable** channel abstraction between I2P destinations.",
+            "vi": "- One-phase connection setup using **SYN**, **ACK**, and **FIN** flags that can be bundled with payload data to reduce round-trips.\n- **Sliding-window congestion control**, with slow start and congestion avoidance tuned for I2P’s high-latency environment.\n- Packet compression (default 4KB compressed segments) balancing retransmission cost and fragmentation latency.\n- Fully **authenticated, encrypted**, and **reliable** channel abstraction between I2P destinations.",
+            "hi": "- One-phase connection setup using **SYN**, **ACK**, and **FIN** flags that can be bundled with payload data to reduce round-trips.\n- **Sliding-window congestion control**, with slow start and congestion avoidance tuned for I2P’s high-latency environment.\n- Packet compression (default 4KB compressed segments) balancing retransmission cost and fragmentation latency.\n- Fully **authenticated, encrypted**, and **reliable** channel abstraction between I2P destinations.",
+            "ar": "- One-phase connection setup using **SYN**, **ACK**, and **FIN** flags that can be bundled with payload data to reduce round-trips.\n- **Sliding-window congestion control**, with slow start and congestion avoidance tuned for I2P’s high-latency environment.\n- Packet compression (default 4KB compressed segments) balancing retransmission cost and fragmentation latency.\n- Fully **authenticated, encrypted**, and **reliable** channel abstraction between I2P destinations.",
+            "pt": "- One-phase connection setup using **SYN**, **ACK**, and **FIN** flags that can be bundled with payload data to reduce round-trips.\n- **Sliding-window congestion control**, with slow start and congestion avoidance tuned for I2P’s high-latency environment.\n- Packet compression (default 4KB compressed segments) balancing retransmission cost and fragmentation latency.\n- Fully **authenticated, encrypted**, and **reliable** channel abstraction between I2P destinations."
+          }
+        },
+        "p_024": {
+          "source_hash": "4db534a8c5156c48",
+          "translations": {
+            "zh": "接收器实现的推荐最小缓冲区大小为128个数据包或232 KB（大约128 * 1812）。由于I2P网络延迟、数据包丢失以及由此产生的拥塞控制，这种大小的缓冲区很少被填满。然而，在高带宽的\"本地回环\"（同一router）连接或本地测试中，溢出更有可能发生。",
+            "es": "El tamaño mínimo recomendado del buffer para implementaciones de receptor es de 128 paquetes o 232 KB (aproximadamente 128 * 1812). Debido a la latencia de la red I2P, la pérdida de paquetes y el control de congestión resultante, un buffer de este tamaño rara vez se llena. Sin embargo, el desbordamiento es mucho más probable que ocurra en conexiones de \"local loopback\" (mismo router) de alto ancho de banda o en pruebas locales.",
+            "ko": "수신자 구현을 위한 권장 최소 버퍼 크기는 128개 패킷 또는 232 KB (대략 128 * 1812)입니다. I2P 네트워크 지연 시간, 패킷 손실 및 그로 인한 혼잡 제어 때문에 이 크기의 버퍼가 가득 차는 경우는 드뭅니다. 그러나 고대역폭 \"로컬 루프백\" (동일 router) 연결이나 로컬 테스트에서는 오버플로우가 발생할 가능성이 훨씬 높습니다.",
+            "ru": "Рекомендуемый минимальный размер буфера для реализаций получателя составляет 128 пакетов или 232 КБ (приблизительно 128 * 1812). Из-за задержек в сети I2P, потерь пакетов и связанного с этим контроля перегрузки буфер такого размера редко заполняется. Однако переполнение гораздо более вероятно при высокоскоростных соединениях \"local loopback\" (внутри одного router) или при локальном тестировании.",
+            "cs": "Doporučená minimální velikost bufferu pro implementace příjemců je 128 paketů nebo 232 KB (přibližně 128 * 1812). Kvůli latenci I2P sítě, ztrátám paketů a výsledné kontrole přetížení se buffer této velikosti zřídka zaplní. Přetečení je však mnohem pravděpodobnější u vysokorychlostních \"local loopback\" (stejný router) spojení nebo při lokálním testování.",
+            "de": "Die empfohlene minimale Puffergröße für Empfänger-Implementierungen beträgt 128 Pakete oder 232 KB (ungefähr 128 * 1812). Aufgrund der I2P-Netzwerk-Latenz, Paketverlusten und der daraus resultierenden Staukontrolle wird ein Puffer dieser Größe selten gefüllt. Ein Überlauf tritt jedoch viel wahrscheinlicher bei hochbandbreitigen \"local loopback\"-Verbindungen (gleicher router) oder bei lokalen Tests auf.",
+            "fr": "La taille de tampon minimale recommandée pour les implémentations de récepteur est de 128 paquets ou 232 KB (approximativement 128 * 1812). En raison de la latence du réseau I2P, des pertes de paquets et du contrôle de congestion qui en résulte, un tampon de cette taille est rarement rempli. Le débordement est cependant beaucoup plus susceptible de se produire sur les connexions \"local loopback\" (même router) à haute bande passante ou lors de tests locaux.",
+            "tr": "Alıcı uygulamaları için önerilen minimum arabellek boyutu 128 paket veya 232 KB'dır (yaklaşık 128 * 1812). I2P ağ gecikmesi, paket kayıpları ve bunun sonucunda oluşan tıkanıklık kontrolü nedeniyle, bu boyuttaki bir arabellek nadiren dolar. Ancak taşma, yüksek bant genişlikli \"yerel geri döngü\" (aynı router) bağlantılarında veya yerel testlerde çok daha olası bir durumdur.",
+            "vi": "Kích thước buffer tối thiểu được khuyến nghị cho các triển khai receiver là 128 packets hoặc 232 KB (khoảng 128 * 1812). Do độ trễ mạng I2P, packet drops, và kiểm soát tắc nghẽn kết quả, buffer có kích thước này hiếm khi bị đầy. Tuy nhiên, tràn buffer có khả năng xảy ra cao hơn nhiều trên các kết nối \"local loopback\" băng thông cao (cùng router) hoặc trong kiểm thử cục bộ.",
+            "hi": "receiver implementations के लिए अनुशंसित न्यूनतम buffer size 128 packets या 232 KB (लगभग 128 * 1812) है। I2P network latency, packet drops, और परिणामी congestion control के कारण, इस आकार का buffer शायद ही कभी भरता है। हालांकि, overflow होने की संभावना high-bandwidth \"local loopback\" (same-router) connections या local testing में बहुत अधिक होती है।",
+            "ar": "الحد الأدنى الموصى به لحجم المخزن المؤقت لتطبيقات المستقبِل هو 128 حزمة أو 232 كيلوبايت (تقريباً 128 * 1812). بسبب زمن الاستجابة في شبكة I2P وفقدان الحزم والتحكم في الازدحام الناتج عن ذلك، نادراً ما يتم ملء مخزن مؤقت بهذا الحجم. ومع ذلك، فإن الفيض أكثر احتمالاً للحدوث في اتصالات \"local loopback\" عالية النطاق الترددي (نفس الـ router) أو في الاختبار المحلي.",
+            "pt": "O tamanho mínimo recomendado de buffer para implementações de receptor é de 128 pacotes ou 232 KB (aproximadamente 128 * 1812). Devido à latência da rede I2P, perdas de pacotes e o controle de congestionamento resultante, um buffer deste tamanho raramente é preenchido. O overflow é, no entanto, muito mais provável de ocorrer em conexões de alta largura de banda \"local loopback\" (mesmo router) ou em testes locais."
+          }
+        },
+        "p_025": {
+          "source_hash": "9153baf566676790",
+          "translations": {
+            "zh": "为了快速指示并平稳地从溢出条件中恢复，流协议中有一个简单的推回机制。如果收到一个可选延迟字段值为60001或更高的数据包，这表示\"阻塞\"或接收窗口为零。可选延迟字段值为60000或更低的数据包表示\"解除阻塞\"。没有可选延迟字段的数据包不会影响阻塞/解除阻塞状态。",
+            "es": "Para indicar rápidamente y recuperarse sin problemas de las condiciones de desbordamiento, existe un mecanismo simple para el retroceso en el protocolo de streaming. Si se recibe un paquete con un campo de retraso opcional con un valor de 60001 o superior, eso indica \"estrangulamiento\" o una ventana de recepción de cero. Un paquete con un campo de retraso opcional con un valor de 60000 o menor indica \"desestrangulamiento\". Los paquetes sin un campo de retraso opcional no afectan el estado de estrangulamiento/desestrangulamiento.",
+            "ko": "오버플로우 상황을 빠르게 표시하고 원활하게 복구하기 위해, 스트리밍 프로토콜에는 pushback을 위한 간단한 메커니즘이 있습니다. 60001 이상의 값을 가진 선택적 지연 필드가 있는 패킷이 수신되면, 이는 \"choking\" 또는 수신 윈도우가 0임을 나타냅니다. 60000 이하의 값을 가진 선택적 지연 필드가 있는 패킷은 \"unchoking\"을 나타냅니다. 선택적 지연 필드가 없는 패킷은 choke/unchoke 상태에 영향을 주지 않습니다.",
+            "ru": "Для быстрого обнаружения и плавного восстановления после состояний переполнения в потоковом протоколе существует простой механизм отталкивания. Если получен пакет с опциональным полем задержки со значением 60001 или выше, это указывает на \"удушение\" или нулевое окно приема. Пакет с опциональным полем задержки со значением 60000 или меньше указывает на \"разблокировку\". Пакеты без опционального поля задержки не влияют на состояние блокировки/разблокировки.",
+            "cs": "Pro rychlé indikování a plynulé zotavení z přetečení existuje jednoduchý mechanismus pro zpětný tlak ve streamovacím protokolu. Pokud je přijat paket s volitelným polem zpoždění s hodnotou 60001 nebo vyšší, znamená to \"dušení\" nebo přijímací okno o velikosti nula. Paket s volitelným polem zpoždění s hodnotou 60000 nebo nižší indikuje \"ukončení dušení\". Pakety bez volitelného pole zpoždění neovlivňují stav dušení/ukončení dušení.",
+            "de": "Um Überlaufsituationen schnell anzuzeigen und reibungslos davon zu erholen, gibt es einen einfachen Mechanismus für Rückstau im Streaming-Protokoll. Wenn ein Paket mit einem optionalen Verzögerungsfeld mit einem Wert von 60001 oder höher empfangen wird, zeigt dies \"Choking\" oder ein Empfangsfenster von Null an. Ein Paket mit einem optionalen Verzögerungsfeld mit einem Wert von 60000 oder weniger zeigt \"Unchoking\" an. Pakete ohne ein optionales Verzögerungsfeld beeinflussen den Choke/Unchoke-Zustand nicht.",
+            "fr": "Pour indiquer rapidement et récupérer en douceur des conditions de débordement, il existe un mécanisme simple de contre-pression dans le protocole de streaming. Si un paquet est reçu avec un champ de délai optionnel d'une valeur de 60001 ou plus, cela indique un \"étranglement\" ou une fenêtre de réception de zéro. Un paquet avec un champ de délai optionnel d'une valeur de 60000 ou moins indique un \"déstranglement\". Les paquets sans champ de délai optionnel n'affectent pas l'état d'étranglement/déstranglement.",
+            "tr": "Taşma durumlarını hızlıca belirtmek ve sorunsuzca kurtarmak için, akış protokolünde basit bir geri itme mekanizması bulunmaktadır. 60001 veya daha yüksek değerli isteğe bağlı gecikme alanı ile bir paket alınırsa, bu \"boğma\" veya sıfır alma penceresi anlamına gelir. 60000 veya daha düşük değerli isteğe bağlı gecikme alanına sahip bir paket \"boğmayı kaldırma\" anlamına gelir. İsteğe bağlı gecikme alanı olmayan paketler boğma/boğmayı kaldırma durumunu etkilemez.",
+            "vi": "Để nhanh chóng báo hiệu và phục hồi mượt mà từ các tình trạng tràn bộ đệm, có một cơ chế đơn giản để đẩy ngược trong giao thức streaming. Nếu một gói tin được nhận với trường delay tùy chọn có giá trị 60001 hoặc cao hơn, điều đó cho biết trạng thái \"choking\" hoặc cửa sổ nhận bằng không. Một gói tin với trường delay tùy chọn có giá trị 60000 hoặc thấp hơn cho biết trạng thái \"unchoking\". Các gói tin không có trường delay tùy chọn sẽ không ảnh hưởng đến trạng thái choke/unchoke.",
+            "hi": "overflow स्थितियों को तुरंत संकेतित करने और सुचारू रूप से रिकवर करने के लिए, streaming protocol में pushback के लिए एक सरल तंत्र है। यदि कोई packet 60001 या उससे अधिक value के optional delay field के साथ प्राप्त होता है, तो यह \"choking\" या शून्य receive window को दर्शाता है। 60000 या उससे कम value के optional delay field वाला packet \"unchoking\" को दर्शाता है। बिना optional delay field वाले packets choke/unchoke state को प्रभावित नहीं करते।",
+            "ar": "للإشارة السريعة والتعافي السلس من حالات الفيض، توجد آلية بسيطة للدفع العكسي في بروتوكول التدفق. إذا تم استقبال حزمة بحقل تأخير اختياري بقيمة 60001 أو أعلى، فهذا يشير إلى \"الخنق\" أو نافذة استقبال بقيمة صفر. الحزمة التي تحتوي على حقل تأخير اختياري بقيمة 60000 أو أقل تشير إلى \"إلغاء الخنق\". الحزم التي لا تحتوي على حقل تأخير اختياري لا تؤثر على حالة الخنق/إلغاء الخنق.",
+            "pt": "Para indicar rapidamente e recuperar suavemente de condições de overflow, existe um mecanismo simples de pushback no protocolo de streaming. Se um pacote é recebido com um campo de atraso opcional de valor 60001 ou superior, isso indica \"choking\" ou uma janela de recepção de zero. Um pacote com um campo de atraso opcional de valor 60000 ou inferior indica \"unchoking\". Pacotes sem um campo de atraso opcional não afetam o estado de choke/unchoke."
+          }
+        },
+        "p_026": {
+          "source_hash": "cde6ece429d8540a",
+          "translations": {
+            "zh": "被阻塞后，在发送端解除阻塞之前，不应再发送包含数据的数据包，但偶尔发送\"探测\"数据包以补偿可能丢失的解除阻塞数据包除外。被阻塞的端点应启动\"持续定时器\"来控制探测，如同TCP中一样。解除阻塞的端点应发送多个设置了此字段的数据包，或继续定期发送这些数据包，直到再次收到数据包。等待解除阻塞的最大时间取决于具体实现。解除阻塞后的发送端窗口大小和拥塞控制策略取决于具体实现。",
+            "es": "Después de ser estrangulado, no se deben enviar más paquetes con datos hasta que el transmisor sea desestrangulado, excepto por paquetes de datos de \"sonda\" ocasionales para compensar posibles paquetes de desestrangulamiento perdidos. El endpoint estrangulado debe iniciar un \"temporizador de persistencia\" para controlar el sondeo, como en TCP. El endpoint que desestrangula debe enviar varios paquetes con este campo establecido, o continuar enviándolos periódicamente hasta que se reciban paquetes de datos nuevamente. El tiempo máximo de espera para el desestrangulamiento depende de la implementación. El tamaño de ventana del transmisor y la estrategia de control de congestión después de ser desestrangulado depende de la implementación.",
+            "ko": "choke된 후에는 전송자가 unchoke될 때까지 데이터가 포함된 패킷을 더 이상 전송해서는 안 되며, 가능한 손실된 unchoke 패킷을 보상하기 위한 가끔의 \"probe\" 데이터 패킷만 예외입니다. choke된 엔드포인트는 TCP에서처럼 프로빙을 제어하기 위해 \"persist timer\"를 시작해야 합니다. unchoking 엔드포인트는 이 필드가 설정된 패킷을 여러 개 전송하거나, 데이터 패킷이 다시 수신될 때까지 주기적으로 계속 전송해야 합니다. unchoking을 기다리는 최대 시간은 구현에 따라 다릅니다. unchoke된 후의 전송자 윈도우 크기와 혼잡 제어 전략은 구현에 따라 다릅니다.",
+            "ru": "После того как соединение заблокировано (choked), никакие пакеты с данными не должны отправляться до разблокировки (unchoked), за исключением редких \"зондирующих\" пакетов данных для компенсации возможных потерянных пакетов разблокировки. Заблокированная конечная точка должна запустить \"таймер настойчивости\" для управления зондированием, как в TCP. Разблокирующая конечная точка должна отправить несколько пакетов с установленным полем, или продолжать отправлять их периодически, пока пакеты данных не начнут поступать снова. Максимальное время ожидания разблокировки зависит от реализации. Размер окна передатчика и стратегия управления перегрузкой после разблокировки зависят от реализации.",
+            "cs": "Po zadušení by neměly být odesílány žádné další pakety s daty, dokud není vysílač odblokován, s výjimkou občasných \"sondovacích\" datových paketů pro kompenzaci možných ztracených odblokujících paketů. Zadušený koncový bod by měl spustit \"persist timer\" pro řízení sondování, podobně jako v TCP. Odblokující koncový bod by měl odeslat několik paketů s tímto polem nastaveným, nebo je nadále posílat periodicky, dokud nebudou znovu přijaty datové pakety. Maximální čas čekání na odblokování je závislý na implementaci. Velikost okna vysílače a strategie řízení zahlcení po odblokování je závislá na implementaci.",
+            "de": "Nach dem Drosseln sollten keine weiteren Pakete mit Daten gesendet werden, bis der Sender wieder entdrosselt wird, außer gelegentlichen \"Probe\"-Datenpaketen zum Ausgleich möglicher verlorener Entdrosselungspakete. Der gedrosselte Endpunkt sollte einen \"Persistenz-Timer\" starten, um das Probing zu steuern, wie bei TCP. Der entdrosselnde Endpunkt sollte mehrere Pakete mit diesem gesetzten Feld senden oder sie regelmäßig weiter senden, bis wieder Datenpakete empfangen werden. Die maximale Wartezeit für die Entdrosselung ist implementierungsabhängig. Die Senderfenstergröße und Staukontrollstrategie nach der Entdrosselung ist implementierungsabhängig.",
+            "fr": "Après avoir été bloqué, aucun paquet contenant des données ne devrait être envoyé jusqu'à ce que le transmetteur soit débloqué, à l'exception de paquets de données \"sonde\" occasionnels pour compenser d'éventuels paquets de déblocage perdus. Le point de terminaison bloqué devrait démarrer un \"minuteur de persistance\" pour contrôler le sondage, comme dans TCP. Le point de terminaison qui débloque devrait envoyer plusieurs paquets avec ce champ défini, ou continuer à les envoyer périodiquement jusqu'à ce que des paquets de données soient à nouveau reçus. Le temps maximum d'attente pour le déblocage dépend de l'implémentation. La taille de la fenêtre du transmetteur et la stratégie de contrôle de congestion après déblocage dépendent de l'implémentation.",
+            "tr": "Choke edildikten sonra, muhtemel kayıp unchoke paketlerini telafi etmek için ara sıra gönderilen \"probe\" veri paketleri dışında, transmitter unchoke edilene kadar veri içeren başka paket gönderilmemelidir. Choke edilmiş endpoint, TCP'deki gibi probing'i kontrol etmek için bir \"persist timer\" başlatmalıdır. Unchoking endpoint bu alanı ayarlanmış olarak birkaç paket göndermeli veya veri paketleri tekrar alınana kadar bunları periyodik olarak göndermeye devam etmelidir. Unchoking için beklenecek maksimum süre implementasyona bağlıdır. Unchoke edildikten sonra transmitter pencere boyutu ve congestion control stratejisi implementasyona bağlıdır.",
+            "vi": "Sau khi bị choke, không nên gửi thêm gói tin nào có dữ liệu cho đến khi transmitter được unchoke, ngoại trừ các gói tin dữ liệu \"thăm dò\" thỉnh thoảng để bù đắp cho các gói tin unchoke có thể bị mất. Endpoint bị choke nên bắt đầu một \"persist timer\" để kiểm soát việc thăm dò, như trong TCP. Endpoint thực hiện unchoke nên gửi một số gói tin với trường này được thiết lập, hoặc tiếp tục gửi chúng định kỳ cho đến khi nhận được gói tin dữ liệu trở lại. Thời gian tối đa để chờ unchoke phụ thuộc vào implementation. Kích thước cửa sổ transmitter và chiến lược kiểm soát tắc nghẽn sau khi được unchoke phụ thuộc vào implementation.",
+            "hi": "choked होने के बाद, transmitter के unchoked होने तक डेटा के साथ कोई और packets नहीं भेजे जाने चाहिए, सिवाय कभी-कभार \"probe\" डेटा packets के जो संभावित खोए गए unchoke packets की भरपाई के लिए भेजे जाते हैं। choked endpoint को probing को नियंत्रित करने के लिए TCP की तरह एक \"persist timer\" शुरू करना चाहिए। unchoking endpoint को इस field के सेट के साथ कई packets भेजने चाहिए, या जब तक डेटा packets दोबारा प्राप्त नहीं होते तब तक उन्हें नियमित रूप से भेजते रहना चाहिए। unchoking के लिए अधिकतम प्रतीक्षा समय implementation-dependent है। unchoked होने के बाद transmitter window size और congestion control strategy implementation-dependent है।",
+            "ar": "بعد التعرض للاختناق، يجب عدم إرسال المزيد من الحزم التي تحتوي على بيانات حتى يتم إلغاء اختناق المرسل، باستثناء حزم البيانات \"الاستطلاعية\" العرضية للتعويض عن حزم إلغاء الاختناق المحتملة المفقودة. يجب على النقطة النهائية المختنقة بدء \"مؤقت الثبات\" للتحكم في الاستطلاع، كما هو الحال في TCP. يجب على النقطة النهائية التي تلغي الاختناق إرسال عدة حزم مع تعيين هذا الحقل، أو الاستمرار في إرسالها بشكل دوري حتى يتم استقبال حزم البيانات مرة أخرى. الحد الأقصى لوقت انتظار إلغاء الاختناق يعتمد على التنفيذ. حجم نافذة المرسل واستراتيجية التحكم في الازدحام بعد إلغاء الاختناق يعتمد على التنفيذ.",
+            "pt": "Após ser choked, não devem ser enviados mais pacotes com dados até que o transmissor seja unchoked, exceto por pacotes de dados de \"sonda\" ocasionais para compensar possíveis pacotes de unchoke perdidos. O endpoint choked deve iniciar um \"persist timer\" para controlar a sondagem, como no TCP. O endpoint que faz unchoking deve enviar vários pacotes com este campo definido, ou continuar enviando-os periodicamente até que pacotes de dados sejam recebidos novamente. O tempo máximo para aguardar o unchoking é dependente da implementação. O tamanho da janela do transmissor e a estratégia de controle de congestionamento após ser unchoked é dependente da implementação."
+          }
+        },
+        "h3_008": {
+          "source_hash": "150904c8019d3010",
+          "translations": {
+            "zh": "拥塞控制 {#congestion}",
+            "es": "Congestion Control",
+            "ko": "Congestion Control",
+            "ru": "Congestion Control",
+            "cs": "Congestion Control",
+            "de": "Congestion Control",
+            "fr": "Congestion Control",
+            "tr": "Congestion Control",
+            "vi": "Congestion Control",
+            "hi": "Congestion Control",
+            "ar": "Congestion Control",
+            "pt": "Congestion Control"
+          }
+        },
+        "p_027": {
+          "source_hash": "55715166eaebba50",
+          "translations": {
+            "zh": "流媒体库使用标准的慢启动（指数窗口增长）和拥塞避免（线性窗口增长）阶段，并采用指数退避。窗口管理和确认使用数据包计数，而非字节计数。",
+            "es": "La biblioteca de streaming utiliza las fases estándar de slow-start (crecimiento exponencial de ventana) y evitación de congestión (crecimiento lineal de ventana), con retroceso exponencial. El manejo de ventanas y confirmaciones utiliza el conteo de paquetes, no el conteo de bytes.",
+            "ko": "스트리밍 라이브러리는 표준 slow-start (지수적 윈도우 증가)와 혼잡 회피 (선형 윈도우 증가) 단계를 지수적 백오프와 함께 사용합니다. 윈도잉과 승인 확인은 바이트 수가 아닌 패킷 수를 사용합니다.",
+            "ru": "Библиотека потоковой передачи использует стандартные фазы медленного старта (экспоненциальный рост окна) и предотвращения перегрузок (линейный рост окна), с экспоненциальной задержкой. Оконный алгоритм и подтверждения используют счетчик пакетов, а не счетчик байтов.",
+            "cs": "Streaming knihovna používá standardní slow-start (exponenciální růst okna) a fáze vyhýbání se přetížení (lineární růst okna) s exponenciálním zpožděním. Okénkování a potvrzování používají počet paketů, ne počet bajtů.",
+            "de": "Die streaming lib verwendet standardmäßige slow-start (exponentielles Fensterwachstum) und congestion avoidance (lineares Fensterwachstum) Phasen, mit exponentiellem Backoff. Windowing und Bestätigungen verwenden Paketanzahl, nicht Byte-Anzahl.",
+            "fr": "La bibliothèque de streaming utilise les phases standard de démarrage lent (croissance exponentielle de la fenêtre) et d'évitement de congestion (croissance linéaire de la fenêtre), avec un backoff exponentiel. Le fenêtrage et les accusés de réception utilisent le nombre de paquets, pas le nombre d'octets.",
+            "tr": "Streaming kütüphanesi standart yavaş başlama (üssel pencere büyütme) ve tıkanıklık önleme (doğrusal pencere büyütme) fazlarını üssel geri çekilme ile kullanır. Pencereleme ve onaylamalar bayt sayısı değil, paket sayısı kullanır.",
+            "vi": "Thư viện streaming sử dụng các giai đoạn slow-start chuẩn (tăng trưởng cửa sổ theo cấp số nhân) và tránh tắc nghẽn (tăng trưởng cửa sổ tuyến tính), với exponential backoff. Windowing và acknowledgments sử dụng số lượng gói tin, không phải số byte.",
+            "hi": "स्ट्रीमिंग lib मानक slow-start (exponential window growth) और congestion avoidance (linear window growth) phases का उपयोग करती है, exponential backoff के साथ। Windowing और acknowledgments packet count का उपयोग करते हैं, byte count का नहीं।",
+            "ar": "تستخدم مكتبة الـ streaming الطرق المعيارية للبدء البطيء (النمو الأسي للنافذة) ومراحل تجنب الازدحام (النمو الخطي للنافذة)، مع التراجع الأسي. تستخدم النوافذ والإقرارات عدد الحزم، وليس عدد البايتات.",
+            "pt": "A biblioteca de streaming usa as fases padrão de slow-start (crescimento exponencial da janela) e evitação de congestionamento (crescimento linear da janela), com backoff exponencial. O controle de janela e reconhecimentos usam contagem de pacotes, não contagem de bytes."
+          }
+        },
+        "h3_009": {
+          "source_hash": "1dfb03f75cf51b3a",
+          "translations": {
+            "zh": "关闭 {#close}",
+            "es": "Latency Considerations",
+            "ko": "Latency Considerations",
+            "ru": "Latency Considerations",
+            "cs": "Latency Considerations",
+            "de": "Latency Considerations",
+            "fr": "Latency Considerations",
+            "tr": "Latency Considerations",
+            "vi": "Latency Considerations",
+            "hi": "Latency Considerations",
+            "ar": "Latency Considerations",
+            "pt": "Latency Considerations"
+          }
+        },
+        "p_028": {
+          "source_hash": "1395a2dddf1196ff",
+          "translations": {
+            "zh": "任何数据包，包括设置了 SYNCHRONIZE 标志的数据包，也可能同时发送 CLOSE 标志。连接不会关闭，直到对等方响应 CLOSE 标志。CLOSE 数据包也可能包含数据。",
+            "es": "Cualquier paquete, incluyendo uno con la bandera SYNCHRONIZE establecida, puede tener también la bandera CLOSE enviada. La conexión no se cierra hasta que el peer responde con la bandera CLOSE. Los paquetes CLOSE también pueden contener datos.",
+            "ko": "SYNCHRONIZE 플래그가 설정된 패킷을 포함하여 모든 패킷은 CLOSE 플래그도 함께 보낼 수 있습니다. 연결은 피어가 CLOSE 플래그로 응답할 때까지 닫히지 않습니다. CLOSE 패킷도 데이터를 포함할 수 있습니다.",
+            "ru": "Любой пакет, включая пакет с установленным флагом SYNCHRONIZE, также может иметь установленный флаг CLOSE. Соединение не закрывается до тех пор, пока узел не ответит флагом CLOSE. Пакеты CLOSE также могут содержать данные.",
+            "cs": "Jakýkoli paket, včetně paketu s nastaveným příznakem SYNCHRONIZE, může mít také nastaven příznak CLOSE. Spojení není uzavřeno, dokud protistrana neodpoví s příznakem CLOSE. Pakety CLOSE mohou také obsahovat data.",
+            "de": "Jedes Paket, einschließlich eines mit gesetztem SYNCHRONIZE-Flag, kann auch das CLOSE-Flag gesetzt haben. Die Verbindung wird nicht geschlossen, bis der Peer mit dem CLOSE-Flag antwortet. CLOSE-Pakete können ebenfalls Daten enthalten.",
+            "fr": "Tout paquet, y compris celui avec le flag SYNCHRONIZE défini, peut également avoir le flag CLOSE envoyé. La connexion n'est pas fermée tant que le pair ne répond pas avec le flag CLOSE. Les paquets CLOSE peuvent également contenir des données.",
+            "tr": "SYNCHRONIZE bayrağı ayarlanmış olanlar dahil herhangi bir paket, CLOSE bayrağını da gönderebilir. Bağlantı, eş CLOSE bayrağıyla yanıt verene kadar kapatılmaz. CLOSE paketleri de veri içerebilir.",
+            "vi": "Bất kỳ gói tin nào, bao gồm cả gói tin có cờ SYNCHRONIZE được đặt, cũng có thể được gửi kèm với cờ CLOSE. Kết nối sẽ không được đóng cho đến khi peer phản hồi với cờ CLOSE. Các gói tin CLOSE cũng có thể chứa dữ liệu.",
+            "hi": "कोई भी packet, जिसमें SYNCHRONIZE flag सेट वाला भी शामिल है, उसमें CLOSE flag भी भेजा जा सकता है। connection तब तक बंद नहीं होता जब तक peer CLOSE flag के साथ जवाब नहीं देता। CLOSE packets में data भी हो सकता है।",
+            "ar": "أي حزمة، بما في ذلك التي تحتوي على علم SYNCHRONIZE، قد تحتوي أيضًا على علم CLOSE. لا يتم إغلاق الاتصال حتى يستجيب النظير بعلم CLOSE. قد تحتوي حزم CLOSE على بيانات أيضًا.",
+            "pt": "Qualquer pacote, incluindo um com a flag SYNCHRONIZE definida, pode ter a flag CLOSE enviada também. A conexão não é fechada até que o peer responda com a flag CLOSE. Pacotes CLOSE também podem conter dados."
+          }
+        },
+        "h3_010": {
+          "source_hash": "e70fe1578996727f",
+          "translations": {
+            "zh": "Ping / Pong {#ping}",
+            "es": "Ping / Pong {#ping}",
+            "ko": "Ping / Pong {#ping}",
+            "ru": "Ping / Pong {#ping}",
+            "cs": "Ping / Pong {#ping}",
+            "de": "Ping / Pong {#ping}",
+            "fr": "Ping / Pong {#ping}",
+            "tr": "Ping / Pong {#ping}",
+            "vi": "Ping / Pong {#ping}",
+            "hi": "Ping / Pong {#ping}",
+            "ar": "Ping / Pong {#ping}",
+            "pt": "Ping / Pong {#ping}"
+          }
+        },
+        "p_029": {
+          "source_hash": "24532752022f4e48",
+          "translations": {
+            "zh": "在 I2CP 层（相当于 ICMP echo）或数据报中没有 ping 功能。此功能在流式传输中提供。Ping 和 pong 不能与标准流式传输数据包结合使用；如果设置了 ECHO 选项，那么大多数其他标志、选项、ackThrough、sequenceNum、NACK 等都将被忽略。",
+            "es": "No hay función de ping en la capa I2CP (equivalente a echo ICMP) o en datagramas. Esta función se proporciona en streaming. Los pings y pongs no pueden combinarse con un paquete de streaming estándar; si se establece la opción ECHO, entonces la mayoría de otras banderas, opciones, ackThrough, sequenceNum, NACKs, etc. son ignoradas.",
+            "ko": "I2CP 계층(ICMP echo와 동등한)이나 데이터그램에는 ping 기능이 없습니다. 이 기능은 스트리밍에서 제공됩니다. ping과 pong은 표준 스트리밍 패킷과 결합될 수 없습니다. ECHO 옵션이 설정되면 대부분의 다른 플래그, 옵션, ackThrough, sequenceNum, NACK 등은 무시됩니다.",
+            "ru": "На уровне I2CP нет функции ping (эквивалентной ICMP echo) или в датаграммах. Эта функция предоставляется в streaming. Ping и pong не могут быть объединены со стандартным streaming пакетом; если установлена опция ECHO, то большинство других флагов, опций, ackThrough, sequenceNum, NACK и т.д. игнорируются.",
+            "cs": "Na vrstvě I2CP neexistuje žádná ping funkce (ekvivalentní k ICMP echo) ani v datagramech. Tato funkce je poskytována ve streaming. Pingy a pongy nesmí být kombinovány se standardním streaming paketem; pokud je nastavena možnost ECHO, pak jsou ignorovány většina ostatních příznaků, možností, ackThrough, sequenceNum, NACK atd.",
+            "de": "Es gibt keine Ping-Funktion auf der I2CP-Ebene (entspricht ICMP Echo) oder in Datagrammen. Diese Funktion wird im Streaming bereitgestellt. Pings und Pongs dürfen nicht mit einem Standard-Streaming-Paket kombiniert werden; wenn die ECHO-Option gesetzt ist, werden die meisten anderen Flags, Optionen, ackThrough, sequenceNum, NACKs usw. ignoriert.",
+            "fr": "Il n'y a pas de fonction ping au niveau de la couche I2CP (équivalent à l'écho ICMP) ou dans les datagrammes. Cette fonction est fournie dans le streaming. Les pings et pongs ne peuvent pas être combinés avec un paquet de streaming standard ; si l'option ECHO est définie, alors la plupart des autres drapeaux, options, ackThrough, sequenceNum, NACKs, etc. sont ignorés.",
+            "tr": "I2CP katmanında (ICMP echo'ya eşdeğer) veya datagramlarda ping fonksiyonu bulunmaz. Bu fonksiyon streaming'de sağlanır. Ping'ler ve pong'lar standart bir streaming paketi ile birleştirilemez; ECHO seçeneği ayarlanırsa, diğer çoğu bayrak, seçenek, ackThrough, sequenceNum, NACK'ler vb. göz ardı edilir.",
+            "vi": "Không có chức năng ping tại lớp I2CP (tương đương với ICMP echo) hoặc trong datagram. Chức năng này được cung cấp trong streaming. Ping và pong không thể kết hợp với gói streaming tiêu chuẩn; nếu tùy chọn ECHO được thiết lập, thì hầu hết các cờ, tùy chọn, ackThrough, sequenceNum, NACK khác, v.v. sẽ bị bỏ qua.",
+            "hi": "I2CP layer (ICMP echo के समकक्ष) या datagrams में कोई ping function नहीं है। यह function streaming में प्रदान की जाती है। Pings और pongs को standard streaming packet के साथ जोड़ा नहीं जा सकता; यदि ECHO option सेट है, तो अधिकांश अन्य flags, options, ackThrough, sequenceNum, NACKs, आदि को ignore किया जाता है।",
+            "ar": "لا توجد وظيفة ping في طبقة I2CP (مكافئة لـ ICMP echo) أو في datagrams. هذه الوظيفة متوفرة في streaming. لا يمكن دمج Pings و pongs مع حزمة streaming قياسية؛ إذا تم تعيين خيار ECHO، فإن معظم الأعلام والخيارات الأخرى و ackThrough و sequenceNum و NACKs وما إلى ذلك يتم تجاهلها.",
+            "pt": "Não há função de ping na camada I2CP (equivalente ao echo ICMP) ou em datagramas. Esta função é fornecida no streaming. Pings e pongs não podem ser combinados com um pacote de streaming padrão; se a opção ECHO estiver definida, então a maioria das outras flags, opções, ackThrough, sequenceNum, NACKs, etc. são ignoradas."
+          }
+        },
+        "p_030": {
+          "source_hash": "3bd2c4227b7a50f9",
+          "translations": {
+            "zh": "ping 包必须设置 ECHO、SIGNATURE_INCLUDED 和 FROM_INCLUDED 标志。sendStreamId 必须大于零，receiveStreamId 会被忽略。sendStreamId 可能对应也可能不对应现有连接。",
+            "es": "Un paquete ping debe tener establecidas las banderas ECHO, SIGNATURE_INCLUDED y FROM_INCLUDED. El sendStreamId debe ser mayor que cero, y el receiveStreamId se ignora. El sendStreamId puede o no corresponder a una conexión existente.",
+            "ko": "ping 패킷은 ECHO, SIGNATURE_INCLUDED, FROM_INCLUDED 플래그가 설정되어 있어야 합니다. sendStreamId는 0보다 커야 하며, receiveStreamId는 무시됩니다. sendStreamId는 기존 연결과 일치할 수도 있고 일치하지 않을 수도 있습니다.",
+            "ru": "Пакет ping должен иметь установленные флаги ECHO, SIGNATURE_INCLUDED и FROM_INCLUDED. Поле sendStreamId должно быть больше нуля, а receiveStreamId игнорируется. Поле sendStreamId может соответствовать или не соответствовать существующему соединению.",
+            "cs": "Ping paket musí mít nastavené příznaky ECHO, SIGNATURE_INCLUDED a FROM_INCLUDED. SendStreamId musí být větší než nula a receiveStreamId se ignoruje. SendStreamId může nebo nemusí odpovídat existujícímu připojení.",
+            "de": "Ein Ping-Paket muss die Flags ECHO, SIGNATURE_INCLUDED und FROM_INCLUDED gesetzt haben. Die sendStreamId muss größer als null sein, und die receiveStreamId wird ignoriert. Die sendStreamId kann einer bestehenden Verbindung entsprechen oder auch nicht.",
+            "fr": "Un paquet ping doit avoir les drapeaux ECHO, SIGNATURE_INCLUDED et FROM_INCLUDED définis. Le sendStreamId doit être supérieur à zéro, et le receiveStreamId est ignoré. Le sendStreamId peut correspondre ou non à une connexion existante.",
+            "tr": "Bir ping paketi ECHO, SIGNATURE_INCLUDED ve FROM_INCLUDED bayraklarının ayarlanmış olması gerekir. sendStreamId sıfırdan büyük olmalıdır ve receiveStreamId göz ardı edilir. sendStreamId mevcut bir bağlantıya karşılık gelebilir veya gelmeyebilir.",
+            "vi": "Gói ping phải có các cờ ECHO, SIGNATURE_INCLUDED, và FROM_INCLUDED được thiết lập. sendStreamId phải lớn hơn không, và receiveStreamId sẽ được bỏ qua. sendStreamId có thể hoặc không tương ứng với một kết nối đang tồn tại.",
+            "hi": "एक ping packet में ECHO, SIGNATURE_INCLUDED, और FROM_INCLUDED flags सेट होने चाहिए। sendStreamId शून्य से अधिक होना चाहिए, और receiveStreamId को अनदेखा किया जाता है। sendStreamId किसी मौजूदा connection से मेल खाता हो या न हो।",
+            "ar": "يجب أن تحتوي حزمة ping على العلامات ECHO و SIGNATURE_INCLUDED و FROM_INCLUDED. يجب أن يكون sendStreamId أكبر من الصفر، ويتم تجاهل receiveStreamId. قد يتطابق sendStreamId مع اتصال موجود أو قد لا يتطابق.",
+            "pt": "Um pacote ping deve ter as flags ECHO, SIGNATURE_INCLUDED e FROM_INCLUDED definidas. O sendStreamId deve ser maior que zero, e o receiveStreamId é ignorado. O sendStreamId pode ou não corresponder a uma conexão existente."
+          }
+        },
+        "p_031": {
+          "source_hash": "a32c9a5e1ea4b8e8",
+          "translations": {
+            "zh": "pong 数据包必须设置 ECHO 标志。sendStreamId 必须为零，receiveStreamId 是来自 ping 的 sendStreamId。在 0.9.18 版本之前，pong 数据包不包含 ping 中包含的任何载荷。",
+            "es": "Un paquete pong debe tener configurada la bandera ECHO. El sendStreamId debe ser cero, y el receiveStreamId es el sendStreamId del ping. Antes de la versión 0.9.18, el paquete pong no incluye ninguna carga útil que estuviera contenida en el ping.",
+            "ko": "pong 패킷은 ECHO 플래그가 설정되어 있어야 합니다. sendStreamId는 0이어야 하며, receiveStreamId는 ping의 sendStreamId입니다. 릴리스 0.9.18 이전에는 pong 패킷에 ping에 포함된 페이로드가 포함되지 않습니다.",
+            "ru": "Пакет pong должен иметь установленный флаг ECHO. Поле sendStreamId должно быть равно нулю, а receiveStreamId равно значению sendStreamId из пакета ping. До релиза 0.9.18 пакет pong не включал никакой полезной нагрузки, которая содержалась в ping.",
+            "cs": "Pong paket musí mít nastaven příznak ECHO. SendStreamId musí být nula a receiveStreamId je sendStreamId z ping paketu. Před verzí 0.9.18 pong paket neobsahoval žádná data, která byla obsažena v ping paketu.",
+            "de": "Ein Pong-Paket muss das ECHO-Flag gesetzt haben. Die sendStreamId muss null sein, und die receiveStreamId ist die sendStreamId aus dem Ping. Vor Release 0.9.18 enthält das Pong-Paket keine Nutzdaten, die im Ping enthalten waren.",
+            "fr": "Un paquet pong doit avoir le flag ECHO défini. Le sendStreamId doit être zéro, et le receiveStreamId est le sendStreamId du ping. Avant la version 0.9.18, le paquet pong n'inclut aucune charge utile qui était contenue dans le ping.",
+            "tr": "Bir pong paketi ECHO bayrağının ayarlanmış olması gerekir. sendStreamId sıfır olmalıdır ve receiveStreamId ping'den gelen sendStreamId'dir. 0.9.18 sürümünden önce, pong paketi ping'de bulunan herhangi bir payload içermez.",
+            "vi": "Một gói pong phải có cờ ECHO được thiết lập. sendStreamId phải bằng không, và receiveStreamId là sendStreamId từ ping. Trước phiên bản 0.9.18, gói pong không bao gồm bất kỳ payload nào có trong ping.",
+            "hi": "एक pong packet में ECHO flag सेट होना चाहिए। sendStreamId शून्य होना चाहिए, और receiveStreamId ping से sendStreamId है। रिलीज़ 0.9.18 से पहले, pong packet में ping में शामिल कोई भी payload शामिल नहीं होता है।",
+            "ar": "يجب أن تحتوي حزمة pong على علامة ECHO مُعيَّنة. يجب أن يكون sendStreamId صفراً، وreceiveStreamId هو sendStreamId من ping. قبل الإصدار 0.9.18، حزمة pong لا تتضمن أي بيانات مُحمَّلة كانت موجودة في ping.",
+            "pt": "Um pacote pong deve ter a flag ECHO definida. O sendStreamId deve ser zero, e o receiveStreamId é o sendStreamId do ping. Antes da versão 0.9.18, o pacote pong não incluía qualquer payload que estava contido no ping."
+          }
+        },
+        "p_032": {
+          "source_hash": "1613287ae63dd013",
+          "translations": {
+            "zh": "从 0.9.18 版本开始，ping 和 pong 可能包含有效载荷。ping 中的有效载荷最多 32 字节，会在 pong 中返回。",
+            "es": "A partir de la versión 0.9.18, los pings y pongs pueden contener una carga útil. La carga útil en el ping, hasta un máximo de 32 bytes, se devuelve en el pong.",
+            "ko": "릴리스 0.9.18부터 ping과 pong은 페이로드를 포함할 수 있습니다. ping의 페이로드는 최대 32바이트까지 가능하며, pong에서 반환됩니다.",
+            "ru": "Начиная с версии 0.9.18, пинги и понги могут содержать полезную нагрузку. Полезная нагрузка в пинге, до максимум 32 байт, возвращается в понге.",
+            "cs": "Od verze 0.9.18 mohou ping a pong obsahovat užitečný obsah. Užitečný obsah v ping, až do maxima 32 bajtů, je vrácen v pong.",
+            "de": "Ab Version 0.9.18 können Pings und Pongs eine Nutzlast enthalten. Die Nutzlast im Ping, bis zu maximal 32 Bytes, wird im Pong zurückgegeben.",
+            "fr": "À partir de la version 0.9.18, les pings et pongs peuvent contenir une charge utile. La charge utile dans le ping, jusqu'à un maximum de 32 octets, est retournée dans le pong.",
+            "tr": "0.9.18 sürümünden itibaren, ping ve pong mesajları bir yük içerebilir. Ping içindeki yük, maksimum 32 bayt olmak üzere, pong içinde geri döndürülür.",
+            "vi": "Từ phiên bản phát hành 0.9.18, các ping và pong có thể chứa payload. Payload trong ping, tối đa 32 byte, sẽ được trả về trong pong.",
+            "hi": "रिलीज़ 0.9.18 के अनुसार, pings और pongs में एक payload हो सकता है। ping में payload, अधिकतम 32 bytes तक, pong में वापस किया जाता है।",
+            "ar": "اعتباراً من الإصدار 0.9.18، قد تحتوي pings و pongs على حمولة بيانات. الحمولة في ping، بحد أقصى 32 بايت، يتم إرجاعها في pong.",
+            "pt": "A partir da versão 0.9.18, pings e pongs podem conter um payload. O payload no ping, até um máximo de 32 bytes, é retornado no pong."
+          }
+        },
+        "p_033": {
+          "source_hash": "69b6d67a91554937",
+          "translations": {
+            "zh": "可以通过配置 i2p.streaming.answerPings=false 来配置流以禁用发送 pong 响应。",
+            "es": "El streaming puede configurarse para deshabilitar el envío de pongs con la configuración i2p.streaming.answerPings=false.",
+            "ko": "Streaming은 `i2p.streaming.answerPings=false` 설정을 통해 pong 전송을 비활성화하도록 구성할 수 있습니다.",
+            "ru": "Streaming может быть настроен для отключения отправки pong с помощью конфигурации i2p.streaming.answerPings=false.",
+            "cs": "Streaming může být nakonfigurován tak, aby zakázal odesílání pongů pomocí konfigurace i2p.streaming.answerPings=false.",
+            "de": "Streaming kann so konfiguriert werden, dass das Senden von Pongs mit der Konfiguration i2p.streaming.answerPings=false deaktiviert wird.",
+            "fr": "Le streaming peut être configuré pour désactiver l'envoi de pongs avec la configuration i2p.streaming.answerPings=false.",
+            "tr": "Streaming, i2p.streaming.answerPings=false yapılandırması ile pong gönderimini devre dışı bırakacak şekilde yapılandırılabilir.",
+            "vi": "Streaming có thể được cấu hình để vô hiệu hóa việc gửi pong bằng cách thiết lập i2p.streaming.answerPings=false.",
+            "hi": "Streaming को कॉन्फ़िगरेशन i2p.streaming.answerPings=false के साथ pongs भेजना अक्षम करने के लिए कॉन्फ़िगर किया जा सकता है।",
+            "ar": "يمكن تكوين Streaming لتعطيل إرسال pongs مع التكوين i2p.streaming.answerPings=false.",
+            "pt": "O streaming pode ser configurado para desabilitar o envio de pongs com a configuração i2p.streaming.answerPings=false."
+          }
+        },
+        "h3_011": {
+          "source_hash": "71d06fa26f393fa2",
+          "translations": {
+            "zh": "0-RTT 问题 {#0rtt}",
+            "es": "Problemas de 0-RTT {#0rtt}",
+            "ko": "0-RTT 문제점 {#0rtt}",
+            "ru": "Проблемы 0-RTT {#0rtt}",
+            "cs": "Problémy s 0-RTT {#0rtt}",
+            "de": "0-RTT Probleme {#0rtt}",
+            "fr": "Problèmes 0-RTT {#0rtt}",
+            "tr": "0-RTT Sorunları {#0rtt}",
+            "vi": "Các Vấn Đề 0-RTT {#0rtt}",
+            "hi": "0-RTT मुद्दे {#0rtt}",
+            "ar": "مشاكل 0-RTT {#0rtt}",
+            "pt": "Problemas de 0-RTT {#0rtt}"
+          }
+        },
+        "p_034": {
+          "source_hash": "f19c2437884c49cf",
+          "translations": {
+            "zh": "如上所述，与TCP不同，streaming允许通过在SYN数据包中捆绑数据来实现0-RTT数据传输。这是首选的实现方式。此外，streaming允许在SYN之后、收到SYN-ACK之前发送额外的数据包（最多达到初始窗口大小）。这些数据包将具有非零序列号，不会设置SYN标志，并且sendStreamID为零。",
+            "es": "Como se señaló anteriormente, a diferencia de TCP, el streaming permite la entrega de datos 0-RTT empaquetando datos en el paquete SYN. Esta es la implementación preferida. ADEMÁS, el streaming permite que se envíen paquetes de datos adicionales (hasta el tamaño de ventana inicial) después del SYN, antes de que se reciba el SYN-ACK. Estos paquetes tendrán un número de secuencia distinto de cero, no tendrán la bandera SYN establecida, y tendrán un sendStreamID de cero.",
+            "ko": "위에서 언급한 바와 같이, TCP와 달리 streaming은 SYN 패킷에 데이터를 번들링하여 0-RTT 데이터 전송을 허용합니다. 이것이 선호되는 구현 방식입니다. 또한, streaming은 SYN 이후에 SYN-ACK를 받기 전에 추가 데이터 패킷들(초기 윈도우 크기까지)을 전송할 수 있도록 허용합니다. 이러한 패킷들은 0이 아닌 시퀀스 번호를 가지고, SYN 플래그가 설정되지 않으며, sendStreamID가 0입니다.",
+            "ru": "Как отмечалось выше, в отличие от TCP, streaming позволяет доставлять данные с 0-RTT, упаковывая данные в SYN пакет. Это предпочтительная реализация. ТАКЖЕ streaming разрешает отправку дополнительных пакетов данных (до размера начального окна) после SYN, до получения SYN-ACK. Эти пакеты будут иметь ненулевой порядковый номер, не будут иметь установленного флага SYN и будут иметь нулевой sendStreamID.",
+            "cs": "Jak bylo uvedeno výše, na rozdíl od TCP umožňuje streaming 0-RTT doručování dat pomocí zabalení dat do SYN paketu. Toto je preferovaná implementace. TAKÉ streaming povoluje odeslání dalších datových paketů (až do velikosti počátečního okna) po SYN, před přijetím SYN-ACK. Tyto pakety budou mít nenulové pořadové číslo, nebudou mít nastaven příznak SYN a budou mít nulové sendStreamID.",
+            "de": "Wie oben erwähnt, ermöglicht Streaming im Gegensatz zu TCP die 0-RTT-Zustellung von Daten, indem Daten im SYN-Paket gebündelt werden. Dies ist die bevorzugte Implementierung. AUSSERDEM erlaubt Streaming zusätzliche Datenpakete (bis zur anfänglichen Fenstergröße), die nach dem SYN gesendet werden, bevor das SYN-ACK empfangen wird. Diese Pakete haben eine von Null verschiedene Sequenznummer, haben das SYN-Flag nicht gesetzt und haben eine sendStreamID von Null.",
+            "fr": "Comme indiqué ci-dessus, contrairement à TCP, le streaming permet la livraison de données en 0-RTT en regroupant les données dans le paquet SYN. C'est l'implémentation préférée. DE PLUS, le streaming permet l'envoi de paquets de données supplémentaires (jusqu'à la taille de fenêtre initiale) après le SYN, avant que le SYN-ACK ne soit reçu. Ces paquets auront un numéro de séquence non nul, n'auront pas le flag SYN activé, et auront un sendStreamID à zéro.",
+            "tr": "Yukarıda belirtildiği gibi, TCP'den farklı olarak, streaming veriyi SYN paketine dahil ederek 0-RTT veri iletimi sağlar. Bu tercih edilen uygulamadır. AYRICA, streaming SYN-ACK alınmadan önce SYN'den sonra ek veri paketlerinin (başlangıç pencere boyutuna kadar) gönderilmesine izin verir. Bu paketler sıfır olmayan bir sıra numarasına sahip olacak, SYN bayrağı ayarlanmayacak ve sıfır sendStreamID'ye sahip olacaktır.",
+            "vi": "Như đã lưu ý ở trên, không giống như TCP, streaming cho phép truyền dữ liệu 0-RTT bằng cách gộp dữ liệu vào gói SYN. Đây là cách triển khai được ưu tiên. NGOÀI RA, streaming cho phép các gói dữ liệu bổ sung (tối đa bằng kích thước cửa sổ ban đầu) được gửi sau SYN, trước khi nhận được SYN-ACK. Những gói này sẽ có số thứ tự khác không, sẽ không có cờ SYN được đặt, và sẽ có sendStreamID bằng không.",
+            "hi": "जैसा कि ऊपर बताया गया है, TCP के विपरीत, streaming SYN packet में data को bundle करके 0-RTT data delivery की अनुमति देता है। यह preferred implementation है। इसके अतिरिक्त, streaming अतिरिक्त data packets (initial window size तक) को SYN के बाद भेजने की अनुमति देता है, SYN-ACK प्राप्त होने से पहले। इन packets का sequence number nonzero होगा, SYN flag set नहीं होगा, और sendStreamID zero होगा।",
+            "ar": "كما ذُكر أعلاه، على عكس TCP، يسمح streaming بتسليم البيانات بـ 0-RTT من خلال تجميع البيانات في حزمة SYN. هذا هو التنفيذ المفضل. أيضاً، يسمح streaming بإرسال حزم بيانات إضافية (حتى حجم النافذة الأولي) بعد SYN، قبل استلام SYN-ACK. هذه الحزم ستحمل رقم تسلسل غير صفري، ولن تحتوي على علامة SYN، وستحمل sendStreamID بقيمة صفر.",
+            "pt": "Como observado acima, diferentemente do TCP, o streaming permite entrega de dados 0-RTT ao agrupar dados no pacote SYN. Esta é a implementação preferida. ALÉM DISSO, o streaming permite que pacotes de dados adicionais (até o tamanho da janela inicial) sejam enviados após o SYN, antes que o SYN-ACK seja recebido. Estes pacotes terão um número de sequência diferente de zero, não terão a flag SYN definida e terão um sendStreamID zero."
+          }
+        },
+        "p_035": {
+          "source_hash": "0ad21fbd6e441fac",
+          "translations": {
+            "zh": "接收方应该设计以处理握手过程中的乱序或丢包情况，包括数据包在SYN之前到达的情况。推荐的实现方式是对未知ID的非SYN包进行队列缓存而不是丢弃，并在收到SYN后从队列中取出这些包。",
+            "es": "Los receptores deben diseñarse para paquetes fuera de orden o perdidos durante el handshake, incluyendo la llegada de paquetes de datos antes del SYN. La implementación preferida es encolar, no descartar, los paquetes no-SYN para un ID desconocido, y recuperarlos de la cola después de recibir el SYN.",
+            "ko": "수신자는 핸드셰이크 중에 순서가 바뀌거나 손실된 패킷을 처리할 수 있도록 설계해야 하며, 여기에는 SYN보다 먼저 데이터 패킷이 도착하는 경우도 포함됩니다. 권장하는 구현 방법은 알려지지 않은 ID에 대한 non-SYN 패킷을 드롭하지 말고 큐에 저장한 후, SYN이 수신된 후 큐에서 검색하는 것입니다.",
+            "ru": "Получатели должны учитывать возможность получения пакетов не по порядку или потери пакетов во время handshake, включая ситуации, когда пакеты данных приходят раньше SYN. Предпочтительная реализация — ставить в очередь, а не отбрасывать пакеты, отличные от SYN, для неизвестного ID, и извлекать их из очереди после получения SYN.",
+            "cs": "Příjemci by měli navrhovat s ohledem na pakety doručené mimo pořadí nebo ztracené pakety během handshake, včetně situace kdy datové pakety dorazí před SYN. Preferovaná implementace je zařadit do fronty, nikoli zahazovat, non-SYN pakety pro neznámé ID a načíst je z fronty poté, co je přijat SYN.",
+            "de": "Empfänger sollten für ungeordnete oder verlorene Pakete während des Handshakes ausgelegt sein, einschließlich des Ankommens von Datenpaketen vor dem SYN. Die bevorzugte Implementierung ist es, Nicht-SYN-Pakete für eine unbekannte ID in eine Warteschlange einzureihen, anstatt sie zu verwerfen, und sie nach dem Empfang des SYN aus der Warteschlange abzurufen.",
+            "fr": "Les récepteurs doivent concevoir leur système pour gérer les paquets désordonnés ou perdus pendant la négociation (handshake), y compris l'arrivée de paquets de données avant le SYN. L'implémentation préférée consiste à mettre en file d'attente, et non à rejeter, les paquets non-SYN pour un ID inconnu, et à les récupérer de la file d'attente après réception du SYN.",
+            "tr": "Alıcılar, handshake sırasında sıra dışı veya düşen paketler için tasarım yapmalıdır; bu, SYN'den önce veri paketlerinin gelmesi durumunu da içerir. Tercih edilen uygulama, bilinmeyen bir ID için SYN olmayan paketleri bırakmak yerine kuyruğa almak ve SYN alındıktan sonra bunları kuyruktan geri almaktır.",
+            "vi": "Các bên nhận nên thiết kế để xử lý các gói tin bị lộn xộn thứ tự hoặc bị mất trong quá trình handshake, bao gồm việc các gói tin dữ liệu đến trước gói SYN. Cách triển khai được khuyên dùng là xếp hàng đợi, không loại bỏ, các gói tin không phải SYN cho một ID không xác định, và lấy chúng từ hàng đợi sau khi nhận được gói SYN.",
+            "hi": "रिसीवर्स को handshake के दौरान out-of-order या dropped packets के लिए डिज़ाइन करना चाहिए, जिसमें SYN से पहले data packets का आना भी शामिल है। पसंदीदा implementation यह है कि अज्ञात ID के लिए non-SYN packets को drop न करें बल्कि queue में रखें, और SYN प्राप्त होने के बाद उन्हें queue से retrieve करें।",
+            "ar": "يجب على المستقبلات أن تصمم للتعامل مع الحزم غير المرتبة أو المفقودة أثناء المصافحة، بما في ذلك وصول حزم البيانات قبل SYN. التنفيذ المفضل هو وضع حزم غير-SYN للمعرف غير المعروف في طابور انتظار بدلاً من إسقاطها، واسترجاعها من الطابور بعد استلام SYN.",
+            "pt": "Os receptores devem projetar para pacotes fora de ordem ou perdidos durante o handshake, incluindo a chegada de pacotes de dados antes do SYN. A implementação preferida é enfileirar, não descartar, pacotes não-SYN para um ID desconhecido, e recuperá-los da fila após o SYN ser recebido."
+          }
+        },
+        "p_036": {
+          "source_hash": "a80a2cf2d527217c",
+          "translations": {
+            "zh": "在反向方向上，情况类似。连接接收方（Bob）应该延迟发送 SYN-ACK（ACK DELAY），并等待短时间以接收来自应用程序的数据。在收到来自应用程序的数据后，将其（最多到最大数据包大小）放入 SYN-ACK 数据包中并发送。额外的数据包（最多到初始窗口大小）也可以发送，无需等待 SYN-ACK 的 ACK。",
+            "es": "En la dirección inversa, las cosas son similares. El receptor de la conexión (Bob) debería retrasar el envío del SYN-ACK (ACK DELAY) y esperar un corto tiempo para recibir datos de la aplicación. Al recibir datos de la aplicación, los coloca (hasta el tamaño máximo del paquete) en el paquete SYN-ACK y lo envía. También se pueden enviar paquetes de datos adicionales, hasta el tamaño inicial de la ventana, sin esperar un ACK del SYN-ACK.",
+            "ko": "역방향에서도 상황은 비슷합니다. 연결 수신자(Bob)는 SYN-ACK 전송을 지연시키고(ACK DELAY) 애플리케이션으로부터의 데이터를 짧은 시간 동안 기다려야 합니다. 애플리케이션으로부터 데이터를 받으면, 해당 데이터를(최대 패킷 크기까지) SYN-ACK 패킷에 넣어서 전송합니다. 초기 윈도우 크기까지의 추가 데이터 패킷들도 SYN-ACK의 ACK를 기다리지 않고 전송될 수 있습니다.",
+            "ru": "В обратном направлении всё происходит аналогично. Получатель соединения (Bob) должен задержать отправку SYN-ACK (ACK DELAY) и немного подождать данные от приложения. При получении данных от приложения поместить их (до максимального размера пакета) в пакет SYN-ACK и отправить его. Дополнительные пакеты данных, до размера начального окна, также могут быть отправлены без ожидания ACK для SYN-ACK.",
+            "cs": "V opačném směru jsou věci podobné. Příjemce připojení (Bob) by měl zpozdit odeslání SYN-ACK (ACK DELAY) a krátkou dobu počkat na data z aplikace. Po přijetí dat z aplikace je vložit (až do maximální velikosti paketu) do SYN-ACK paketu a odeslat ho. Další datové pakety, až do velikosti počátečního okna, mohou být také odeslány, aniž by se čekalo na ACK pro SYN-ACK.",
+            "de": "In umgekehrter Richtung sind die Abläufe ähnlich. Der Verbindungsempfänger (Bob) sollte das Senden des SYN-ACK verzögern (ACK DELAY) und kurz auf Daten von der Anwendung warten. Beim Erhalt von Daten von der Anwendung sollten diese (bis zur maximalen Paketgröße) in das SYN-ACK-Paket eingefügt und gesendet werden. Zusätzliche Datenpakete, bis zur anfänglichen Fenstergröße, können ebenfalls gesendet werden, ohne auf eine ACK-Bestätigung des SYN-ACK zu warten.",
+            "fr": "Dans le sens inverse, les choses sont similaires. Le destinataire de la connexion (Bob) devrait retarder l'envoi du SYN-ACK (ACK DELAY) et attendre un court moment pour recevoir des données de l'application. Lors de la réception de données de l'application, les placer (jusqu'à la taille maximale du paquet) dans le paquet SYN-ACK et l'envoyer. Des paquets de données supplémentaires, jusqu'à la taille de fenêtre initiale, peuvent également être envoyés, sans attendre un ACK du SYN-ACK.",
+            "tr": "Ters yönde de durum benzerdir. Bağlantı alıcısı (Bob) SYN-ACK göndermeyi geciktirmeli (ACK DELAY) ve uygulamadan gelen veri için kısa bir süre beklemelidir. Uygulamadan veri aldığında, bunu (maksimum paket boyutuna kadar) SYN-ACK paketine koymalı ve göndermelidir. İlk pencere boyutuna kadar ek veri paketleri de SYN-ACK'nin ACK'sını beklemeden gönderilebilir.",
+            "vi": "Theo chiều ngược lại, mọi thứ cũng tương tự. Người nhận kết nối (Bob) nên trì hoãn việc gửi SYN-ACK (ACK DELAY) và đợi một khoảng thời gian ngắn để nhận dữ liệu từ ứng dụng. Khi nhận được dữ liệu từ ứng dụng, đặt nó (tối đa là kích thước gói tin tối đa) vào gói tin SYN-ACK và gửi đi. Các gói tin dữ liệu bổ sung, tối đa đến kích thước cửa sổ ban đầu, cũng có thể được gửi mà không cần đợi ACK của SYN-ACK.",
+            "hi": "विपरीत दिशा में, चीजें समान हैं। कनेक्शन प्राप्तकर्ता (Bob) को SYN-ACK (ACK DELAY) भेजने में देरी करनी चाहिए और एप्लिकेशन से डेटा के लिए थोड़ा समय इंतजार करना चाहिए। एप्लिकेशन से डेटा प्राप्त करने पर, इसे (अधिकतम पैकेट साइज़ तक) SYN-ACK पैकेट में डालें और भेजें। अतिरिक्त डेटा पैकेट, प्रारंभिक विंडो साइज़ तक, SYN-ACK के ACK की प्रतीक्षा किए बिना भी भेजे जा सकते हैं।",
+            "ar": "في الاتجاه العكسي، الأمور متشابهة. يجب على مستقبل الاتصال (Bob) تأخير إرسال SYN-ACK (ACK DELAY) والانتظار لفترة قصيرة للحصول على البيانات من التطبيق. عند استقبال البيانات من التطبيق، ضعها (حتى الحد الأقصى لحجم الحزمة) في حزمة SYN-ACK وأرسلها. قد يتم أيضاً إرسال حزم بيانات إضافية، حتى حجم النافذة الأولي، دون انتظار ACK للـ SYN-ACK.",
+            "pt": "Na direção reversa, as coisas são similares. O destinatário da conexão (Bob) deve atrasar o envio do SYN-ACK (ACK DELAY) e aguardar um curto período por dados da aplicação. Ao receber dados da aplicação, coloque-os (até o tamanho máximo do pacote) no pacote SYN-ACK e envie-o. Pacotes de dados adicionais, até o tamanho da janela inicial, também podem ser enviados, sem aguardar um ACK do SYN-ACK."
+          }
+        },
+        "p_037": {
+          "source_hash": "8bb5528fe53ec7dc",
+          "translations": {
+            "zh": "发起方应该缓存在收到 SYN-ACK 之前接收到的任何数据包，就像握手完成后处理乱序数据包一样。",
+            "es": "El originador debe almacenar en buffer cualquier paquete de datos recibido antes del SYN-ACK, de la misma manera que el manejo fuera de orden después de que se complete el handshake.",
+            "ko": "발신자는 SYN-ACK를 받기 전에 수신된 모든 데이터 패킷을 버퍼링해야 하며, 이는 핸드셰이크 완료 후의 순서 이탈 처리와 동일합니다.",
+            "ru": "Инициатор должен буферизовать любые пакеты данных, полученные до SYN-ACK, так же как и обработка пакетов, полученных не по порядку после завершения handshake.",
+            "cs": "Původce by měl ukládat do bufferu všechny datové pakety přijaté před SYN-ACK, stejně jako při zpracování pořadí po dokončení handshaku.",
+            "de": "Der Ursprungssender sollte alle Datenpakete puffern, die vor dem SYN-ACK empfangen werden, genauso wie bei der Behandlung von Paketen außerhalb der Reihenfolge nach Abschluss des Handshakes.",
+            "fr": "L'initiateur devrait mettre en mémoire tampon tous les paquets de données reçus avant le SYN-ACK, de la même manière que la gestion des paquets dans le désordre après la completion de la poignée de main.",
+            "tr": "Başlatıcı, SYN-ACK'den önce alınan tüm veri paketlerini tamponlamalıdır, bu da el sıkışma tamamlandıktan sonraki sıra dışı işleme ile aynıdır.",
+            "vi": "Bên khởi tạo nên đệm các gói dữ liệu nhận được trước SYN-ACK, tương tự như việc xử lý không theo thứ tự sau khi quá trình bắt tay hoàn tất.",
+            "hi": "प्रवर्तक को SYN-ACK से पहले प्राप्त किसी भी डेटा पैकेट को बफर करना चाहिए, जैसा कि handshake पूर्ण होने के बाद out-of-order handling के समान होता है।",
+            "ar": "يجب على المُرسِل الأصلي تخزين أي حزم بيانات مستلمة قبل SYN-ACK مؤقتاً، بنفس طريقة التعامل مع الحزم غير المرتبة بعد اكتمال المصافحة.",
+            "pt": "O originador deve armazenar em buffer quaisquer pacotes de dados recebidos antes do SYN-ACK, da mesma forma que o tratamento fora de ordem após o handshake estar completo."
+          }
+        },
+        "h3_012": {
+          "source_hash": "392000f837266b04",
+          "translations": {
+            "zh": "测试流媒体库 {#testing}",
+            "es": "Probando las Bibliotecas de Streaming {#testing}",
+            "ko": "스트리밍 라이브러리 테스트 {#testing}",
+            "ru": "Тестирование библиотек потокового вещания {#testing}",
+            "cs": "Testování Streaming knihoven {#testing}",
+            "de": "Testen von Streaming-Bibliotheken {#testing}",
+            "fr": "Test des bibliothèques de streaming {#testing}",
+            "tr": "Streaming Kütüphanelerini Test Etme {#testing}",
+            "vi": "Kiểm thử Thư viện Streaming {#testing}",
+            "hi": "स्ट्रीमिंग लाइब्रेरीज़ का परीक्षण {#testing}",
+            "ar": "اختبار مكتبات التدفق {#testing}",
+            "pt": "Testando Bibliotecas de Streaming {#testing}"
+          }
+        },
+        "p_038": {
+          "source_hash": "0681ac32956be80c",
+          "translations": {
+            "zh": "对于测试新的或修改过的流媒体库的开发者，Java I2P 提供了一个简单的本地测试工具，用于对真实网络条件进行可重现的测试，包括延迟、丢包和延迟抖动。它是一个小型存根，仅实现了用于本地连接的 I2CP 服务器。",
+            "es": "Para desarrolladores que prueban bibliotecas de streaming nuevas o modificadas, Java I2P proporciona una utilidad de prueba local simple para pruebas reproducibles de condiciones de red reales, incluyendo latencia, pérdida de paquetes y fluctuación de retraso. Es un pequeño stub que implementa únicamente un servidor I2CP para conexiones locales.",
+            "ko": "새로운 또는 변경된 스트리밍 라이브러리를 테스트하는 개발자를 위해, Java I2P는 지연시간, 패킷 손실, 지연 지터를 포함한 실제 네트워크 환경의 재현 가능한 테스트를 위한 간단한 로컬 테스트 유틸리티를 제공합니다. 이는 로컬 연결을 위한 I2CP 서버만을 구현하는 작은 스텁입니다.",
+            "ru": "Для разработчиков, тестирующих новые или измененные библиотеки потоковой передачи, Java I2P предоставляет простую локальную тестовую утилиту для воспроизводимого тестирования реальных сетевых условий, включая задержку, потерю пакетов и джиттер задержки. Это небольшая заглушка, реализующая только I2CP сервер для локальных подключений.",
+            "cs": "Pro vývojáře testující nové nebo změněné streamovací knihovny poskytuje Java I2P jednoduchý místní testovací nástroj pro reprodukovatelné testování skutečných síťových podmínek, včetně latence, ztráty paketů a kolísání zpoždění. Jedná se o malý stub implementující pouze I2CP server pro místní připojení.",
+            "de": "Für Entwickler, die neue oder geänderte Streaming-Bibliotheken testen, bietet Java I2P ein einfaches lokales Test-Hilfsprogramm für reproduzierbare Tests realer Netzwerkbedingungen, einschließlich Latenz, Paketverlust und Delay-Jitter. Es ist ein kleiner Stub, der nur einen I2CP-Server für lokale Verbindungen implementiert.",
+            "fr": "Pour les développeurs testant des bibliothèques de streaming nouvelles ou modifiées, Java I2P fournit un utilitaire de test local simple pour des tests reproductibles de conditions réseau réelles, incluant la latence, la perte de paquets et la gigue de délai. Il s'agit d'un petit stub implémentant uniquement un serveur I2CP pour les connexions locales.",
+            "tr": "Yeni veya değiştirilmiş streaming kütüphanelerini test eden geliştiriciler için Java I2P, gecikme, paket kaybı ve gecikme jitter'ı dahil gerçek ağ koşullarının tekrarlanabilir testleri için basit bir yerel test yardımcı programı sağlar. Bu, yalnızca yerel bağlantılar için I2CP sunucusu uygulayan küçük bir saplama programıdır.",
+            "vi": "Đối với các nhà phát triển đang thử nghiệm các thư viện streaming mới hoặc đã thay đổi, Java I2P cung cấp một tiện ích thử nghiệm cục bộ đơn giản để thử nghiệm có thể tái tạo các điều kiện mạng thực tế, bao gồm độ trễ, mất gói tin và jitter độ trễ. Đây là một stub nhỏ chỉ triển khai một máy chủ I2CP cho các kết nối cục bộ.",
+            "hi": "नए या बदले गए streaming libraries का परीक्षण करने वाले developers के लिए, Java I2P एक सरल स्थानीय परीक्षण उपयोगिता प्रदान करता है जो वास्तविक नेटवर्क स्थितियों के प्रजनन योग्य परीक्षण के लिए है, जिसमें latency, packet loss, और delay jitter शामिल हैं। यह एक छोटा stub है जो केवल स्थानीय connections के लिए I2CP server को implement करता है।",
+            "ar": "للمطورين الذين يختبرون مكتبات البث الجديدة أو المُحدثة، يوفر Java I2P أداة اختبار محلية بسيطة لاختبار قابل للتكرار لظروف الشبكة الحقيقية، بما في ذلك زمن الاستجابة وفقدان الحزم وتذبذب التأخير. إنها عبارة عن stub صغير يطبق فقط خادم I2CP للاتصالات المحلية.",
+            "pt": "Para desenvolvedores testando bibliotecas de streaming novas ou modificadas, o Java I2P fornece um utilitário de teste local simples para testes reproduzíveis de condições reais de rede, incluindo latência, perda de pacotes e jitter de atraso. É um pequeno stub que implementa apenas um servidor I2CP para conexões locais."
+          }
+        },
+        "p_039": {
+          "source_hash": "0243eaac3bef3f92",
+          "translations": {
+            "zh": "开发人员应该使用各种典型参数进行测试，包括从10毫秒到至少15秒的延迟，以及0到10%的数据包丢失率。添加抖动可以轻松测试乱序处理。",
+            "es": "Los desarrolladores deben probar con una amplia gama de parámetros típicos, incluyendo latencia desde 10ms hasta al menos 15s, y pérdida de paquetes de 0 a 10%. Agregar jitter facilita probar el manejo de paquetes fuera de orden.",
+            "ko": "개발자들은 10ms에서 최소 15초까지의 지연 시간과 0에서 10%까지의 패킷 손실을 포함한 다양한 일반적인 매개변수로 테스트해야 합니다. 지터를 추가하면 순서가 바뀐 패킷 처리를 쉽게 테스트할 수 있습니다.",
+            "ru": "Разработчики должны тестировать с широким диапазоном типичных параметров, включая задержку от 10 мс до как минимум 15 с и потери пакетов от 0 до 10%. Добавление джиттера упрощает тестирование обработки пакетов, поступающих не по порядку.",
+            "cs": "Vývojáři by měli testovat s širokou škálou typických parametrů, včetně latence od 10ms do alespoň 15s a ztráty paketů od 0 do 10%. Přidání jitteru usnadňuje testování zpracování neuspořádaných paketů.",
+            "de": "Entwickler sollten mit einer breiten Palette typischer Parameter testen, einschließlich Latenz von 10ms bis mindestens 15s und Paketverlust von 0 bis 10%. Das Hinzufügen von Jitter erleichtert das Testen der Behandlung von Paketen außer der Reihenfolge.",
+            "fr": "Les développeurs devraient tester avec une large gamme de paramètres typiques, incluant une latence de 10ms à au moins 15s, et une perte de paquets de 0 à 10%. L'ajout de gigue facilite les tests de gestion des paquets dans le désordre.",
+            "tr": "Geliştiriciler, 10ms'den en az 15s'ye kadar gecikme ve %0 ile %10 arasında paket kaybı dahil olmak üzere geniş bir tipik parametre yelpazesi ile test etmelidir. Jitter eklemek, sıra dışı işleme testini kolaylaştırır.",
+            "vi": "Các nhà phát triển nên kiểm thử với một phạm vi rộng các tham số điển hình, bao gồm độ trễ từ 10ms đến ít nhất 15s, và tỷ lệ mất gói từ 0 đến 10%. Thêm jitter giúp dễ dàng kiểm thử việc xử lý các gói tin không theo thứ tự.",
+            "hi": "डेवलपर्स को विस्तृत श्रृंखला के सामान्य पैरामीटर के साथ परीक्षण करना चाहिए, जिसमें 10ms से कम से कम 15s तक की latency और 0 से 10% तक की packet loss शामिल है। Jitter जोड़ना out-of-order handling का परीक्षण करना आसान बनाता है।",
+            "ar": "يجب على المطورين إجراء الاختبارات مع مجموعة واسعة من المعاملات النموذجية، بما في ذلك زمن الاستجابة من 10 مللي ثانية إلى 15 ثانية على الأقل، وفقدان الحزم من 0 إلى 10%. إضافة التذبذب يجعل من السهل اختبار التعامل مع الحزم غير المرتبة.",
+            "pt": "Os desenvolvedores devem testar com uma ampla gama de parâmetros típicos, incluindo latência de 10ms a pelo menos 15s, e perda de pacotes de 0 a 10%. Adicionar jitter facilita o teste do tratamento fora de ordem."
+          }
+        },
+        "p_040": {
+          "source_hash": "4c5b2eb7b109151f",
+          "translations": {
+            "zh": "这也是通过手动暂停两个应用程序中的一个来测试缓冲区溢出（CHOKE/UNCHOKE）的良好设置。",
+            "es": "Esta también es una buena configuración para probar el desbordamiento del búfer (CHOKE/UNCHOKE) suspendiendo manualmente una de las dos aplicaciones.",
+            "ko": "이것은 두 애플리케이션 중 하나를 수동으로 중단시켜 버퍼 오버플로우(CHOKE/UNCHOKE)를 테스트하기에도 좋은 설정입니다.",
+            "ru": "Это также хорошая настройка для тестирования переполнения буфера (CHOKE/UNCHOKE) путем ручной приостановки одного из двух приложений.",
+            "cs": "Toto je také dobré nastavení pro testování přetečení bufferu (CHOKE/UNCHOKE) manuálním pozastavením jedné ze dvou aplikací.",
+            "de": "Dies ist auch eine gute Konfiguration, um Pufferüberläufe (CHOKE/UNCHOKE) zu testen, indem man eine der beiden Anwendungen manuell pausiert.",
+            "fr": "C'est également une bonne configuration pour tester le débordement de tampon (CHOKE/UNCHOKE) en suspendant manuellement l'une des deux applications.",
+            "tr": "Bu aynı zamanda iki uygulamadan birini manuel olarak askıya alarak buffer overflow (CHOKE/UNCHOKE) test etmek için iyi bir kurulum.",
+            "vi": "Đây cũng là một thiết lập tốt để kiểm tra tràn bộ đệm (CHOKE/UNCHOKE) bằng cách tạm dừng thủ công một trong hai ứng dụng.",
+            "hi": "यह buffer overflow (CHOKE/UNCHOKE) को test करने के लिए भी एक अच्छा setup है, दो applications में से किसी एक को manually suspend करके।",
+            "ar": "هذا أيضاً إعداد جيد لاختبار تجاوز المخزن المؤقت (CHOKE/UNCHOKE) عن طريق تعليق إحدى التطبيقين يدوياً.",
+            "pt": "Esta também é uma boa configuração para testar overflow de buffer (CHOKE/UNCHOKE) suspendendo manualmente uma das duas aplicações."
+          }
+        },
+        "p_041": {
+          "source_hash": "155b1f248fdd7e8b",
+          "translations": {
+            "zh": "从 i2p.i2p 源代码包：",
+            "es": "Del paquete fuente i2p.i2p:",
+            "ko": "i2p.i2p 소스 패키지에서:",
+            "ru": "Из исходного пакета i2p.i2p:",
+            "cs": "Ze zdrojového balíčku i2p.i2p:",
+            "de": "Aus dem i2p.i2p Quellcode-Paket:",
+            "fr": "Depuis le paquet source i2p.i2p :",
+            "tr": "i2p.i2p kaynak paketinden:",
+            "vi": "Từ gói mã nguồn i2p.i2p:",
+            "hi": "i2p.i2p स्रोत पैकेज से:",
+            "ar": "من حزمة المصدر i2p.i2p:",
+            "pt": "Do pacote fonte i2p.i2p:"
+          }
+        },
+        "list_002": {
+          "source_hash": "5ad68707cc18b1dc",
+          "translations": {
+            "zh": "- `ant buildTest`\n- `java -cp build/routertest.jar net.i2p.router.client.LocalClientManager -?` (查看选项帮助)\n- `java -cp build/routertest.jar net.i2p.router.client.LocalClientManager [options]` (运行)",
+            "es": "- `I2PSocketManagerFactory` negotiates or reuses a router session via I2CP.  \n- If no key is provided, a new destination is automatically generated.  \n- Developers can pass I2CP options (e.g., tunnel lengths, encryption types, or connection settings) through the `options` map.  \n- `I2PSocket` and `I2PServerSocket` mirror standard Java `Socket` interfaces, making migration straightforward.",
+            "ko": "- `I2PSocketManagerFactory` negotiates or reuses a router session via I2CP.  \n- If no key is provided, a new destination is automatically generated.  \n- Developers can pass I2CP options (e.g., tunnel lengths, encryption types, or connection settings) through the `options` map.  \n- `I2PSocket` and `I2PServerSocket` mirror standard Java `Socket` interfaces, making migration straightforward.",
+            "ru": "- `I2PSocketManagerFactory` negotiates or reuses a router session via I2CP.  \n- If no key is provided, a new destination is automatically generated.  \n- Developers can pass I2CP options (e.g., tunnel lengths, encryption types, or connection settings) through the `options` map.  \n- `I2PSocket` and `I2PServerSocket` mirror standard Java `Socket` interfaces, making migration straightforward.",
+            "cs": "- `I2PSocketManagerFactory` negotiates or reuses a router session via I2CP.  \n- If no key is provided, a new destination is automatically generated.  \n- Developers can pass I2CP options (e.g., tunnel lengths, encryption types, or connection settings) through the `options` map.  \n- `I2PSocket` and `I2PServerSocket` mirror standard Java `Socket` interfaces, making migration straightforward.",
+            "de": "- `I2PSocketManagerFactory` negotiates or reuses a router session via I2CP.  \n- If no key is provided, a new destination is automatically generated.  \n- Developers can pass I2CP options (e.g., tunnel lengths, encryption types, or connection settings) through the `options` map.  \n- `I2PSocket` and `I2PServerSocket` mirror standard Java `Socket` interfaces, making migration straightforward.",
+            "fr": "- `I2PSocketManagerFactory` negotiates or reuses a router session via I2CP.  \n- If no key is provided, a new destination is automatically generated.  \n- Developers can pass I2CP options (e.g., tunnel lengths, encryption types, or connection settings) through the `options` map.  \n- `I2PSocket` and `I2PServerSocket` mirror standard Java `Socket` interfaces, making migration straightforward.",
+            "tr": "- `I2PSocketManagerFactory` negotiates or reuses a router session via I2CP.  \n- If no key is provided, a new destination is automatically generated.  \n- Developers can pass I2CP options (e.g., tunnel lengths, encryption types, or connection settings) through the `options` map.  \n- `I2PSocket` and `I2PServerSocket` mirror standard Java `Socket` interfaces, making migration straightforward.",
+            "vi": "- `I2PSocketManagerFactory` negotiates or reuses a router session via I2CP.  \n- If no key is provided, a new destination is automatically generated.  \n- Developers can pass I2CP options (e.g., tunnel lengths, encryption types, or connection settings) through the `options` map.  \n- `I2PSocket` and `I2PServerSocket` mirror standard Java `Socket` interfaces, making migration straightforward.",
+            "hi": "- `I2PSocketManagerFactory` negotiates or reuses a router session via I2CP.  \n- If no key is provided, a new destination is automatically generated.  \n- Developers can pass I2CP options (e.g., tunnel lengths, encryption types, or connection settings) through the `options` map.  \n- `I2PSocket` and `I2PServerSocket` mirror standard Java `Socket` interfaces, making migration straightforward.",
+            "ar": "- `I2PSocketManagerFactory` negotiates or reuses a router session via I2CP.  \n- If no key is provided, a new destination is automatically generated.  \n- Developers can pass I2CP options (e.g., tunnel lengths, encryption types, or connection settings) through the `options` map.  \n- `I2PSocket` and `I2PServerSocket` mirror standard Java `Socket` interfaces, making migration straightforward.",
+            "pt": "- `I2PSocketManagerFactory` negotiates or reuses a router session via I2CP.  \n- If no key is provided, a new destination is automatically generated.  \n- Developers can pass I2CP options (e.g., tunnel lengths, encryption types, or connection settings) through the `options` map.  \n- `I2PSocket` and `I2PServerSocket` mirror standard Java `Socket` interfaces, making migration straightforward."
+          }
+        },
+        "h3_013": {
+          "source_hash": "5e7db4672ebfbde5",
+          "translations": {
+            "zh": "i2p.streaming.profile 注释 {#profile}",
+            "es": "Notas de i2p.streaming.profile {#profile}",
+            "ko": "i2p.streaming.profile 참고사항 {#profile}",
+            "ru": "i2p.streaming.profile Примечания {#profile}",
+            "cs": "i2p.streaming.profile Poznámky {#profile}",
+            "de": "i2p.streaming.profile Hinweise {#profile}",
+            "fr": "Notes sur i2p.streaming.profile {#profile}",
+            "tr": "i2p.streaming.profile Notları {#profile}",
+            "vi": "Ghi chú về i2p.streaming.profile {#profile}",
+            "hi": "i2p.streaming.profile नोट्स {#profile}",
+            "ar": "ملاحظات i2p.streaming.profile {#profile}",
+            "pt": "Notas sobre i2p.streaming.profile {#profile}"
+          }
+        },
+        "p_042": {
+          "source_hash": "03cf616baa90379d",
+          "translations": {
+            "zh": "此选项支持两个值：1=bulk 和 2=interactive。该选项为流传输库和/或 router 提供关于预期流量模式的提示。",
+            "es": "Esta opción admite dos valores; 1=bulk y 2=interactive. La opción proporciona una pista a la biblioteca de streaming y/o router sobre el patrón de tráfico que se espera.",
+            "ko": "이 옵션은 두 가지 값을 지원합니다. 1=bulk, 2=interactive입니다. 이 옵션은 예상되는 트래픽 패턴에 대한 힌트를 streaming library 및/또는 router에 제공합니다.",
+            "ru": "Эта опция поддерживает два значения: 1=bulk и 2=interactive. Опция предоставляет подсказку библиотеке потоковой передачи и/или router относительно ожидаемого шаблона трафика.",
+            "cs": "Tato možnost podporuje dvě hodnoty; 1=bulk a 2=interactive. Možnost poskytuje nápovědu pro streaming knihovnu a/nebo router ohledně očekávaného vzoru provozu.",
+            "de": "Diese Option unterstützt zwei Werte; 1=bulk und 2=interactive. Die Option gibt der Streaming-Bibliothek und/oder dem router einen Hinweis auf das erwartete Verkehrsmuster.",
+            "fr": "Cette option prend en charge deux valeurs ; 1=bulk et 2=interactive. L'option fournit une indication à la bibliothèque de streaming et/ou au router concernant le modèle de trafic attendu.",
+            "tr": "Bu seçenek iki değeri destekler; 1=toplu ve 2=etkileşimli. Bu seçenek, streaming kütüphanesi ve/veya router'a beklenen trafik desenine dair bir ipucu sağlar.",
+            "vi": "Tùy chọn này hỗ trợ hai giá trị; 1=bulk và 2=interactive. Tùy chọn này cung cấp gợi ý cho thư viện streaming và/hoặc router về mẫu lưu lượng dự kiến.",
+            "hi": "यह विकल्प दो मान समर्थित करता है; 1=bulk और 2=interactive। यह विकल्प streaming library और/या router को अपेक्षित ट्रैफिक पैटर्न के बारे में संकेत प्रदान करता है।",
+            "ar": "يدعم هذا الخيار قيمتين؛ 1=bulk و 2=interactive. يوفر الخيار تلميحاً لمكتبة التدفق و/أو router حول نمط حركة البيانات المتوقع.",
+            "pt": "Esta opção suporta dois valores; 1=bulk e 2=interactive. A opção fornece uma dica para a biblioteca de streaming e/ou router sobre o padrão de tráfego esperado."
+          }
+        },
+        "p_043": {
+          "source_hash": "636b9e9c7c07cae4",
+          "translations": {
+            "zh": "\"Bulk\" 意味着优化高带宽，可能以延迟为代价。这是默认设置。\"Interactive\" 意味着优化低延迟，可能以带宽或效率为代价。优化策略（如果有的话）取决于具体实现，可能包括流协议之外的更改。",
+            "es": "\"Bulk\" significa optimizar para un ancho de banda alto, posiblemente a expensas de la latencia. Esta es la configuración predeterminada. \"Interactive\" significa optimizar para una latencia baja, posiblemente a expensas del ancho de banda o la eficiencia. Las estrategias de optimización, si las hay, dependen de la implementación y pueden incluir cambios fuera del protocolo de streaming.",
+            "ko": "\"Bulk\"는 지연 시간을 희생하더라도 높은 대역폭을 위해 최적화한다는 의미입니다. 이것이 기본값입니다. \"Interactive\"는 대역폭이나 효율성을 희생하더라도 낮은 지연 시간을 위해 최적화한다는 의미입니다. 최적화 전략이 있다면 구현에 따라 달라지며, 스트리밍 프로토콜 외부의 변경사항을 포함할 수 있습니다.",
+            "ru": "\"Bulk\" означает оптимизацию для высокой пропускной способности, возможно за счет задержки. Это значение по умолчанию. \"Interactive\" означает оптимизацию для низкой задержки, возможно за счет пропускной способности или эффективности. Стратегии оптимизации, если таковые имеются, зависят от реализации и могут включать изменения за пределами протокола потоковой передачи.",
+            "cs": "\"Bulk\" znamená optimalizaci pro vysokou šířku pásma, případně na úkor latence. Toto je výchozí nastavení. \"Interactive\" znamená optimalizaci pro nízkou latenci, případně na úkor šířky pásma nebo efektivity. Strategie optimalizace, pokud nějaké existují, jsou závislé na implementaci a mohou zahrnovat změny mimo streaming protokol.",
+            "de": "\"Bulk\" bedeutet die Optimierung für hohe Bandbreite, möglicherweise auf Kosten der Latenz. Dies ist die Standardeinstellung. \"Interactive\" bedeutet die Optimierung für niedrige Latenz, möglicherweise auf Kosten der Bandbreite oder Effizienz. Optimierungsstrategien, falls vorhanden, sind implementierungsabhängig und können Änderungen außerhalb des Streaming-Protokolls beinhalten.",
+            "fr": "\"Bulk\" signifie optimiser pour une bande passante élevée, possiblement au détriment de la latence. C'est le réglage par défaut. \"Interactive\" signifie optimiser pour une faible latence, possiblement au détriment de la bande passante ou de l'efficacité. Les stratégies d'optimisation, le cas échéant, dépendent de l'implémentation et peuvent inclure des modifications en dehors du protocole de streaming.",
+            "tr": "\"Bulk\" yüksek bant genişliği için optimize etmeyi, muhtemelen gecikme pahasına yapmayı ifade eder. Bu varsayılan ayardır. \"Interactive\" düşük gecikme için optimize etmeyi, muhtemelen bant genişliği veya verimlilik pahasına yapmayı ifade eder. Optimizasyon stratejileri, varsa, uygulamaya bağlıdır ve akış protokolü dışındaki değişiklikleri de içerebilir.",
+            "vi": "\"Bulk\" có nghĩa là tối ưu hóa cho băng thông cao, có thể phải đánh đổi độ trễ. Đây là mặc định. \"Interactive\" có nghĩa là tối ưu hóa cho độ trễ thấp, có thể phải đánh đổi băng thông hoặc hiệu suất. Các chiến lược tối ưu hóa, nếu có, phụ thuộc vào cách triển khai và có thể bao gồm các thay đổi bên ngoài giao thức streaming.",
+            "hi": "\"Bulk\" का मतलब है उच्च bandwidth के लिए अनुकूलन करना, संभावित रूप से latency की कीमत पर। यह default है। \"Interactive\" का मतलब है कम latency के लिए अनुकूलन करना, संभावित रूप से bandwidth या दक्षता की कीमत पर। अनुकूलन रणनीतियां, यदि कोई हैं, तो implementation-dependent हैं, और इसमें streaming protocol के बाहर के बदलाव भी शामिल हो सकते हैं।",
+            "ar": "\"Bulk\" يعني التحسين من أجل عرض نطاق ترددي عالي، ربما على حساب زمن الاستجابة. هذا هو الإعداد الافتراضي. \"Interactive\" يعني التحسين من أجل زمن استجابة منخفض، ربما على حساب عرض النطاق الترددي أو الكفاءة. استراتيجيات التحسين، إن وجدت، تعتمد على التنفيذ، وقد تشمل تغييرات خارج بروتوكول البث المتدفق.",
+            "pt": "\"Bulk\" significa otimizar para alta largura de banda, possivelmente às custas da latência. Este é o padrão. \"Interactive\" significa otimizar para baixa latência, possivelmente às custas da largura de banda ou eficiência. As estratégias de otimização, se houver, dependem da implementação e podem incluir mudanças fora do protocolo de streaming."
+          }
+        },
+        "p_044": {
+          "source_hash": "85756ef20b261f3a",
+          "translations": {
+            "zh": "在 API 版本 0.9.63 之前，Java I2P 对除了 1（bulk）以外的任何值都会返回错误，tunnel 将无法启动。从 API 0.9.64 开始，Java I2P 忽略该值。在 API 版本 0.9.63 之前，i2pd 忽略此选项；从 API 0.9.64 开始，i2pd 实现了此功能。",
+            "es": "Hasta la versión 0.9.63 de la API, Java I2P devolvía un error para cualquier valor distinto de 1 (bulk) y el tunnel fallaría al iniciarse. A partir de la versión 0.9.64 de la API, Java I2P ignora el valor. Hasta la versión 0.9.63 de la API, i2pd ignoraba esta opción; está implementada en i2pd a partir de la versión 0.9.64 de la API.",
+            "ko": "API 버전 0.9.63까지 Java I2P는 1(bulk) 이외의 값에 대해 오류를 반환하고 tunnel이 시작되지 않았습니다. API 0.9.64부터 Java I2P는 이 값을 무시합니다. API 버전 0.9.63까지 i2pd는 이 옵션을 무시했지만, API 0.9.64부터 i2pd에서 구현되었습니다.",
+            "ru": "До версии API 0.9.63 Java I2P возвращал ошибку для любого значения, отличного от 1 (bulk), и tunnel не удавалось запустить. Начиная с версии API 0.9.64, Java I2P игнорирует это значение. До версии API 0.9.63 i2pd игнорировал эту опцию; она реализована в i2pd начиная с версии API 0.9.64.",
+            "cs": "Do verze API 0.9.63 by Java I2P vrátil chybu pro jakoukoliv hodnotu jinou než 1 (bulk) a tunnel by se nepodařilo spustit. Od verze API 0.9.64 Java I2P tuto hodnotu ignoruje. Do verze API 0.9.63 i2pd tuto možnost ignoroval; je implementována v i2pd od verze API 0.9.64.",
+            "de": "Bis zur API-Version 0.9.63 gab Java I2P einen Fehler für jeden anderen Wert als 1 (bulk) zurück und der tunnel konnte nicht gestartet werden. Ab API 0.9.64 ignoriert Java I2P den Wert. Bis zur API-Version 0.9.63 ignorierte i2pd diese Option; sie ist in i2pd ab API 0.9.64 implementiert.",
+            "fr": "Jusqu'à la version API 0.9.63, Java I2P retournait une erreur pour toute valeur autre que 1 (bulk) et le tunnel échouait à démarrer. À partir de l'API 0.9.64, Java I2P ignore cette valeur. Jusqu'à la version API 0.9.63, i2pd ignorait cette option ; elle est implémentée dans i2pd à partir de l'API 0.9.64.",
+            "tr": "API sürüm 0.9.63'e kadar, Java I2P 1 (toplu) dışındaki herhangi bir değer için hata döndürür ve tunnel başlatılamazdı. API 0.9.64 itibariyle, Java I2P bu değeri görmezden gelir. API sürüm 0.9.63'e kadar, i2pd bu seçeneği görmezden gelirdi; API 0.9.64 itibariyle i2pd'de uygulanmıştır.",
+            "vi": "Qua phiên bản API 0.9.63, Java I2P sẽ trả về lỗi cho bất kỳ giá trị nào khác ngoài 1 (bulk) và tunnel sẽ không khởi động được. Từ API 0.9.64 trở đi, Java I2P bỏ qua giá trị này. Qua phiên bản API 0.9.63, i2pd đã bỏ qua tùy chọn này; nó được triển khai trong i2pd từ API 0.9.64.",
+            "hi": "API संस्करण 0.9.63 तक, Java I2P 1 (bulk) के अलावा किसी भी मान के लिए एक त्रुटि वापस करता था और tunnel शुरू होने में विफल हो जाता था। API 0.9.64 से, Java I2P इस मान को नज़रअंदाज़ करता है। API संस्करण 0.9.63 तक, i2pd इस विकल्प को नज़रअंदाज़ करता था; यह API 0.9.64 से i2pd में लागू किया गया है।",
+            "ar": "حتى إصدار API 0.9.63، كان Java I2P يُرجع خطأ لأي قيمة غير 1 (bulk) وكان tunnel يفشل في البدء. اعتباراً من API 0.9.64، Java I2P يتجاهل القيمة. حتى إصدار API 0.9.63، كان i2pd يتجاهل هذا الخيار؛ تم تنفيذه في i2pd اعتباراً من API 0.9.64.",
+            "pt": "Através da versão 0.9.63 da API, o Java I2P retornaria um erro para qualquer valor diferente de 1 (bulk) e o tunnel falharia ao iniciar. A partir da versão 0.9.64 da API, o Java I2P ignora o valor. Através da versão 0.9.63 da API, o i2pd ignorava esta opção; ela foi implementada no i2pd a partir da versão 0.9.64 da API."
+          }
+        },
+        "p_045": {
+          "source_hash": "14716c960d83afe8",
+          "translations": {
+            "zh": "虽然流协议包含一个标志字段来将配置文件设置传递给另一端，但在任何已知的 router 中都没有实现此功能。",
+            "es": "Aunque el protocolo de streaming incluye un campo de bandera para pasar la configuración del perfil al otro extremo, esto no está implementado en ningún router conocido.",
+            "ko": "streaming 프로토콜에는 프로필 설정을 상대방에게 전달하기 위한 플래그 필드가 포함되어 있지만, 이는 알려진 어떤 router에서도 구현되지 않았습니다.",
+            "ru": "Хотя протокол потоковой передачи включает поле флагов для передачи настроек профиля на другую сторону, это не реализовано ни в одном из известных router'ов.",
+            "cs": "Zatímco streaming protokol obsahuje pole pro příznak k předání nastavení profilu na druhý konec, toto není implementováno v žádném známém router.",
+            "de": "Obwohl das Streaming-Protokoll ein Flag-Feld enthält, um die Profil-Einstellung an das andere Ende zu übertragen, ist dies in keinem bekannten router implementiert.",
+            "fr": "Bien que le protocole de streaming inclue un champ de drapeau pour transmettre le paramètre de profil à l'autre extrémité, ceci n'est implémenté dans aucun router connu.",
+            "tr": "Streaming protokolü profil ayarını diğer uca iletmek için bir bayrak alanı içerse de, bu özellik bilinen hiçbir router'da uygulanmamıştır.",
+            "vi": "Mặc dù giao thức streaming bao gồm một trường flag để truyền cài đặt profile đến đầu kia, điều này không được triển khai trong bất kỳ router nào đã biết.",
+            "hi": "जबकि streaming protocol में प्रोफाइल सेटिंग को दूसरे छोर तक पहुंचाने के लिए एक flag field शामिल है, यह किसी भी ज्ञात router में implement नहीं किया गया है।",
+            "ar": "بينما يتضمن بروتوكول التدفق حقل علامة لتمرير إعداد الملف الشخصي إلى الطرف الآخر، إلا أن هذا غير مطبق في أي router معروف.",
+            "pt": "Embora o protocolo de streaming inclua um campo de flag para passar a configuração do perfil para a outra extremidade, isso não está implementado em nenhum router conhecido."
+          }
+        },
+        "h3_014": {
+          "source_hash": "8c4e45dfdff529ba",
+          "translations": {
+            "zh": "控制块共享 {#sharing}",
+            "es": "Compartición de Bloques de Control {#sharing}",
+            "ko": "Control Block 공유 {#sharing}",
+            "ru": "Совместное использование блока управления {#sharing}",
+            "cs": "Sdílení kontrolního bloku {#sharing}",
+            "de": "Control Block Sharing {#sharing}",
+            "fr": "Partage de bloc de contrôle {#sharing}",
+            "tr": "Kontrol Bloğu Paylaşımı {#sharing}",
+            "vi": "Chia sẻ Control Block {#sharing}",
+            "hi": "Control Block Sharing {#sharing}",
+            "ar": "مشاركة Control Block {#sharing}",
+            "pt": "Compartilhamento de Bloco de Controle {#sharing}"
+          }
+        },
+        "p_046": {
+          "source_hash": "0f9ebe2fbc0cb4d5",
+          "translations": {
+            "zh": "streaming lib 支持\"TCP\"控制块共享。这会在连接到同一远程对等节点的连接之间共享三个重要的 streaming lib 参数（窗口大小、往返时间、往返时间方差）。这用于连接打开/关闭时的\"时间性\"共享，而不是连接期间的\"集合\"共享（参见 [RFC 2140](http://www.ietf.org/rfc/rfc2140.txt)）。每个 ConnectionManager（即每个本地 Destination）都有单独的共享，这样就不会向同一 router 上的其他 Destination 泄露信息。给定对等节点的共享数据会在几分钟后过期。以下控制块共享参数可以按 router 设置：",
+            "es": "La biblioteca de streaming soporta el intercambio de \"TCP\" Control Block. Esto comparte tres parámetros importantes de la biblioteca de streaming (tamaño de ventana, tiempo de ida y vuelta, varianza del tiempo de ida y vuelta) entre conexiones al mismo peer remoto. Esto se utiliza para intercambio \"temporal\" en el momento de apertura/cierre de conexión, no intercambio \"conjunto\" durante una conexión (Ver [RFC 2140](http://www.ietf.org/rfc/rfc2140.txt)). Hay un intercambio separado por ConnectionManager (es decir, por Destination local) para que no haya filtración de información a otros Destinations en el mismo router. Los datos de intercambio para un peer determinado expiran después de unos minutos. Los siguientes parámetros de Control Block Sharing pueden configurarse por router:",
+            "ko": "streaming lib는 \"TCP\" Control Block 공유를 지원합니다. 이는 동일한 원격 피어에 대한 연결 간에 세 가지 중요한 streaming lib 매개변수(윈도우 크기, 왕복 시간, 왕복 시간 편차)를 공유합니다. 이는 연결 중의 \"앙상블\" 공유가 아닌 연결 열기/닫기 시점의 \"시간적\" 공유에 사용됩니다([RFC 2140](http://www.ietf.org/rfc/rfc2140.txt) 참조). 동일한 router의 다른 Destination에 정보가 누출되지 않도록 ConnectionManager당(즉, 로컬 Destination당) 별도의 공유가 있습니다. 주어진 피어의 공유 데이터는 몇 분 후에 만료됩니다. 다음 Control Block Sharing 매개변수는 router당 설정할 수 있습니다:",
+            "ru": "Библиотека потоковой передачи поддерживает совместное использование блоков управления \"TCP\". Это позволяет совместно использовать три важных параметра библиотеки потоковой передачи (размер окна, время круговой задержки, дисперсия времени круговой задержки) между соединениями с одним и тем же удаленным узлом. Это используется для \"временного\" совместного использования во время открытия/закрытия соединения, а не для \"ансамблевого\" совместного использования во время соединения (См. [RFC 2140](http://www.ietf.org/rfc/rfc2140.txt)). Существует отдельное совместное использование для каждого ConnectionManager (т.е. для каждого локального Destination), чтобы не было утечки информации к другим Destination на том же router. Данные совместного использования для данного узла истекают через несколько минут. Следующие параметры совместного использования блоков управления могут быть установлены для каждого router:",
+            "cs": "Streaming knihovna podporuje sdílení \"TCP\" Control Block. Toto sdílí tři důležité parametry streaming knihovny (velikost okna, doba odezvy, rozptyl doby odezvy) napříč připojeními ke stejnému vzdálenému peer. Toto se používá pro \"temporální\" sdílení v době otevírání/zavírání připojení, nikoliv pro \"ensemble\" sdílení během připojení (viz [RFC 2140](http://www.ietf.org/rfc/rfc2140.txt)). Existuje samostatné sdílení pro každý ConnectionManager (tj. pro každou lokální Destination), takže nedochází k úniku informací do jiných Destinations na stejném router. Sdílená data pro daný peer vyprší po několika minutách. Následující parametry Control Block Sharing lze nastavit pro každý router:",
+            "de": "Die Streaming-Bibliothek unterstützt \"TCP\" Control Block Sharing. Dabei werden drei wichtige Parameter der Streaming-Bibliothek (Fenstergröße, Round-Trip-Zeit, Round-Trip-Zeit-Varianz) zwischen Verbindungen zum gleichen entfernten Peer geteilt. Dies wird für \"temporäres\" Sharing beim Öffnen/Schließen von Verbindungen verwendet, nicht für \"Ensemble\"-Sharing während einer Verbindung (Siehe [RFC 2140](http://www.ietf.org/rfc/rfc2140.txt)). Es gibt eine separate Freigabe pro ConnectionManager (d.h. pro lokale Destination), damit keine Informationen an andere Destinations auf demselben router weitergegeben werden. Die Freigabedaten für einen bestimmten Peer laufen nach wenigen Minuten ab. Die folgenden Control Block Sharing Parameter können pro router eingestellt werden:",
+            "fr": "La bibliothèque streaming prend en charge le partage de blocs de contrôle \"TCP\". Ceci partage trois paramètres importants de la bibliothèque streaming (taille de fenêtre, temps d'aller-retour, variance du temps d'aller-retour) entre les connexions vers le même pair distant. Ceci est utilisé pour le partage \"temporel\" au moment de l'ouverture/fermeture de connexion, pas pour le partage \"d'ensemble\" pendant une connexion (Voir [RFC 2140](http://www.ietf.org/rfc/rfc2140.txt)). Il y a un partage séparé par ConnectionManager (c'est-à-dire par Destination locale) afin qu'il n'y ait aucune fuite d'information vers d'autres Destinations sur le même router. Les données de partage pour un pair donné expirent après quelques minutes. Les paramètres de partage de bloc de contrôle suivants peuvent être définis par router :",
+            "tr": "Streaming kütüphanesi \"TCP\" Kontrol Bloğu paylaşımını destekler. Bu, aynı uzak eşe (peer) yapılan bağlantılar arasında üç önemli streaming kütüphanesi parametresini (pencere boyutu, gidiş-dönüş süresi, gidiş-dönüş süresi varyansı) paylaşır. Bu, bağlantı sırasında \"ensemble\" paylaşım değil, bağlantı açma/kapama zamanında \"temporal\" paylaşım için kullanılır ([RFC 2140](http://www.ietf.org/rfc/rfc2140.txt)'a bakınız). Aynı router üzerindeki diğer Destination'lara bilgi sızıntısı olmaması için ConnectionManager başına (yani yerel Destination başına) ayrı bir paylaşım vardır. Belirli bir eş için paylaşım verisi birkaç dakika sonra sona erer. Aşağıdaki Kontrol Bloğu Paylaşım parametreleri router başına ayarlanabilir:",
+            "vi": "Thư viện streaming hỗ trợ chia sẻ \"TCP\" Control Block. Điều này chia sẻ ba tham số quan trọng của thư viện streaming (kích thước cửa sổ, thời gian khứ hồi, phương sai thời gian khứ hồi) giữa các kết nối tới cùng một peer từ xa. Tính năng này được sử dụng cho chia sẻ \"tạm thời\" tại thời điểm mở/đóng kết nối, không phải chia sẻ \"tập hợp\" trong suốt một kết nối (Xem [RFC 2140](http://www.ietf.org/rfc/rfc2140.txt)). Có một chia sẻ riêng biệt cho mỗi ConnectionManager (tức là mỗi Destination cục bộ) để không có rò rỉ thông tin sang các Destination khác trên cùng một router. Dữ liệu chia sẻ cho một peer nhất định sẽ hết hạn sau vài phút. Các tham số Control Block Sharing sau đây có thể được thiết lập cho mỗi router:",
+            "hi": "streaming lib \"TCP\" Control Block sharing का समर्थन करती है। यह तीन महत्वपूर्ण streaming lib पैरामीटर (window size, round trip time, round trip time variance) को समान remote peer के connections में साझा करती है। इसका उपयोग connection open/close समय पर \"temporal\" sharing के लिए किया जाता है, connection के दौरान \"ensemble\" sharing के लिए नहीं ([RFC 2140](http://www.ietf.org/rfc/rfc2140.txt) देखें)। प्रत्येक ConnectionManager (यानी प्रत्येक local Destination) के लिए एक अलग share है ताकि समान router पर अन्य Destinations में कोई जानकारी लीक न हो। किसी दिए गए peer के लिए share data कुछ मिनटों बाद expire हो जाता है। निम्नलिखित Control Block Sharing parameters प्रत्येक router के लिए सेट किए जा सकते हैं:",
+            "ar": "تدعم مكتبة streaming مشاركة \"TCP\" Control Block. هذا يشارك ثلاثة معاملات مهمة في مكتبة streaming (حجم النافذة، وقت الرحلة الدائرية، تباين وقت الرحلة الدائرية) عبر الاتصالات إلى نفس النظير البعيد. يُستخدم هذا للمشاركة \"الزمنية\" في وقت فتح/إغلاق الاتصال، وليس المشاركة \"الجماعية\" أثناء الاتصال (انظر [RFC 2140](http://www.ietf.org/rfc/rfc2140.txt)). هناك مشاركة منفصلة لكل ConnectionManager (أي لكل Destination محلي) بحيث لا يحدث تسرب معلومات إلى Destinations أخرى على نفس router. تنتهي صلاحية بيانات المشاركة لنظير معين بعد بضع دقائق. يمكن تعيين معاملات Control Block Sharing التالية لكل router:",
+            "pt": "A biblioteca de streaming suporta compartilhamento de \"TCP\" Control Block. Isso compartilha três parâmetros importantes da biblioteca de streaming (tamanho da janela, tempo de ida e volta, variância do tempo de ida e volta) entre conexões para o mesmo peer remoto. Isso é usado para compartilhamento \"temporal\" no momento de abertura/fechamento da conexão, não compartilhamento \"ensemble\" durante uma conexão (Veja [RFC 2140](http://www.ietf.org/rfc/rfc2140.txt)). Há um compartilhamento separado por ConnectionManager (ou seja, por Destination local) para que não haja vazamento de informações para outros Destinations no mesmo router. Os dados de compartilhamento para um determinado peer expiram após alguns minutos. Os seguintes parâmetros de Compartilhamento de Control Block podem ser definidos por router:"
+          }
+        },
+        "list_003": {
+          "source_hash": "630c1f143b018283",
+          "translations": {
+            "zh": "- RTT_DAMPENING = 0.75\n- RTTDEV_DAMPENING = 0.75\n- WINDOW_DAMPENING = 0.75",
+            "es": "1. **SYN sent** — initiator includes optional data.  \n2. **SYN/ACK response** — responder includes optional data.  \n3. **ACK finalization** — establishes reliability and session state.  \n4. **FIN/RESET** — used for orderly closure or abrupt termination.",
+            "ko": "1. **SYN sent** — initiator includes optional data.  \n2. **SYN/ACK response** — responder includes optional data.  \n3. **ACK finalization** — establishes reliability and session state.  \n4. **FIN/RESET** — used for orderly closure or abrupt termination.",
+            "ru": "1. **SYN sent** — initiator includes optional data.  \n2. **SYN/ACK response** — responder includes optional data.  \n3. **ACK finalization** — establishes reliability and session state.  \n4. **FIN/RESET** — used for orderly closure or abrupt termination.",
+            "cs": "1. **SYN sent** — initiator includes optional data.  \n2. **SYN/ACK response** — responder includes optional data.  \n3. **ACK finalization** — establishes reliability and session state.  \n4. **FIN/RESET** — used for orderly closure or abrupt termination.",
+            "de": "1. **SYN sent** — initiator includes optional data.  \n2. **SYN/ACK response** — responder includes optional data.  \n3. **ACK finalization** — establishes reliability and session state.  \n4. **FIN/RESET** — used for orderly closure or abrupt termination.",
+            "fr": "1. **SYN sent** — initiator includes optional data.  \n2. **SYN/ACK response** — responder includes optional data.  \n3. **ACK finalization** — establishes reliability and session state.  \n4. **FIN/RESET** — used for orderly closure or abrupt termination.",
+            "tr": "1. **SYN sent** — initiator includes optional data.  \n2. **SYN/ACK response** — responder includes optional data.  \n3. **ACK finalization** — establishes reliability and session state.  \n4. **FIN/RESET** — used for orderly closure or abrupt termination.",
+            "vi": "1. **SYN sent** — initiator includes optional data.  \n2. **SYN/ACK response** — responder includes optional data.  \n3. **ACK finalization** — establishes reliability and session state.  \n4. **FIN/RESET** — used for orderly closure or abrupt termination.",
+            "hi": "1. **SYN sent** — initiator includes optional data.  \n2. **SYN/ACK response** — responder includes optional data.  \n3. **ACK finalization** — establishes reliability and session state.  \n4. **FIN/RESET** — used for orderly closure or abrupt termination.",
+            "ar": "1. **SYN sent** — initiator includes optional data.  \n2. **SYN/ACK response** — responder includes optional data.  \n3. **ACK finalization** — establishes reliability and session state.  \n4. **FIN/RESET** — used for orderly closure or abrupt termination.",
+            "pt": "1. **SYN sent** — initiator includes optional data.  \n2. **SYN/ACK response** — responder includes optional data.  \n3. **ACK finalization** — establishes reliability and session state.  \n4. **FIN/RESET** — used for orderly closure or abrupt termination."
+          }
+        },
+        "h3_015": {
+          "source_hash": "ab4d56babb18edbc",
+          "translations": {
+            "zh": "其他参数 {#other}",
+            "es": "Otros Parámetros {#other}",
+            "ko": "기타 매개변수 {#other}",
+            "ru": "Другие параметры {#other}",
+            "cs": "Ostatní parametry {#other}",
+            "de": "Weitere Parameter {#other}",
+            "fr": "Autres paramètres {#other}",
+            "tr": "Diğer Parametreler {#other}",
+            "vi": "Các Tham Số Khác {#other}",
+            "hi": "अन्य पैरामीटर {#other}",
+            "ar": "المعاملات الأخرى {#other}",
+            "pt": "Outros Parâmetros {#other}"
+          }
+        },
+        "p_047": {
+          "source_hash": "3a7996b2971e67ae",
+          "translations": {
+            "zh": "以下参数是推荐的默认值。默认值可能因实现而异：",
+            "es": "Los siguientes parámetros son valores predeterminados recomendados. Los valores predeterminados pueden variar, dependiendo de la implementación:",
+            "ko": "다음 매개변수들은 권장 기본값입니다. 기본값은 구현에 따라 다를 수 있습니다:",
+            "ru": "Следующие параметры являются рекомендуемыми по умолчанию. Значения по умолчанию могут варьироваться в зависимости от реализации:",
+            "cs": "Následující parametry jsou doporučené výchozí hodnoty. Výchozí hodnoty se mohou lišit v závislosti na implementaci:",
+            "de": "Die folgenden Parameter sind empfohlene Standardwerte. Standardwerte können variieren, abhängig von der Implementierung:",
+            "fr": "Les paramètres suivants sont les valeurs par défaut recommandées. Les valeurs par défaut peuvent varier selon l'implémentation :",
+            "tr": "Aşağıdaki parametreler önerilen varsayılan değerlerdir. Varsayılan değerler uygulamaya bağlı olarak değişebilir:",
+            "vi": "Các tham số sau đây là giá trị mặc định được khuyến nghị. Giá trị mặc định có thể khác nhau, tùy thuộc vào cách triển khai:",
+            "hi": "निम्नलिखित पैरामीटर अनुशंसित डिफ़ॉल्ट हैं। डिफ़ॉल्ट अलग हो सकते हैं, कार्यान्वयन पर निर्भर:",
+            "ar": "المعاملات التالية هي القيم الافتراضية الموصى بها. قد تختلف القيم الافتراضية حسب التنفيذ:",
+            "pt": "Os seguintes parâmetros são padrões recomendados. Os padrões podem variar, dependendo da implementação:"
+          }
+        },
+        "list_004": {
+          "source_hash": "81fd61346c39b277",
+          "translations": {
+            "zh": "- MIN_RESEND_DELAY = 100 ms (最小 RTO)\n- MAX_RESEND_DELAY = 45 sec (最大 RTO)\n- MIN_WINDOW_SIZE = 1\n- MAX_WINDOW_SIZE = 128\n- TREND_COUNT = 3\n- MIN_MESSAGE_SIZE = 512 (最小 MTU)\n- INBOUND_BUFFER_SIZE = maxMessageSize * (maxWindowSize + 2)\n- INITIAL_TIMEOUT (仅在 RTT 采样之前有效) = 9 sec\n- \"alpha\" (根据 RFC 6298 的 RTT 衰减因子) = 0.125\n- \"beta\" (根据 RFC 6298 的 RTTDEV 衰减因子) = 0.25\n- \"K\" (根据 RFC 6298 的 RTDEV 倍数) = 4\n- PASSIVE_FLUSH_DELAY = 175 ms\n- 最大 RTT 估计值: 60 sec",
+            "es": "- The streaming layer continuously adapts to network latency and throughput via RTT-based feedback.  \n- Applications perform best when routers are contributing peers (participating tunnels enabled).  \n- TCP-like congestion control mechanisms prevent overloading slow peers and help balance bandwidth use across tunnels.",
+            "ko": "- The streaming layer continuously adapts to network latency and throughput via RTT-based feedback.  \n- Applications perform best when routers are contributing peers (participating tunnels enabled).  \n- TCP-like congestion control mechanisms prevent overloading slow peers and help balance bandwidth use across tunnels.",
+            "ru": "- The streaming layer continuously adapts to network latency and throughput via RTT-based feedback.  \n- Applications perform best when routers are contributing peers (participating tunnels enabled).  \n- TCP-like congestion control mechanisms prevent overloading slow peers and help balance bandwidth use across tunnels.",
+            "cs": "- The streaming layer continuously adapts to network latency and throughput via RTT-based feedback.  \n- Applications perform best when routers are contributing peers (participating tunnels enabled).  \n- TCP-like congestion control mechanisms prevent overloading slow peers and help balance bandwidth use across tunnels.",
+            "de": "- The streaming layer continuously adapts to network latency and throughput via RTT-based feedback.  \n- Applications perform best when routers are contributing peers (participating tunnels enabled).  \n- TCP-like congestion control mechanisms prevent overloading slow peers and help balance bandwidth use across tunnels.",
+            "fr": "- The streaming layer continuously adapts to network latency and throughput via RTT-based feedback.  \n- Applications perform best when routers are contributing peers (participating tunnels enabled).  \n- TCP-like congestion control mechanisms prevent overloading slow peers and help balance bandwidth use across tunnels.",
+            "tr": "- The streaming layer continuously adapts to network latency and throughput via RTT-based feedback.  \n- Applications perform best when routers are contributing peers (participating tunnels enabled).  \n- TCP-like congestion control mechanisms prevent overloading slow peers and help balance bandwidth use across tunnels.",
+            "vi": "- The streaming layer continuously adapts to network latency and throughput via RTT-based feedback.  \n- Applications perform best when routers are contributing peers (participating tunnels enabled).  \n- TCP-like congestion control mechanisms prevent overloading slow peers and help balance bandwidth use across tunnels.",
+            "hi": "- The streaming layer continuously adapts to network latency and throughput via RTT-based feedback.  \n- Applications perform best when routers are contributing peers (participating tunnels enabled).  \n- TCP-like congestion control mechanisms prevent overloading slow peers and help balance bandwidth use across tunnels.",
+            "ar": "- The streaming layer continuously adapts to network latency and throughput via RTT-based feedback.  \n- Applications perform best when routers are contributing peers (participating tunnels enabled).  \n- TCP-like congestion control mechanisms prevent overloading slow peers and help balance bandwidth use across tunnels.",
+            "pt": "- The streaming layer continuously adapts to network latency and throughput via RTT-based feedback.  \n- Applications perform best when routers are contributing peers (participating tunnels enabled).  \n- TCP-like congestion control mechanisms prevent overloading slow peers and help balance bandwidth use across tunnels."
+          }
+        },
+        "h3_016": {
+          "source_hash": "683b2b01e49d1194",
+          "translations": {
+            "zh": "历史 {#history}",
+            "es": "Historia {#history}",
+            "ko": "역사 {#history}",
+            "ru": "История {#history}",
+            "cs": "Historie {#history}",
+            "de": "Geschichte {#history}",
+            "fr": "Historique {#history}",
+            "tr": "Geçmiş {#history}",
+            "vi": "Lịch sử {#history}",
+            "hi": "इतिहास {#history}",
+            "ar": "التاريخ {#history}",
+            "pt": "História {#history}"
+          }
+        },
+        "p_048": {
+          "source_hash": "d6f2db7014766d8c",
+          "translations": {
+            "zh": "streaming库是为I2P有机发展而来的 - 首先mihi实现了\"mini streaming library\"作为I2PTunnel的一部分，它被限制为1个消息的窗口大小（需要在发送下一个消息之前收到ACK），然后它被重构为通用的streaming接口（镜像TCP套接字），并部署了完整的streaming实现，采用滑动窗口协议和优化来考虑高带宽x延迟乘积。单个流可以调整最大数据包大小和其他选项。默认消息大小被选择为恰好适合两个1K I2NP tunnel消息，这是在重传丢失消息的带宽成本与多个消息的延迟和开销之间的合理权衡。",
+            "es": "La biblioteca de streaming ha crecido de forma orgánica para I2P - primero mihi implementó la \"mini biblioteca de streaming\" como parte de I2PTunnel, que estaba limitada a un tamaño de ventana de 1 mensaje (requiriendo un ACK antes de enviar el siguiente), y luego se refactorizó en una interfaz de streaming genérica (reflejando los sockets TCP) y se implementó la implementación completa de streaming con un protocolo de ventana deslizante y optimizaciones para tener en cuenta el alto producto ancho de banda x retraso. Los streams individuales pueden ajustar el tamaño máximo de paquete y otras opciones. El tamaño de mensaje predeterminado está seleccionado para encajar precisamente en dos mensajes de tunnel I2NP de 1K, y es un equilibrio razonable entre los costos de ancho de banda de retransmitir mensajes perdidos, y la latencia y sobrecarga de múltiples mensajes.",
+            "ko": "streaming 라이브러리는 I2P를 위해 유기적으로 성장해왔습니다. 처음에 mihi가 I2PTunnel의 일부로 \"mini streaming library\"를 구현했는데, 이는 윈도우 크기가 1개 메시지로 제한되어 있었습니다(다음 메시지를 보내기 전에 ACK가 필요했음). 이후 이것이 일반적인 streaming 인터페이스(TCP 소켓을 미러링)로 리팩토링되었고, 슬라이딩 윈도우 프로토콜과 높은 대역폭 x 지연 곱을 고려한 최적화가 적용된 완전한 streaming 구현이 배포되었습니다. 개별 stream은 최대 패킷 크기 및 기타 옵션을 조정할 수 있습니다. 기본 메시지 크기는 정확히 두 개의 1K I2NP tunnel 메시지에 맞도록 선택되며, 손실된 메시지 재전송의 대역폭 비용과 여러 메시지의 지연 시간 및 오버헤드 사이의 합리적인 절충안입니다.",
+            "ru": "Библиотека потоковой передачи развивалась органически для I2P - сначала mihi реализовал \"мини-библиотеку потоковой передачи\" как часть I2PTunnel, которая была ограничена размером окна в 1 сообщение (требуя подтверждения ACK перед отправкой следующего), а затем она была выделена в обобщённый интерфейс потоковой передачи (имитирующий TCP-сокеты) и полная реализация потоковой передачи была развёрнута с протоколом скользящего окна и оптимизациями для учёта высокого произведения пропускной способности на задержку. Отдельные потоки могут настраивать максимальный размер пакета и другие параметры. Размер сообщения по умолчанию выбран так, чтобы точно помещаться в два I2NP tunnel сообщения по 1К, и представляет разумный компромисс между затратами пропускной способности на повторную передачу потерянных сообщений и задержкой и накладными расходами множественных сообщений.",
+            "cs": "Streaming knihovna se pro I2P vyvinula organicky - nejprve mihi implementoval \"mini streaming knihovnu\" jako součást I2PTunnel, která byla omezena na velikost okna 1 zprávy (vyžadovala ACK před odesláním další), a poté byla refaktorována do generického streaming rozhraní (zrcadlícího TCP sockety) a plná streaming implementace byla nasazena s protokolem posuvného okna a optimalizacemi zohledňujícími vysoký součin šířky pásma x zpoždění. Jednotlivé streamy mohou upravit maximální velikost paketu a další možnosti. Výchozí velikost zprávy je vybrána tak, aby přesně zapadla do dvou 1K I2NP tunnel zpráv, a představuje rozumný kompromis mezi náklady šířky pásma na retransmisi ztracených zpráv a latencí a režijí více zpráv.",
+            "de": "Die streaming library ist organisch für I2P gewachsen - zuerst implementierte mihi die \"Mini-Streaming-Bibliothek\" als Teil von I2PTunnel, die auf eine Fenstergröße von 1 Nachricht beschränkt war (erforderte eine ACK vor dem Senden der nächsten), und dann wurde sie zu einer generischen Streaming-Schnittstelle refaktoriert (nach dem Vorbild von TCP-Sockets) und die vollständige Streaming-Implementierung wurde mit einem Sliding-Window-Protokoll und Optimierungen bereitgestellt, um das hohe Bandbreite × Verzögerungs-Produkt zu berücksichtigen. Einzelne Streams können die maximale Paketgröße und andere Optionen anpassen. Die Standard-Nachrichtengröße ist so gewählt, dass sie genau in zwei 1K I2NP tunnel messages passt und stellt einen vernünftigen Kompromiss zwischen den Bandbreitenkosten der Neuübertragung verlorener Nachrichten und der Latenz und dem Overhead mehrerer Nachrichten dar.",
+            "fr": "La bibliothèque de streaming a évolué de manière organique pour I2P - d'abord mihi a implémenté la \"mini bibliothèque de streaming\" dans le cadre d'I2PTunnel, qui était limitée à une taille de fenêtre de 1 message (nécessitant un ACK avant d'envoyer le suivant), puis elle a été refactorisée en une interface de streaming générique (reflétant les sockets TCP) et l'implémentation complète de streaming a été déployée avec un protocole de fenêtre glissante et des optimisations pour tenir compte du produit élevé bande passante x délai. Les flux individuels peuvent ajuster la taille maximale des paquets et d'autres options. La taille de message par défaut est sélectionnée pour s'adapter précisément dans deux messages tunnel I2NP de 1K, et constitue un compromis raisonnable entre les coûts de bande passante de retransmission des messages perdus, et la latence et les frais généraux de plusieurs messages.",
+            "tr": "Streaming kütüphanesi I2P için organik olarak büyüdü - önce mihi, I2PTunnel'ın bir parçası olarak \"mini streaming kütüphanesini\" uyguladı, bu da 1 mesajlık pencere boyutuyla sınırlıydı (bir sonrakini göndermeden önce ACK gerektiriyordu), daha sonra genel bir streaming arayüzüne (TCP soketlerini yansıtan) yeniden yapılandırıldı ve tam streaming uygulaması, kayan pencere protokolü ve yüksek bant genişliği x gecikme ürününü hesaba katacak optimizasyonlarla dağıtıldı. Bireysel akışlar maksimum paket boyutunu ve diğer seçenekleri ayarlayabilir. Varsayılan mesaj boyutu, tam olarak iki adet 1K I2NP tunnel mesajına sığacak şekilde seçilmiştir ve kayıp mesajları yeniden iletmenin bant genişliği maliyetleri ile birden fazla mesajın gecikme süresi ve ek yükü arasında makul bir dengeyi temsil eder.",
+            "vi": "Thư viện streaming đã phát triển một cách tự nhiên cho I2P - đầu tiên mihi đã triển khai \"mini streaming library\" như một phần của I2PTunnel, được giới hạn ở kích thước cửa sổ là 1 message (yêu cầu ACK trước khi gửi message tiếp theo), sau đó nó được tái cấu trúc thành một giao diện streaming tổng quát (phản ánh TCP sockets) và triển khai streaming đầy đủ được triển khai với giao thức sliding window và các tối ưu hóa để tính đến sản phẩm băng thông cao x độ trễ. Các stream riêng lẻ có thể điều chỉnh kích thước packet tối đa và các tùy chọn khác. Kích thước message mặc định được chọn để phù hợp chính xác với hai tunnel message I2NP 1K, và là một sự cân bằng hợp lý giữa chi phí băng thông của việc truyền lại các message bị mất và độ trễ cùng overhead của nhiều message.",
+            "hi": "streaming library I2P के लिए प्राकृतिक रूप से विकसित हुई है - पहले mihi ने I2PTunnel के हिस्से के रूप में \"mini streaming library\" को लागू किया, जो 1 message के window size तक सीमित थी (अगला भेजने से पहले ACK की आवश्यकता), और फिर इसे एक सामान्य streaming interface (TCP sockets को दर्शाते हुए) में पुनर्गठित किया गया और पूर्ण streaming implementation को sliding window protocol और उच्च bandwidth x delay product को ध्यान में रखते हुए अनुकूलन के साथ तैनात किया गया। व्यक्तिगत streams अधिकतम packet size और अन्य विकल्पों को समायोजित कर सकती हैं। डिफ़ॉल्ट message size को दो 1K I2NP tunnel messages में सटीक रूप से फिट करने के लिए चुना गया है, और यह खोए हुए messages को फिर से भेजने की bandwidth लागत, और कई messages की latency और overhead के बीच एक उचित समझौता है।",
+            "ar": "نمت مكتبة streaming بشكل طبيعي لـ I2P - أولاً قام mihi بتطوير \"mini streaming library\" كجزء من I2PTunnel، والتي كانت محدودة بحجم نافذة من رسالة واحدة (تتطلب ACK قبل إرسال التالية)، ثم تم إعادة هيكلتها إلى واجهة streaming عامة (تحاكي TCP sockets) وتم نشر تطبيق streaming الكامل مع بروتوكول نافذة متحركة وتحسينات لأخذ ناتج النطاق الترددي العالي × التأخير بعين الاعتبار. قد تقوم التدفقات الفردية بتعديل الحد الأقصى لحجم الحزمة والخيارات الأخرى. حجم الرسالة الافتراضي محدد ليناسب بدقة رسالتين من I2NP tunnel بحجم 1K، وهو مقايضة معقولة بين تكاليف النطاق الترددي لإعادة إرسال الرسائل المفقودة، وزمن الاستجابة والحمولة الإضافية للرسائل المتعددة.",
+            "pt": "A biblioteca de streaming cresceu organicamente para o I2P - primeiro o mihi implementou a \"mini biblioteca de streaming\" como parte do I2PTunnel, que estava limitada a um tamanho de janela de 1 mensagem (exigindo um ACK antes de enviar a próxima), e depois foi refatorada em uma interface de streaming genérica (espelhando sockets TCP) e a implementação completa de streaming foi implantada com um protocolo de janela deslizante e otimizações para levar em conta o alto produto largura de banda x delay. Streams individuais podem ajustar o tamanho máximo de pacote e outras opções. O tamanho padrão de mensagem é selecionado para caber precisamente em duas mensagens I2NP tunnel de 1K, e é um compromisso razoável entre os custos de largura de banda de retransmitir mensagens perdidas, e a latência e overhead de múltiplas mensagens."
+          }
+        },
+        "h2_005": {
+          "source_hash": "81620c683c726a64",
+          "translations": {
+            "zh": "未来工作 {#future}",
+            "es": "Interoperability and Best Practices",
+            "ko": "Interoperability and Best Practices",
+            "ru": "Interoperability and Best Practices",
+            "cs": "Interoperability and Best Practices",
+            "de": "Interoperability and Best Practices",
+            "fr": "Interoperability and Best Practices",
+            "tr": "Interoperability and Best Practices",
+            "vi": "Interoperability and Best Practices",
+            "hi": "Interoperability and Best Practices",
+            "ar": "Interoperability and Best Practices",
+            "pt": "Interoperability and Best Practices"
+          }
+        },
+        "p_049": {
+          "source_hash": "0075a2767a3bf030",
+          "translations": {
+            "zh": "流媒体库的行为对应用层性能有着深远的影响，因此是进一步分析的重要领域。",
+            "es": "El comportamiento de la biblioteca de streaming tiene un impacto profundo en el rendimiento a nivel de aplicación, y como tal, es un área importante para análisis adicionales.",
+            "ko": "스트리밍 라이브러리의 동작은 애플리케이션 수준의 성능에 큰 영향을 미치므로, 추가 분석이 필요한 중요한 영역입니다.",
+            "ru": "Поведение библиотеки потоковой передачи оказывает глубокое влияние на производительность на уровне приложений и поэтому является важной областью для дальнейшего анализа.",
+            "cs": "Chování streaming knihovny má zásadní dopad na výkon na úrovni aplikace, a proto je to důležitá oblast pro další analýzu.",
+            "de": "Das Verhalten der Streaming-Bibliothek hat einen tiefgreifenden Einfluss auf die Anwendungsebenen-Performance und ist daher ein wichtiger Bereich für weitere Analysen.",
+            "fr": "Le comportement de la bibliothèque de streaming a un impact profond sur les performances au niveau applicatif, et constitue donc un domaine important pour des analyses plus approfondies.",
+            "tr": "Streaming kütüphanesinin davranışı, uygulama seviyesindeki performans üzerinde derin bir etkiye sahiptir ve bu nedenle daha fazla analiz için önemli bir alandır.",
+            "vi": "Hành vi của thư viện streaming có tác động sâu sắc đến hiệu suất ở cấp độ ứng dụng, và do đó, đây là một lĩnh vực quan trọng cần được phân tích thêm.",
+            "hi": "स्ट्रीमिंग लाइब्रेरी का व्यवहार एप्लिकेशन-स्तरीय प्रदर्शन पर गहरा प्रभाव डालता है, और इसीलिए यह आगे के विश्लेषण के लिए एक महत्वपूर्ण क्षेत्र है।",
+            "ar": "سلوك مكتبة streaming له تأثير عميق على الأداء على مستوى التطبيق، وبالتالي، فهو مجال مهم لمزيد من التحليل.",
+            "pt": "O comportamento da biblioteca de streaming tem um impacto profundo no desempenho a nível de aplicação e, como tal, é uma área importante para análise futura."
+          }
+        },
+        "list_005": {
+          "source_hash": "b4ffcdd6c646fe5e",
+          "translations": {
+            "zh": "- 可能需要对流媒体库参数进行额外调优。\n- 另一个研究领域是流媒体库与 NTCP 和 SSU 传输层的交互。详情请参见 [NTCP 讨论页面](/docs/historical/ntcp-discussion)。\n- 路由算法与流媒体库的交互强烈影响性能。特别是，将消息随机分发到池中的多个 tunnel 会导致高度的无序传送，从而导致窗口大小比正常情况下更小。router 目前通过一组一致的 tunnel 路由单个来源/目标对的消息，直到 tunnel 过期或传送失败。应该审查 router 的故障和 tunnel 选择算法以寻求可能的改进。\n- 第一个 SYN 数据包中的数据可能超过接收方的 MTU。\n- DELAY_REQUESTED 字段可以得到更多使用。\n- 短期流上的重复初始 SYNCHRONIZE 数据包可能无法被识别和移除。\n- 不要在重传中发送 MTU。\n- 除非出站窗口已满，否则数据会被发送。（即无 Nagle 或 TCP_NODELAY）这应该有一个配置选项。\n- zzz 已在流媒体库中添加调试代码，以 wireshark 兼容（pcap）格式记录数据包；使用此功能进一步分析性能。该格式可能需要增强以将更多流媒体库参数映射到 TCP 字段。\n- 有提议用标准 TCP（或者可能是空层加原始套接字）替换流媒体库。这可能与流媒体库不兼容，但比较两者的性能会很有价值。",
+            "es": "- Always test against both **Java I2P** and **i2pd** to ensure full compatibility.  \n- Although the protocol is standardized, minor implementation differences may exist.  \n- Handle older routers gracefully—many peers still run pre-2.0 versions.  \n- Monitor connection stats using `I2PSocket.getOptions()` and `getSession()` to read RTT and retransmission metrics.",
+            "ko": "- Always test against both **Java I2P** and **i2pd** to ensure full compatibility.  \n- Although the protocol is standardized, minor implementation differences may exist.  \n- Handle older routers gracefully—many peers still run pre-2.0 versions.  \n- Monitor connection stats using `I2PSocket.getOptions()` and `getSession()` to read RTT and retransmission metrics.",
+            "ru": "- Always test against both **Java I2P** and **i2pd** to ensure full compatibility.  \n- Although the protocol is standardized, minor implementation differences may exist.  \n- Handle older routers gracefully—many peers still run pre-2.0 versions.  \n- Monitor connection stats using `I2PSocket.getOptions()` and `getSession()` to read RTT and retransmission metrics.",
+            "cs": "- Always test against both **Java I2P** and **i2pd** to ensure full compatibility.  \n- Although the protocol is standardized, minor implementation differences may exist.  \n- Handle older routers gracefully—many peers still run pre-2.0 versions.  \n- Monitor connection stats using `I2PSocket.getOptions()` and `getSession()` to read RTT and retransmission metrics.",
+            "de": "- Always test against both **Java I2P** and **i2pd** to ensure full compatibility.  \n- Although the protocol is standardized, minor implementation differences may exist.  \n- Handle older routers gracefully—many peers still run pre-2.0 versions.  \n- Monitor connection stats using `I2PSocket.getOptions()` and `getSession()` to read RTT and retransmission metrics.",
+            "fr": "- Always test against both **Java I2P** and **i2pd** to ensure full compatibility.  \n- Although the protocol is standardized, minor implementation differences may exist.  \n- Handle older routers gracefully—many peers still run pre-2.0 versions.  \n- Monitor connection stats using `I2PSocket.getOptions()` and `getSession()` to read RTT and retransmission metrics.",
+            "tr": "- Always test against both **Java I2P** and **i2pd** to ensure full compatibility.  \n- Although the protocol is standardized, minor implementation differences may exist.  \n- Handle older routers gracefully—many peers still run pre-2.0 versions.  \n- Monitor connection stats using `I2PSocket.getOptions()` and `getSession()` to read RTT and retransmission metrics.",
+            "vi": "- Always test against both **Java I2P** and **i2pd** to ensure full compatibility.  \n- Although the protocol is standardized, minor implementation differences may exist.  \n- Handle older routers gracefully—many peers still run pre-2.0 versions.  \n- Monitor connection stats using `I2PSocket.getOptions()` and `getSession()` to read RTT and retransmission metrics.",
+            "hi": "- Always test against both **Java I2P** and **i2pd** to ensure full compatibility.  \n- Although the protocol is standardized, minor implementation differences may exist.  \n- Handle older routers gracefully—many peers still run pre-2.0 versions.  \n- Monitor connection stats using `I2PSocket.getOptions()` and `getSession()` to read RTT and retransmission metrics.",
+            "ar": "- Always test against both **Java I2P** and **i2pd** to ensure full compatibility.  \n- Although the protocol is standardized, minor implementation differences may exist.  \n- Handle older routers gracefully—many peers still run pre-2.0 versions.  \n- Monitor connection stats using `I2PSocket.getOptions()` and `getSession()` to read RTT and retransmission metrics.",
+            "pt": "- Always test against both **Java I2P** and **i2pd** to ensure full compatibility.  \n- Although the protocol is standardized, minor implementation differences may exist.  \n- Handle older routers gracefully—many peers still run pre-2.0 versions.  \n- Monitor connection stats using `I2PSocket.getOptions()` and `getSession()` to read RTT and retransmission metrics."
+          }
+        }
+      },
+      "file_hash": "c85eacdfccac5e1d67d3b8f3f6d78afdeca5949ca720bd7671f46963b0b72dd0"
     },
     "en/docs/guides/macos-install.md": {
       "segments": {},

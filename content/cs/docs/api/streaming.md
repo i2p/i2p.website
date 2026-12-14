@@ -5,8 +5,8 @@ slug: "streaming"
 aliases:
   - "/cs/streaming"
   - "/cs/streaming/"
-lastUpdated: "2026-01"
-accurateFor: "0.9.68"
+lastUpdated: "2026-12"
+accurateFor: "0.9.72"
 ---
 
 ## Overview
