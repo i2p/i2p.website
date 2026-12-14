@@ -7,8 +7,8 @@ aliases:
   - "/en/streaming/"
   - "/docs/api/streaming"
   - "/docs/api/streaming/"
-lastUpdated: "2026-01"
-accurateFor: "0.9.68"
+lastUpdated: "2026-12"
+accurateFor: "0.9.72"
 ---
 
 
@@ -535,6 +535,7 @@ The following parameters are recommended defaults. Defaults may vary, implementa
 - MAX_WINDOW_SIZE = 128
 - TREND_COUNT = 3
 - MIN_MESSAGE_SIZE = 512 (minimum MTU)
+- Maximum packet size = 4096
 - INBOUND_BUFFER_SIZE = maxMessageSize * (maxWindowSize + 2)
 - INITIAL_TIMEOUT (valid only before RTT is sampled) = 9 sec
 - "alpha" ( RTT dampening factor as per RFC 6298 ) = 0.125
