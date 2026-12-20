@@ -35,6 +35,13 @@ For **i2pd** users (C++ router), create a client tunnel in `tunnels.conf` (see e
 
 - Servers: `irc.ilita.i2p:6667`, `irc.r4sas.i2p:6667`, `irc.acetone.i2p:6667`, `rusirc.ilita.i2p:6667`.
 - Primary languages: Russian and English. Web front‑ends exist on some hosts.
+
+### BashFail
+
+[BashFail](https://bash.fail/) is an independent IRC network. Create a separate I2P client tunnel to `3jz36rlpwtkdd5bwozlhcwbe6dff7drnkvlh2zi7daa554j6g66q.b32.i2p` on destination port `6697`.
+
+Unlike the default IRC2P tunnel, this connection requires TLS. Connect your IRC client to the local tunnel port with TLS enabled. Verify the certificate against `irc.bash.fail` or use the current certificate fingerprint in the [BashFail I2P guide](https://bash.fail/guides/i2p/).
+
 ## Client setup
 
 ### Recommended, actively maintained
