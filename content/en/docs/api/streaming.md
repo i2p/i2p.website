@@ -441,6 +441,13 @@ The payload in the ping, up to a maximum of 32 bytes, is returned in the pong.
 Streaming may be configured to disable sending pongs with the configuration i2p.streaming.answerPings=false.
 
 
+### Zero-length Payloads {#zero}
+
+Packets with a sequence number greater than zero, but with a zero-length payload,
+should be rare but are legal. They may be generated, for example, when sending
+a packet with a CLOSE flag.
+
+
 ### 0-RTT Issues {#0rtt}
 
 As noted above, unlike TCP, streaming allows 0-RTT delivery of data by bundling data
