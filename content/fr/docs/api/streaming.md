@@ -309,23 +309,27 @@ Un paquet pong doit avoir le flag ECHO défini. Le sendStreamId doit être zéro
 
 Le streaming peut être configuré pour désactiver l'envoi de pongs avec la configuration i2p.streaming.answerPings=false.
 
-### Problèmes 0-RTT {#0rtt}
+### Charges utiles de longueur nulle {#zero}
 
-Comme indiqué ci-dessus, contrairement à TCP, le streaming permet la livraison de données en 0-RTT en regroupant les données dans le paquet SYN. C'est l'implémentation préférée. DE PLUS, le streaming permet l'envoi de paquets de données supplémentaires (jusqu'à la taille de fenêtre initiale) après le SYN, avant que le SYN-ACK ne soit reçu. Ces paquets auront un numéro de séquence non nul, n'auront pas le flag SYN activé, et auront un sendStreamID à zéro.
+Les paquets avec un numéro de séquence supérieur à zéro, mais avec une charge utile de longueur nulle, devraient être rares mais sont légaux. Ils peuvent être générés, par exemple, lors de l'envoi d'un paquet avec un drapeau CLOSE.
 
-Les récepteurs doivent concevoir leur système pour gérer les paquets désordonnés ou perdus pendant la négociation (handshake), y compris l'arrivée de paquets de données avant le SYN. L'implémentation préférée consiste à mettre en file d'attente, et non à rejeter, les paquets non-SYN pour un ID inconnu, et à les récupérer de la file d'attente après réception du SYN.
+### Problèmes liés au 0-RTT {#0rtt}
 
-Dans le sens inverse, les choses sont similaires. Le destinataire de la connexion (Bob) devrait retarder l'envoi du SYN-ACK (ACK DELAY) et attendre un court moment pour recevoir des données de l'application. Lors de la réception de données de l'application, les placer (jusqu'à la taille maximale du paquet) dans le paquet SYN-ACK et l'envoyer. Des paquets de données supplémentaires, jusqu'à la taille de fenêtre initiale, peuvent également être envoyés, sans attendre un ACK du SYN-ACK.
+Comme indiqué ci-dessus, contrairement à TCP, le streaming permet une livraison des données en 0-RTT en regroupant les données dans le paquet SYN. Il s'agit de l'implémentation privilégiée. DE PLUS, le streaming permet d'envoyer des paquets de données supplémentaires (jusqu'à la taille de fenêtre initiale) après le SYN, avant la réception du SYN-ACK. Ces paquets auront un numéro de séquence non nul, n'auront pas le flag SYN positionné et auront un sendStreamID nul.
 
-L'initiateur devrait mettre en mémoire tampon tous les paquets de données reçus avant le SYN-ACK, de la même manière que la gestion des paquets dans le désordre après la completion de la poignée de main.
+Les récepteurs doivent prévoir les paquets hors séquence ou perdus pendant le handshake, y compris le cas où des paquets de données arrivent avant le SYN. L'implémentation préférée consiste à mettre en file d'attente, et non à supprimer, les paquets non-SYN associés à un ID inconnu, puis à les récupérer dans la file d'attente après réception du SYN.
 
-### Test des bibliothèques de streaming {#testing}
+Dans le sens inverse, le fonctionnement est similaire. Le destinataire de la connexion (Bob) doit retarder l'envoi du SYN-ACK (ACK DELAY) et attendre un court instant des données provenant de l'application. À la réception de données de l'application, il doit les placer (jusqu'à la taille maximale du paquet) dans le paquet SYN-ACK et l'envoyer. Des paquets de données supplémentaires, jusqu'à la taille de fenêtre initiale, peuvent également être envoyés, sans attendre un ACK du SYN-ACK.
 
-Pour les développeurs testant des bibliothèques de streaming nouvelles ou modifiées, Java I2P fournit un utilitaire de test local simple pour des tests reproductibles de conditions réseau réelles, incluant la latence, la perte de paquets et la gigue de délai. Il s'agit d'un petit stub implémentant uniquement un serveur I2CP pour les connexions locales.
+L'émetteur d'origine devrait mettre en mémoire tampon les paquets de données reçus avant le SYN-ACK, de la même manière que le traitement des paquets hors séquence une fois le handshake terminé.
 
-Les développeurs devraient tester avec une large gamme de paramètres typiques, incluant une latence de 10ms à au moins 15s, et une perte de paquets de 0 à 10%. L'ajout de gigue facilite les tests de gestion des paquets dans le désordre.
+### Tester les bibliothèques de streaming {#testing}
 
-C'est également une bonne configuration pour tester le débordement de tampon (CHOKE/UNCHOKE) en suspendant manuellement l'une des deux applications.
+Pour les développeurs qui testent des bibliothèques de streaming nouvelles ou modifiées, Java I2P fournit un utilitaire de test local simple permettant de tester de manière reproductible des conditions réseau réelles, notamment la latence, la perte de paquets et la gigue de délai. Il s'agit d'un petit stub implémentant uniquement un serveur I2CP pour les connexions locales.
+
+Les développeurs devraient tester avec une large gamme de paramètres typiques, notamment une latence de 10 ms à au moins 15 s, et une perte de paquets de 0 à 10 %. L'ajout de jitter facilite le test de la gestion des paquets hors séquence.
+
+Cette configuration est également utile pour tester le débordement de buffer (CHOKE/UNCHOKE) en suspendant manuellement l'une des deux applications.
 
 Depuis le paquet source i2p.i2p :
 
@@ -336,17 +340,17 @@ Depuis le paquet source i2p.i2p :
 
 ### Notes sur i2p.streaming.profile {#profile}
 
-Cette option prend en charge deux valeurs ; 1=bulk et 2=interactive. L'option fournit une indication à la bibliothèque de streaming et/ou au router concernant le modèle de trafic attendu.
+Cette option accepte deux valeurs ; 1=bulk et 2=interactive. L'option fournit une indication à la bibliothèque de streaming et/ou au router sur le profil de trafic attendu.
 
-"Bulk" signifie optimiser pour une bande passante élevée, possiblement au détriment de la latence. C'est le réglage par défaut. "Interactive" signifie optimiser pour une faible latence, possiblement au détriment de la bande passante ou de l'efficacité. Les stratégies d'optimisation, le cas échéant, dépendent de l'implémentation et peuvent inclure des modifications en dehors du protocole de streaming.
+« Bulk » signifie optimiser pour une bande passante élevée, éventuellement au détriment de la latence. C'est la valeur par défaut. « Interactive » signifie optimiser pour une faible latence, éventuellement au détriment de la bande passante ou de l'efficacité. Les stratégies d'optimisation, s'il y en a, dépendent de l'implémentation et peuvent inclure des modifications en dehors du protocole de streaming.
 
-Jusqu'à la version API 0.9.63, Java I2P retournait une erreur pour toute valeur autre que 1 (bulk) et le tunnel échouait à démarrer. À partir de l'API 0.9.64, Java I2P ignore cette valeur. Jusqu'à la version API 0.9.63, i2pd ignorait cette option ; elle est implémentée dans i2pd à partir de l'API 0.9.64.
+Jusqu'à la version 0.9.63 de l'API, Java I2P renvoyait une erreur pour toute valeur autre que 1 (bulk) et le tunnel échouait à démarrer. Depuis l'API 0.9.64, Java I2P ignore la valeur. Jusqu'à la version 0.9.63 de l'API, i2pd ignorait cette option ; elle est implémentée dans i2pd depuis l'API 0.9.64.
 
-Bien que le protocole de streaming inclue un champ de drapeau pour transmettre le paramètre de profil à l'autre extrémité, ceci n'est implémenté dans aucun router connu.
+Bien que le protocole de streaming comprenne un champ de drapeau permettant de transmettre le réglage du profil à l'autre extrémité, cela n'est implémenté dans aucun router connu.
 
 ### Partage de bloc de contrôle {#sharing}
 
-La bibliothèque streaming prend en charge le partage de blocs de contrôle "TCP". Ceci partage trois paramètres importants de la bibliothèque streaming (taille de fenêtre, temps d'aller-retour, variance du temps d'aller-retour) entre les connexions vers le même pair distant. Ceci est utilisé pour le partage "temporel" au moment de l'ouverture/fermeture de connexion, pas pour le partage "d'ensemble" pendant une connexion (Voir [RFC 2140](http://www.ietf.org/rfc/rfc2140.txt)). Il y a un partage séparé par ConnectionManager (c'est-à-dire par Destination locale) afin qu'il n'y ait aucune fuite d'information vers d'autres Destinations sur le même router. Les données de partage pour un pair donné expirent après quelques minutes. Les paramètres de partage de bloc de contrôle suivants peuvent être définis par router :
+La streaming lib prend en charge le partage de Control Block « TCP ». Celui-ci partage trois paramètres importants de la streaming lib (taille de fenêtre, temps aller-retour, variance du temps aller-retour) entre les connexions vers le même pair distant. Il est utilisé pour un partage « temporel » au moment de l'ouverture/fermeture de la connexion, et non pour un partage « d'ensemble » pendant une connexion (voir [RFC 2140](http://www.ietf.org/rfc/rfc2140.txt)). Il existe un partage distinct par ConnectionManager (c'est-à-dire par Destination locale), afin qu'aucune information ne fuite vers d'autres Destinations sur le même router. Les données de partage d'un pair donné expirent au bout de quelques minutes. Les paramètres de Control Block Sharing suivants peuvent être définis par router :
 
 1. **SYN sent** — initiator includes optional data.  
 2. **SYN/ACK response** — responder includes optional data.  
@@ -355,19 +359,19 @@ La bibliothèque streaming prend en charge le partage de blocs de contrôle "TCP
 
 ### Autres paramètres {#other}
 
-Les paramètres suivants sont les valeurs par défaut recommandées. Les valeurs par défaut peuvent varier selon l'implémentation :
+Les paramètres suivants sont des valeurs par défaut recommandées. Les valeurs par défaut peuvent varier selon l'implémentation :
 
 - The streaming layer continuously adapts to network latency and throughput via RTT-based feedback.  
 - Applications perform best when routers are contributing peers (participating tunnels enabled).  
 - TCP-like congestion control mechanisms prevent overloading slow peers and help balance bandwidth use across tunnels.
 
-### Historique {#history}
+### Histoire {#history}
 
-La bibliothèque de streaming a évolué de manière organique pour I2P - d'abord mihi a implémenté la "mini bibliothèque de streaming" dans le cadre d'I2PTunnel, qui était limitée à une taille de fenêtre de 1 message (nécessitant un ACK avant d'envoyer le suivant), puis elle a été refactorisée en une interface de streaming générique (reflétant les sockets TCP) et l'implémentation complète de streaming a été déployée avec un protocole de fenêtre glissante et des optimisations pour tenir compte du produit élevé bande passante x délai. Les flux individuels peuvent ajuster la taille maximale des paquets et d'autres options. La taille de message par défaut est sélectionnée pour s'adapter précisément dans deux messages tunnel I2NP de 1K, et constitue un compromis raisonnable entre les coûts de bande passante de retransmission des messages perdus, et la latence et les frais généraux de plusieurs messages.
+La bibliothèque de streaming s'est développée de façon organique pour I2P : d'abord, mihi a implémenté la « mini bibliothèque de streaming » dans le cadre d'I2PTunnel, qui était limitée à une taille de fenêtre de 1 message (nécessitant un ACK avant l'envoi du suivant), puis elle a été refactorisée en une interface de streaming générique (reflétant les sockets TCP) et l'implémentation complète du streaming a été déployée avec un protocole à fenêtre glissante et des optimisations prenant en compte le produit bande passante × délai élevé. Chaque flux peut ajuster la taille maximale des paquets et d'autres options. La taille de message par défaut est choisie pour tenir précisément dans deux messages tunnel I2NP de 1K, et constitue un compromis raisonnable entre les coûts de bande passante liés à la retransmission des messages perdus, et la latence et la surcharge de messages multiples.
 
 ## Interoperability and Best Practices
 
-Le comportement de la bibliothèque de streaming a un impact profond sur les performances au niveau applicatif, et constitue donc un domaine important pour des analyses plus approfondies.
+Le comportement de la bibliothèque de streaming a un impact profond sur les performances au niveau applicatif et constitue donc un domaine important pour une analyse plus approfondie.
 
 - Always test against both **Java I2P** and **i2pd** to ensure full compatibility.  
 - Although the protocol is standardized, minor implementation differences may exist.  

@@ -309,25 +309,29 @@ I2CP layer (ICMP echo के समकक्ष) या datagrams में क�
 
 Streaming को कॉन्फ़िगरेशन i2p.streaming.answerPings=false के साथ pongs भेजना अक्षम करने के लिए कॉन्फ़िगर किया जा सकता है।
 
-### 0-RTT मुद्दे {#0rtt}
+### शून्य-लंबाई Payloads {#zero}
 
-जैसा कि ऊपर बताया गया है, TCP के विपरीत, streaming SYN packet में data को bundle करके 0-RTT data delivery की अनुमति देता है। यह preferred implementation है। इसके अतिरिक्त, streaming अतिरिक्त data packets (initial window size तक) को SYN के बाद भेजने की अनुमति देता है, SYN-ACK प्राप्त होने से पहले। इन packets का sequence number nonzero होगा, SYN flag set नहीं होगा, और sendStreamID zero होगा।
+शून्य से अधिक sequence number वाले, लेकिन शून्य-लंबाई के payload वाले packets दुर्लभ होने चाहिए, फिर भी वे वैध हैं। उदाहरण के लिए, CLOSE flag के साथ packet भेजते समय इन्हें उत्पन्न किया जा सकता है।
 
-रिसीवर्स को handshake के दौरान out-of-order या dropped packets के लिए डिज़ाइन करना चाहिए, जिसमें SYN से पहले data packets का आना भी शामिल है। पसंदीदा implementation यह है कि अज्ञात ID के लिए non-SYN packets को drop न करें बल्कि queue में रखें, और SYN प्राप्त होने के बाद उन्हें queue से retrieve करें।
+### 0-RTT समस्याएँ {#0rtt}
 
-विपरीत दिशा में, चीजें समान हैं। कनेक्शन प्राप्तकर्ता (Bob) को SYN-ACK (ACK DELAY) भेजने में देरी करनी चाहिए और एप्लिकेशन से डेटा के लिए थोड़ा समय इंतजार करना चाहिए। एप्लिकेशन से डेटा प्राप्त करने पर, इसे (अधिकतम पैकेट साइज़ तक) SYN-ACK पैकेट में डालें और भेजें। अतिरिक्त डेटा पैकेट, प्रारंभिक विंडो साइज़ तक, SYN-ACK के ACK की प्रतीक्षा किए बिना भी भेजे जा सकते हैं।
+जैसा कि ऊपर उल्लेख किया गया है, TCP के विपरीत, streaming डेटा को SYN packet में बंडल करके 0-RTT डेटा डिलीवरी की अनुमति देता है। यह पसंदीदा कार्यान्वयन है। साथ ही, streaming SYN के बाद और SYN-ACK प्राप्त होने से पहले अतिरिक्त डेटा packets (initial window size तक) भेजने की अनुमति देता है। इन packets का sequence number nonzero होगा, SYN flag सेट नहीं होगा, और sendStreamID शून्य होगा।
 
-प्रवर्तक को SYN-ACK से पहले प्राप्त किसी भी डेटा पैकेट को बफर करना चाहिए, जैसा कि handshake पूर्ण होने के बाद out-of-order handling के समान होता है।
+रिसीवरों को handshake के दौरान out-of-order या dropped packets के लिए design करना चाहिए, जिसमें data packets का SYN से पहले आना भी शामिल है। पसंदीदा implementation यह है कि अज्ञात ID के लिए non-SYN packets को queue किया जाए, drop नहीं, और SYN प्राप्त होने के बाद उन्हें queue से retrieve किया जाए।
 
-### स्ट्रीमिंग लाइब्रेरीज़ का परीक्षण {#testing}
+विपरीत दिशा में स्थिति समान है। कनेक्शन प्राप्तकर्ता (Bob) को SYN-ACK (ACK DELAY) भेजने में देरी करनी चाहिए और एप्लिकेशन से डेटा के लिए थोड़े समय तक प्रतीक्षा करनी चाहिए। एप्लिकेशन से डेटा प्राप्त होने पर उसे (अधिकतम packet size तक) SYN-ACK packet में डालकर भेजना चाहिए। SYN-ACK के ACK की प्रतीक्षा किए बिना, प्रारंभिक window size तक अतिरिक्त data packets भी भेजे जा सकते हैं।
 
-नए या बदले गए streaming libraries का परीक्षण करने वाले developers के लिए, Java I2P एक सरल स्थानीय परीक्षण उपयोगिता प्रदान करता है जो वास्तविक नेटवर्क स्थितियों के प्रजनन योग्य परीक्षण के लिए है, जिसमें latency, packet loss, और delay jitter शामिल हैं। यह एक छोटा stub है जो केवल स्थानीय connections के लिए I2CP server को implement करता है।
+originator को SYN-ACK से पहले प्राप्त होने वाले किसी भी डेटा पैकेट को buffer करना चाहिए, ठीक उसी प्रकार जैसे handshake पूरा होने के बाद out-of-order handling की जाती है।
 
-डेवलपर्स को विस्तृत श्रृंखला के सामान्य पैरामीटर के साथ परीक्षण करना चाहिए, जिसमें 10ms से कम से कम 15s तक की latency और 0 से 10% तक की packet loss शामिल है। Jitter जोड़ना out-of-order handling का परीक्षण करना आसान बनाता है।
+### स्ट्रीमिंग लाइब्रेरी का परीक्षण {#testing}
 
-यह buffer overflow (CHOKE/UNCHOKE) को test करने के लिए भी एक अच्छा setup है, दो applications में से किसी एक को manually suspend करके।
+नई या बदली हुई streaming लाइब्रेरीज़ का परीक्षण करने वाले डेवलपर्स के लिए, Java I2P वास्तविक नेटवर्क स्थितियों—जिनमें latency, packet loss और delay jitter शामिल हैं—के पुनरुत्पादनीय परीक्षण हेतु एक सरल स्थानीय परीक्षण उपयोगिता प्रदान करता है। यह केवल स्थानीय कनेक्शनों के लिए I2CP server लागू करने वाला एक छोटा stub है।
 
-i2p.i2p स्रोत पैकेज से:
+डेवलपर्स को विशिष्ट parameters की एक विस्तृत श्रृंखला के साथ परीक्षण करना चाहिए, जिसमें 10ms से लेकर कम से कम 15s तक की latency और 0 से 10% तक packet loss शामिल है। jitter जोड़ने से out-of-order handling का परीक्षण करना आसान हो जाता है।
+
+दो एप्लिकेशनों में से किसी एक को मैन्युअली suspend करके buffer overflow (CHOKE/UNCHOKE) का परीक्षण करने के लिए यह भी एक अच्छा सेटअप है।
+
+i2p.i2p source package से:
 
 - `I2PSocketManagerFactory` negotiates or reuses a router session via I2CP.  
 - If no key is provided, a new destination is automatically generated.  
@@ -336,17 +340,17 @@ i2p.i2p स्रोत पैकेज से:
 
 ### i2p.streaming.profile नोट्स {#profile}
 
-यह विकल्प दो मान समर्थित करता है; 1=bulk और 2=interactive। यह विकल्प streaming library और/या router को अपेक्षित ट्रैफिक पैटर्न के बारे में संकेत प्रदान करता है।
+यह विकल्प दो मानों का समर्थन करता है; 1=bulk और 2=interactive। यह विकल्प streaming library और/या router को इस बात का संकेत देता है कि किस प्रकार का traffic pattern अपेक्षित है।
 
-"Bulk" का मतलब है उच्च bandwidth के लिए अनुकूलन करना, संभावित रूप से latency की कीमत पर। यह default है। "Interactive" का मतलब है कम latency के लिए अनुकूलन करना, संभावित रूप से bandwidth या दक्षता की कीमत पर। अनुकूलन रणनीतियां, यदि कोई हैं, तो implementation-dependent हैं, और इसमें streaming protocol के बाहर के बदलाव भी शामिल हो सकते हैं।
+"Bulk" का अर्थ है उच्च bandwidth के लिए अनुकूलन करना, संभवतः latency की कीमत पर। यह डिफ़ॉल्ट है। "Interactive" का अर्थ है कम latency के लिए अनुकूलन करना, संभवतः bandwidth या efficiency की कीमत पर। अनुकूलन रणनीतियाँ, यदि कोई हों, implementation पर निर्भर हैं, और इनमें streaming protocol के बाहर के परिवर्तन भी शामिल हो सकते हैं।
 
-API संस्करण 0.9.63 तक, Java I2P 1 (bulk) के अलावा किसी भी मान के लिए एक त्रुटि वापस करता था और tunnel शुरू होने में विफल हो जाता था। API 0.9.64 से, Java I2P इस मान को नज़रअंदाज़ करता है। API संस्करण 0.9.63 तक, i2pd इस विकल्प को नज़रअंदाज़ करता था; यह API 0.9.64 से i2pd में लागू किया गया है।
+API संस्करण 0.9.63 तक, Java I2P 1 (bulk) के अलावा किसी भी मान के लिए त्रुटि लौटाता था और tunnel प्रारंभ होने में विफल रहता था। API 0.9.64 से, Java I2P इस मान को अनदेखा करता है। API संस्करण 0.9.63 तक, i2pd इस विकल्प को अनदेखा करता था; API 0.9.64 से यह i2pd में लागू है।
 
-जबकि streaming protocol में प्रोफाइल सेटिंग को दूसरे छोर तक पहुंचाने के लिए एक flag field शामिल है, यह किसी भी ज्ञात router में implement नहीं किया गया है।
+हालांकि streaming protocol में profile setting को दूसरे छोर तक पहुँचाने के लिए flag field शामिल है, यह किसी भी ज्ञात router में लागू नहीं है।
 
-### Control Block Sharing {#sharing}
+### Control Block साझाकरण {#sharing}
 
-streaming lib "TCP" Control Block sharing का समर्थन करती है। यह तीन महत्वपूर्ण streaming lib पैरामीटर (window size, round trip time, round trip time variance) को समान remote peer के connections में साझा करती है। इसका उपयोग connection open/close समय पर "temporal" sharing के लिए किया जाता है, connection के दौरान "ensemble" sharing के लिए नहीं ([RFC 2140](http://www.ietf.org/rfc/rfc2140.txt) देखें)। प्रत्येक ConnectionManager (यानी प्रत्येक local Destination) के लिए एक अलग share है ताकि समान router पर अन्य Destinations में कोई जानकारी लीक न हो। किसी दिए गए peer के लिए share data कुछ मिनटों बाद expire हो जाता है। निम्नलिखित Control Block Sharing parameters प्रत्येक router के लिए सेट किए जा सकते हैं:
+streaming lib "TCP" Control Block sharing का समर्थन करता है। यह एक ही remote peer के साथ कनेक्शनों के बीच streaming lib के तीन महत्वपूर्ण पैरामीटर (window size, round trip time, round trip time variance) साझा करता है। इसका उपयोग कनेक्शन खुलने/बंद होने के समय "temporal" sharing के लिए किया जाता है, कनेक्शन के दौरान "ensemble" sharing के लिए नहीं (देखें [RFC 2140](http://www.ietf.org/rfc/rfc2140.txt))। प्रत्येक ConnectionManager (अर्थात् प्रत्येक local Destination) के लिए अलग share होता है ताकि एक ही router पर अन्य Destinations तक कोई सूचना लीक न हो। किसी दिए गए peer के लिए share डेटा कुछ मिनटों के बाद समाप्त हो जाता है। निम्नलिखित Control Block Sharing पैरामीटर प्रत्येक router के लिए सेट किए जा सकते हैं:
 
 1. **SYN sent** — initiator includes optional data.  
 2. **SYN/ACK response** — responder includes optional data.  
@@ -355,7 +359,7 @@ streaming lib "TCP" Control Block sharing का समर्थन करती
 
 ### अन्य पैरामीटर {#other}
 
-निम्नलिखित पैरामीटर अनुशंसित डिफ़ॉल्ट हैं। डिफ़ॉल्ट अलग हो सकते हैं, कार्यान्वयन पर निर्भर:
+निम्नलिखित पैरामीटर अनुशंसित डिफ़ॉल्ट हैं। डिफ़ॉल्ट भिन्न हो सकते हैं, जो कार्यान्वयन पर निर्भर है:
 
 - The streaming layer continuously adapts to network latency and throughput via RTT-based feedback.  
 - Applications perform best when routers are contributing peers (participating tunnels enabled).  
@@ -363,11 +367,11 @@ streaming lib "TCP" Control Block sharing का समर्थन करती
 
 ### इतिहास {#history}
 
-streaming library I2P के लिए प्राकृतिक रूप से विकसित हुई है - पहले mihi ने I2PTunnel के हिस्से के रूप में "mini streaming library" को लागू किया, जो 1 message के window size तक सीमित थी (अगला भेजने से पहले ACK की आवश्यकता), और फिर इसे एक सामान्य streaming interface (TCP sockets को दर्शाते हुए) में पुनर्गठित किया गया और पूर्ण streaming implementation को sliding window protocol और उच्च bandwidth x delay product को ध्यान में रखते हुए अनुकूलन के साथ तैनात किया गया। व्यक्तिगत streams अधिकतम packet size और अन्य विकल्पों को समायोजित कर सकती हैं। डिफ़ॉल्ट message size को दो 1K I2NP tunnel messages में सटीक रूप से फिट करने के लिए चुना गया है, और यह खोए हुए messages को फिर से भेजने की bandwidth लागत, और कई messages की latency और overhead के बीच एक उचित समझौता है।
+I2P के लिए स्ट्रीमिंग लाइब्रेरी स्वाभाविक रूप से विकसित हुई है - पहले mihi ने I2PTunnel के भाग के रूप में "mini streaming library" लागू की, जो 1 संदेश के window size तक सीमित थी (अगला भेजने से पहले ACK की आवश्यकता होती थी), और फिर इसे एक generic streaming interface में refactor किया गया (TCP sockets की तरह) और पूरी streaming implementation को sliding window protocol तथा high bandwidth × delay product को ध्यान में रखने वाले optimizations के साथ तैनात किया गया। व्यक्तिगत streams maximum packet size और अन्य options समायोजित कर सकते हैं। default message size को ठीक दो 1K I2NP tunnel messages में फिट होने के लिए चुना गया है, और यह खोए हुए संदेशों को दोबारा भेजने की bandwidth लागत तथा कई संदेशों की latency और overhead के बीच एक उचित tradeoff है।
 
 ## Interoperability and Best Practices
 
-स्ट्रीमिंग लाइब्रेरी का व्यवहार एप्लिकेशन-स्तरीय प्रदर्शन पर गहरा प्रभाव डालता है, और इसीलिए यह आगे के विश्लेषण के लिए एक महत्वपूर्ण क्षेत्र है।
+streaming library का व्यवहार application-level performance पर गहरा प्रभाव डालता है, और इसलिए यह आगे के विश्लेषण के लिए एक महत्वपूर्ण क्षेत्र है।
 
 - Always test against both **Java I2P** and **i2pd** to ensure full compatibility.  
 - Although the protocol is standardized, minor implementation differences may exist.  

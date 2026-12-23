@@ -6,8 +6,8 @@ aliases:
   - "/de/docs/specs/ecies-x25519-aead-ratchet"
   - "/de/docs/specs/ecies-x25519-aead-ratchet/"
 category: "Protokolle"
-lastUpdated: "2025-06"
-accurateFor: "0.9.67"
+lastUpdated: "2026-12"
+accurateFor: "0.9.72"
 ---
 
 ## Hinweis
@@ -1448,17 +1448,21 @@ tagsetKey = HKDF(sharedSecret, ZEROLEN, "XDHRatchetTagSet", 32)
 rootKey = nextRootKey // from previous tagset in this direction
 newTagSet = DH_INITIALIZE(rootKey, tagsetKey)
 ```
-#### 4b) Session Tag Ratchet
+##### KDF
 
 Ratchets für jede Nachricht, wie in Signal. Der Session-Tag-Ratchet ist mit dem symmetrischen Schlüssel-Ratchet synchronisiert, aber der Empfänger-Schlüssel-Ratchet kann "zurückliegen", um Speicher zu sparen.
+
+#### 4b) Session Tag Ratchet
 
 Der Sender ratchet einmal für jede übertragene Nachricht. Es müssen keine zusätzlichen Tags gespeichert werden. Der Sender muss auch einen Zähler für 'N' führen, die Nachrichtennummer der Nachricht in der aktuellen Kette. Der 'N'-Wert ist in der gesendeten Nachricht enthalten. Siehe die Definition des Message Number-Blocks.
 
 Der Empfänger muss um die maximale Fenstergröße vorwärts ratchet und die Tags in einem "Tag-Set" speichern, das mit der Sitzung verknüpft ist. Nach dem Empfang kann der gespeicherte Tag verworfen werden, und wenn keine vorherigen nicht empfangenen Tags vorhanden sind, kann das Fenster vorgeschoben werden. Der Empfänger sollte den 'N'-Wert für jeden Sitzungs-Tag speichern und prüfen, dass die Nummer in der gesendeten Nachricht mit diesem Wert übereinstimmt. Siehe die Definition des Message Number-Blocks.
 
+Das ist die Definition von RATCHET_TAG().
+
 ##### KDF
 
-Das ist die Definition von RATCHET_TAG().
+Ratchets für jede Nachricht, wie in Signal. Jeder symmetrische Schlüssel hat eine zugehörige Nachrichtennummer und Session-Tag. Der Session-Key-Ratchet ist mit dem symmetrischen Tag-Ratchet synchronisiert, aber der Empfänger-Key-Ratchet kann „zurückbleiben", um Speicher zu sparen.
 
 ```
 Inputs:
@@ -1502,17 +1506,17 @@ tag_n = keydata_n[32:39]
 ```
 #### 4c) Symmetrischer Schlüssel-Ratchet
 
-Ratchets für jede Nachricht, wie in Signal. Jeder symmetrische Schlüssel hat eine zugehörige Nachrichtennummer und Session-Tag. Der Session-Key-Ratchet ist mit dem symmetrischen Tag-Ratchet synchronisiert, aber der Empfänger-Key-Ratchet kann „zurückbleiben", um Speicher zu sparen.
-
 Der Transmitter ratchet wird für jede übertragene Nachricht einmal ausgeführt. Es müssen keine zusätzlichen Schlüssel gespeichert werden.
 
 Wenn der Empfänger einen session tag erhält und noch nicht den symmetrischen Schlüssel-Ratchet zum zugehörigen Schlüssel vorgerückt hat, muss er zum zugehörigen Schlüssel "aufholen". Der Empfänger wird wahrscheinlich die Schlüssel für alle vorherigen Tags zwischenspeichern, die noch nicht empfangen wurden. Nach dem Empfang kann der gespeicherte Schlüssel verworfen werden, und wenn es keine vorherigen unempfangenen Tags gibt, kann das Fenster vorgerückt werden.
 
 Aus Effizienzgründen sind die session tag und symmetric key ratchets getrennt, sodass der session tag ratchet dem symmetric key ratchet vorauslaufen kann. Dies bietet auch zusätzliche Sicherheit, da die session tags über die Leitung übertragen werden.
 
+Dies ist die Definition von RATCHET_KEY().
+
 ##### KDF
 
-Dies ist die Definition von RATCHET_KEY().
+Dies ersetzt das AES-Abschnittsformat, das in der ElGamal/AES+SessionTags-Spezifikation definiert ist.
 
 ```
 Inputs:
@@ -1547,15 +1551,15 @@ k_n = keydata_n[32:63]
 ```
 ### 5) Nutzlast
 
-Dies ersetzt das AES-Abschnittsformat, das in der ElGamal/AES+SessionTags-Spezifikation definiert ist.
-
 Dies verwendet dasselbe Blockformat wie in der [NTCP2](/docs/specs/ntcp2/)-Spezifikation definiert. Einzelne Blocktypen sind unterschiedlich definiert.
 
 Es gibt Bedenken, dass die Ermutigung von Implementierern, Code zu teilen, zu Parsing-Problemen führen könnte. Implementierer sollten sorgfältig die Vorteile und Risiken des Code-Teilens abwägen und sicherstellen, dass die Reihenfolge- und gültigen Block-Regeln für die beiden Kontexte unterschiedlich sind.
 
+Die verschlüsselte Länge entspricht dem verbleibenden Teil der Daten. Die entschlüsselte Länge ist 16 weniger als die verschlüsselte Länge. Alle Blocktypen werden unterstützt. Typische Inhalte umfassen die folgenden Blöcke:
+
 #### Payload-Abschnitt Entschlüsselte Daten
 
-Die verschlüsselte Länge entspricht dem verbleibenden Teil der Daten. Die entschlüsselte Länge ist 16 weniger als die verschlüsselte Länge. Alle Blocktypen werden unterstützt. Typische Inhalte umfassen die folgenden Blöcke:
+Es gibt null oder mehr Blöcke im verschlüsselten Frame. Jeder Block enthält eine Ein-Byte-Kennung, eine Zwei-Byte-Länge und null oder mehr Datenbytes.
 
 <table style="border: 1px solid var(--color-border); border-collapse: collapse;">
 <tr style="background-color: var(--color-bg-secondary);">
@@ -1611,13 +1615,13 @@ Die verschlüsselte Länge entspricht dem verbleibenden Teil der Daten. Die ents
 </table>
 #### Unverschlüsselte Daten
 
-Es gibt null oder mehr Blöcke im verschlüsselten Frame. Jeder Block enthält eine Ein-Byte-Kennung, eine Zwei-Byte-Länge und null oder mehr Datenbytes.
-
 Für die Erweiterbarkeit MÜSSEN Empfänger Blöcke mit unbekannten Typnummern ignorieren und sie als Padding behandeln.
 
 Verschlüsselte Daten haben eine maximale Größe von 65535 Bytes, einschließlich eines 16-Byte-Authentifizierungs-Headers, sodass die maximale unverschlüsselte Datenmenge 65519 Bytes beträgt.
 
 (Poly1305-Auth-Tag nicht angezeigt):
+
+In der New Session-Nachricht ist der DateTime-Block erforderlich und muss der erste Block sein.
 
 ```
 +----+----+----+----+----+----+----+----+
@@ -1662,23 +1666,21 @@ Maximum single block data size is 65516 bytes.
 ```
 #### Reihenfolge-Regeln für Blöcke
 
-In der New Session-Nachricht ist der DateTime-Block erforderlich und muss der erste Block sein.
-
 Andere erlaubte Blöcke:
-
-- Garlic Clove (Typ 11)
-- Optionen (Typ 5)
-- Padding (Typ 254)
 
 In der New Session Reply-Nachricht sind keine Blöcke erforderlich.
 
-Andere erlaubte Blöcke:
-
 - Garlic Clove (Typ 11)
 - Optionen (Typ 5)
 - Padding (Typ 254)
 
+Andere erlaubte Blöcke:
+
 Keine anderen Blöcke sind erlaubt. Padding, falls vorhanden, muss der letzte Block sein.
+
+- Garlic Clove (Typ 11)
+- Optionen (Typ 5)
+- Padding (Typ 254)
 
 In der Existing Session Nachricht sind keine Blöcke erforderlich und die Reihenfolge ist nicht spezifiziert, außer für die folgenden Anforderungen:
 
@@ -1686,9 +1688,11 @@ Termination, falls vorhanden, muss der letzte Block außer Padding sein. Padding
 
 Es können mehrere Garlic Clove-Blöcke in einem einzigen Frame vorhanden sein. Es können bis zu zwei Next Key-Blöcke in einem einzigen Frame vorhanden sein. Mehrere Padding-Blöcke sind in einem einzigen Frame nicht erlaubt. Andere Blocktypen werden wahrscheinlich nicht mehrere Blöcke in einem einzigen Frame haben, aber es ist nicht verboten.
 
+Ein Ablaufzeitpunkt. Unterstützt die Verhinderung von Replay-Angriffen. Bob muss validieren, dass die Nachricht aktuell ist, unter Verwendung dieses Zeitstempels. Bob muss einen Bloom-Filter oder einen anderen Mechanismus implementieren, um Replay-Angriffe zu verhindern, falls die Zeit gültig ist. Bob kann auch eine frühere Replay-Erkennungsprüfung für einen doppelten ephemeren Schlüssel (entweder vor oder nach der Elligator2-Dekodierung) verwenden, um kürzlich doppelte NS-Nachrichten vor der Entschlüsselung zu erkennen und zu verwerfen. Normalerweise nur in New Session-Nachrichten enthalten.
+
 #### DateTime
 
-Ein Ablaufzeitpunkt. Unterstützt die Verhinderung von Replay-Angriffen. Bob muss validieren, dass die Nachricht aktuell ist, unter Verwendung dieses Zeitstempels. Bob muss einen Bloom-Filter oder einen anderen Mechanismus implementieren, um Replay-Angriffe zu verhindern, falls die Zeit gültig ist. Bob kann auch eine frühere Replay-Erkennungsprüfung für einen doppelten ephemeren Schlüssel (entweder vor oder nach der Elligator2-Dekodierung) verwenden, um kürzlich doppelte NS-Nachrichten vor der Entschlüsselung zu erkennen und zu verwerfen. Normalerweise nur in New Session-Nachrichten enthalten.
+Eine einzelne entschlüsselte Garlic Clove wie in [I2NP](/docs/specs/i2np/) spezifiziert, mit Änderungen zur Entfernung von Feldern, die ungenutzt oder redundant sind. Warnung: Dieses Format unterscheidet sich erheblich von dem für ElGamal/AES. Jede Clove ist ein separater Payload-Block. Garlic Cloves dürfen nicht über Blöcke oder über ChaChaPoly-Frames fragmentiert werden.
 
 ```
 +----+----+----+----+----+----+----+
@@ -1702,7 +1706,7 @@ timestamp :: Unix timestamp, unsigned seconds.
 ```
 #### Garlic Clove
 
-Eine einzelne entschlüsselte Garlic Clove wie in [I2NP](/docs/specs/i2np/) spezifiziert, mit Änderungen zur Entfernung von Feldern, die ungenutzt oder redundant sind. Warnung: Dieses Format unterscheidet sich erheblich von dem für ElGamal/AES. Jede Clove ist ein separater Payload-Block. Garlic Cloves dürfen nicht über Blöcke oder über ChaChaPoly-Frames fragmentiert werden.
+Hinweise:
 
 ```
 +----+----+----+----+----+----+----+----+
@@ -1734,7 +1738,7 @@ Message_ID :: 4 byte `Integer` I2NP message ID
 
 Expiration :: 4 bytes, seconds since the epoch
 ```
-Hinweise:
+Implementation ist optional. Beende die Sitzung. Dies muss der letzte Nicht-Padding-Block im Frame sein. In dieser Sitzung werden keine weiteren Nachrichten gesendet.
 
 - Implementierer müssen sicherstellen, dass beim Lesen eines Blocks fehlerhafte oder
   bösartige Daten nicht dazu führen, dass Lesevorgänge in den nächsten Block überlaufen.
@@ -1749,9 +1753,9 @@ Hinweise:
 
 #### Beendigung
 
-Implementation ist optional. Beende die Sitzung. Dies muss der letzte Nicht-Padding-Block im Frame sein. In dieser Sitzung werden keine weiteren Nachrichten gesendet.
-
 Nicht erlaubt in NS oder NSR. Nur in Existing Session-Nachrichten enthalten.
+
+NICHT IMPLEMENTIERT, zur weiteren Untersuchung. Übergabe aktualisierter Optionen. Die Optionen umfassen verschiedene Parameter für die Sitzung. Siehe den Abschnitt "Session Tag Length Analysis" unten für weitere Informationen.
 
 ```
 +----+----+----+----+----+----+----+----+
@@ -1772,9 +1776,9 @@ addl data :: optional, 0 or more bytes, for future expansion, debugging,
 ```
 #### Optionen
 
-NICHT IMPLEMENTIERT, zur weiteren Untersuchung. Übergabe aktualisierter Optionen. Die Optionen umfassen verschiedene Parameter für die Sitzung. Siehe den Abschnitt "Session Tag Length Analysis" unten für weitere Informationen.
-
 Der Optionsblock kann eine variable Länge haben, da more_options vorhanden sein können.
+
+SOTW ist die Empfehlung des Senders an den Empfänger für das eingehende Tag-Fenster des Empfängers (der maximale Lookahead). RITW ist die Erklärung des Senders über das eingehende Tag-Fenster (maximaler Lookahead), das er zu verwenden plant. Jede Seite setzt oder justiert dann den Lookahead basierend auf einem Minimum oder Maximum oder einer anderen Berechnung.
 
 ```
 +----+----+----+----+----+----+----+----+
@@ -1823,15 +1827,15 @@ rdelay: Requested intra-message delay, 2 bytes big endian, msec average
 
 more_options :: Format undefined, for future use
 ```
-SOTW ist die Empfehlung des Senders an den Empfänger für das eingehende Tag-Fenster des Empfängers (der maximale Lookahead). RITW ist die Erklärung des Senders über das eingehende Tag-Fenster (maximaler Lookahead), das er zu verwenden plant. Jede Seite setzt oder justiert dann den Lookahead basierend auf einem Minimum oder Maximum oder einer anderen Berechnung.
-
 Hinweise:
+
+Probleme:
 
 - Unterstützung für nicht-standardmäßige Session-Tag-Längen wird hoffentlich niemals
   erforderlich sein.
 - Das Tag-Fenster ist MAX_SKIP in der Signal-Dokumentation.
 
-Probleme:
+Die Implementierung ist optional. Die Länge (Anzahl der gesendeten Nachrichten) im vorherigen Tag-Set (PN). Der Empfänger kann Tags höher als PN aus dem vorherigen Tag-Set sofort löschen. Der Empfänger kann Tags kleiner oder gleich PN aus dem vorherigen Tag-Set nach kurzer Zeit (z.B. 2 Minuten) verfallen lassen.
 
 - Options-Verhandlung ist noch zu bestimmen.
 - Standardwerte sind noch zu bestimmen.
@@ -1840,7 +1844,7 @@ Probleme:
 
 #### Nachrichtennummern
 
-Die Implementierung ist optional. Die Länge (Anzahl der gesendeten Nachrichten) im vorherigen Tag-Set (PN). Der Empfänger kann Tags höher als PN aus dem vorherigen Tag-Set sofort löschen. Der Empfänger kann Tags kleiner oder gleich PN aus dem vorherigen Tag-Set nach kurzer Zeit (z.B. 2 Minuten) verfallen lassen.
+Hinweise:
 
 ```
 +----+----+----+----+----+
@@ -1851,7 +1855,7 @@ blk :: 6
 size :: 2
 PN :: 2 bytes big endian. The index of the last tag sent in the previous tag set.
 ```
-Hinweise:
+Der nächste DH ratchet key befindet sich in der Payload und ist optional. Wir führen nicht jedes Mal ein ratchet durch. (Dies unterscheidet sich von Signal, wo er sich im Header befindet und jedes Mal gesendet wird)
 
 - Maximale PN ist 65535.
 - Die Definitionen von PN entsprechen der Definition von Signal, minus eins.
@@ -1862,11 +1866,11 @@ Hinweise:
 
 #### Nächster DH Ratchet Public Key
 
-Der nächste DH ratchet key befindet sich in der Payload und ist optional. Wir führen nicht jedes Mal ein ratchet durch. (Dies unterscheidet sich von Signal, wo er sich im Header befindet und jedes Mal gesendet wird)
-
 Für den ersten Ratchet ist Key ID = 0.
 
 Nicht erlaubt in NS oder NSR. Nur in Existing Session-Nachrichten enthalten.
+
+Hinweise:
 
 ```
 +----+----+----+----+----+----+----+----+
@@ -1895,7 +1899,7 @@ key ID :: The key ID of this key. 2 bytes, big endian
 Public Key :: The next X25519 public key, 32 bytes, little endian
               Only if bit 0 is 1
 ```
-Hinweise:
+Dies wird nur gesendet, wenn ein Bestätigungsanfrage-Block empfangen wurde. Mehrere Bestätigungen können vorhanden sein, um mehrere Nachrichten zu bestätigen.
 
 - Die Key ID ist ein inkrementierender Zähler für den lokalen Schlüssel, der für diesen Tag-Satz verwendet wird, beginnend bei 0.
 - Die ID darf sich nicht ändern, es sei denn, der Schlüssel ändert sich.
@@ -1908,9 +1912,9 @@ Hinweise:
 
 #### Bestätigung
 
-Dies wird nur gesendet, wenn ein Bestätigungsanfrage-Block empfangen wurde. Mehrere Bestätigungen können vorhanden sein, um mehrere Nachrichten zu bestätigen.
-
 Nicht erlaubt in NS oder NSR. Nur in Existing Session-Nachrichten enthalten.
+
+Hinweise:
 
 ```
 +----+----+----+----+----+----+----+----+
@@ -1927,7 +1931,7 @@ for each ack:
 tagsetid :: 2 bytes, big endian, from the message being acked
 N :: 2 bytes, big endian, from the message being acked
 ```
-Hinweise:
+Eine In-Band-Bestätigung anfordern. Um die Out-of-Band DeliveryStatus Message in der Garlic Clove zu ersetzen.
 
 - Die Tag-Set-ID und N identifizieren eindeutig die Nachricht, die bestätigt wird.
 - In den ersten Tag-Sets, die für eine Sitzung in jede Richtung verwendet werden, ist die Tag-Set-ID 0.
@@ -1936,11 +1940,11 @@ Hinweise:
 
 #### Ack-Anfrage
 
-Eine In-Band-Bestätigung anfordern. Um die Out-of-Band DeliveryStatus Message in der Garlic Clove zu ersetzen.
-
 Wenn eine explizite Bestätigung angefordert wird, werden die aktuelle Tagset-ID und Nachrichtennummer (N) in einem Bestätigungsblock zurückgegeben.
 
 Nicht erlaubt in NS oder NSR. Nur in Existing Session-Nachrichten enthalten.
+
+Alle Padding-Daten befinden sich innerhalb von AEAD-Frames. TODO Padding innerhalb von AEAD sollte ungefähr den ausgehandelten Parametern entsprechen. TODO Alice hat ihre gewünschten tx/rx min/max Parameter in der NS-Nachricht gesendet. TODO Bob hat seine gewünschten tx/rx min/max Parameter in der NSR-Nachricht gesendet. Aktualisierte Optionen können während der Datenphase gesendet werden. Siehe Informationen zum Optionsblock oben.
 
 ```
 +----+----+----+----+
@@ -1954,9 +1958,9 @@ flg :: 1 byte flags
 ```
 #### Padding
 
-Alle Padding-Daten befinden sich innerhalb von AEAD-Frames. TODO Padding innerhalb von AEAD sollte ungefähr den ausgehandelten Parametern entsprechen. TODO Alice hat ihre gewünschten tx/rx min/max Parameter in der NS-Nachricht gesendet. TODO Bob hat seine gewünschten tx/rx min/max Parameter in der NSR-Nachricht gesendet. Aktualisierte Optionen können während der Datenphase gesendet werden. Siehe Informationen zum Optionsblock oben.
-
 Falls vorhanden, muss dies der letzte Block im Frame sein.
+
+Hinweise:
 
 ```
 +----+----+----+----+----+----+----+----+
@@ -1971,7 +1975,7 @@ blk :: 254
 size :: 2 bytes, big endian, 0-65516
 padding :: zeros or random data
 ```
-Hinweise:
+Implementierungen sollten unbekannte Blocktypen ignorieren, um Vorwärtskompatibilität zu gewährleisten.
 
 - Nullen-Padding ist in Ordnung, da es verschlüsselt wird.
 - Padding-Strategien sind noch festzulegen.
@@ -1984,7 +1988,7 @@ Hinweise:
 
 #### Andere Blocktypen
 
-Implementierungen sollten unbekannte Blocktypen ignorieren, um Vorwärtskompatibilität zu gewährleisten.
+Dies ist der typischste Anwendungsfall, und die meisten Nicht-HTTP-Streaming-Anwendungsfälle werden ebenfalls identisch zu diesem Anwendungsfall sein. Eine kleine anfängliche Nachricht wird gesendet, eine Antwort folgt, und zusätzliche Nachrichten werden in beide Richtungen gesendet.
 
 #### Zukünftige Arbeiten
 
@@ -1994,8 +1998,6 @@ Implementierungen sollten unbekannte Blocktypen ignorieren, um Vorwärtskompatib
 
 ### HTTP GET
 
-Dies ist der typischste Anwendungsfall, und die meisten Nicht-HTTP-Streaming-Anwendungsfälle werden ebenfalls identisch zu diesem Anwendungsfall sein. Eine kleine anfängliche Nachricht wird gesendet, eine Antwort folgt, und zusätzliche Nachrichten werden in beide Richtungen gesendet.
-
 Ein HTTP GET passt normalerweise in eine einzelne I2NP-Nachricht. Alice sendet eine kleine Anfrage mit einer einzigen neuen Session-Nachricht und bündelt ein Antwort-leaseSet. Alice schließt sofortiges Ratcheting zu einem neuen Schlüssel ein. Enthält Signatur zur Bindung an das Ziel. Keine Bestätigung angefordert.
 
 Bob führt sofort ein Ratcheting durch.
@@ -2003,6 +2005,8 @@ Bob führt sofort ein Ratcheting durch.
 Alice führt sofort ein Ratcheting durch.
 
 Setzt mit diesen Sessions fort.
+
+Alice hat drei Optionen:
 
 ```
 Alice                           Bob
@@ -2061,17 +2065,17 @@ Alice                           Bob
 ```
 ### HTTP POST
 
-Alice hat drei Optionen:
-
 1)  Sende nur die erste Nachricht (Fenstergröße = 1), wie bei HTTP GET. Nicht
 
-    recommended.
 2)  Sende bis zum Streaming-Fenster, aber verwende dasselbe Elligator2-kodierte
+
+    recommended.
+3)  Empfohlene Implementierung. Sende bis zum Streaming-Fenster, aber verwende ein
 
     cleartext public key. All messages contain same next public key
     (ratchet). This will be visible to OBGW/IBEP because they all start
     with the same cleartext. Things proceed as in 1). Not recommended.
-3)  Empfohlene Implementierung. Sende bis zum Streaming-Fenster, aber verwende ein
+Option 3 Nachrichtenfluss:
 
     different Elligator2-encoded cleartext public key (session) for
     each. All messages contain same next public key (ratchet). This will
@@ -2080,7 +2084,7 @@ Alice hat drei Optionen:
     public key, and respond to all with the same ratchet. Alice uses
     that next public key and continues.
 
-Option 3 Nachrichtenfluss:
+Eine einzelne Nachricht, mit einer einzelnen erwarteten Antwort. Zusätzliche Nachrichten oder Antworten können gesendet werden.
 
 ```
 Alice                           Bob
@@ -2163,9 +2167,9 @@ Alice                           Bob
 ```
 ### Replizierbares Datagramm
 
-Eine einzelne Nachricht, mit einer einzelnen erwarteten Antwort. Zusätzliche Nachrichten oder Antworten können gesendet werden.
-
 Ähnlich wie HTTP GET, aber mit kleineren Optionen für die Session-Tag-Fenstergröße und Lebensdauer. Möglicherweise sollte kein ratchet angefordert werden.
+
+Mehrere anonyme Nachrichten, ohne erwartete Antworten.
 
 ```
 Alice                           Bob
@@ -2220,9 +2224,9 @@ Alice                           Bob
 ```
 ### Mehrere Raw-Datagramme
 
-Mehrere anonyme Nachrichten, ohne erwartete Antworten.
-
 In diesem Szenario fordert Alice eine Session an, aber ohne Bindung. Eine neue Session-Nachricht wird gesendet. Keine Antwort-LS wird gebündelt. Eine Antwort-DSM wird gebündelt (dies ist der einzige Anwendungsfall, der gebündelte DSMs erfordert). Kein nächster Schlüssel ist enthalten. Keine Antwort oder ratchet wird angefordert. Kein ratchet wird gesendet. Die Optionen setzen das Session-Tags-Fenster auf null.
+
+Eine einzelne anonyme Nachricht, ohne erwartete Antwort.
 
 ```
 Alice                           Bob
@@ -2261,9 +2265,9 @@ Alice                           Bob
 ```
 ### Einzelnes Raw-Datagramm
 
-Eine einzelne anonyme Nachricht, ohne erwartete Antwort.
-
 Einmalige Nachricht wird gesendet. Keine Antwort-LS oder DSM sind gebündelt. Kein nächster Schlüssel ist enthalten. Keine Antwort oder Ratsche wird angefordert. Keine Ratsche wird gesendet. Optionen setzen das Session-Tags-Fenster auf null.
+
+Langlebige Sitzungen können jederzeit ein Ratcheting durchführen oder anfordern, um die Forward Secrecy ab diesem Zeitpunkt aufrechtzuerhalten. Sitzungen müssen ein Ratcheting durchführen, wenn sie sich dem Limit gesendeter Nachrichten pro Sitzung (65535) nähern.
 
 ```
 Alice                           Bob
@@ -2275,15 +2279,15 @@ Alice                           Bob
 ```
 ### Langlebige Sitzungen
 
-Langlebige Sitzungen können jederzeit ein Ratcheting durchführen oder anfordern, um die Forward Secrecy ab diesem Zeitpunkt aufrechtzuerhalten. Sitzungen müssen ein Ratcheting durchführen, wenn sie sich dem Limit gesendeter Nachrichten pro Sitzung (65535) nähern.
+Wie bei dem bestehenden ElGamal/AES+SessionTag-Protokoll müssen Implementierungen die Speicherung von Session-Tags begrenzen und sich vor Angriffen zum Erschöpfen des Arbeitsspeichers schützen.
 
 ## Implementierungsüberlegungen
 
 ### Verteidigung
 
-Wie bei dem bestehenden ElGamal/AES+SessionTag-Protokoll müssen Implementierungen die Speicherung von Session-Tags begrenzen und sich vor Angriffen zum Erschöpfen des Arbeitsspeichers schützen.
-
 Einige empfohlene Strategien umfassen:
+
+Empfohlene Parameter und Timeouts:
 
 - Harte Begrenzung der Anzahl gespeicherter Session-Tags
 - Aggressive Ablaufzeiten für inaktive eingehende Sessions bei 
@@ -2296,7 +2300,7 @@ Einige empfohlene Strategien umfassen:
 
 ### Parameter
 
-Empfohlene Parameter und Timeouts:
+Im Folgenden finden Sie Empfehlungen für die Klassifizierung eingehender Nachrichten.
 
 - NSR tagset Größe: 12 tsmin und tsmax
 - ES tagset 0 Größe: tsmin 24, tsmax 160
@@ -2315,19 +2319,17 @@ Empfohlene Parameter und Timeouts:
 
 ### Klassifikation
 
-Im Folgenden finden Sie Empfehlungen für die Klassifizierung eingehender Nachrichten.
+Bei einem tunnel, der ausschließlich mit diesem Protokoll verwendet wird, führe die Identifikation wie derzeit mit ElGamal/AES+SessionTags durch:
 
 #### Nur X25519
-
-Bei einem tunnel, der ausschließlich mit diesem Protokoll verwendet wird, führe die Identifikation wie derzeit mit ElGamal/AES+SessionTags durch:
 
 Zuerst behandeln Sie die Anfangsdaten als Session-Tag und schlagen das Session-Tag nach. Falls gefunden, entschlüsseln Sie mit den gespeicherten Daten, die mit diesem Session-Tag verknüpft sind.
 
 Falls nicht gefunden, behandeln Sie die anfänglichen Daten als DH öffentlichen Schlüssel und Nonce. Führen Sie eine DH-Operation und die angegebene KDF durch und versuchen Sie, die verbleibenden Daten zu entschlüsseln.
 
-#### X25519 geteilt mit ElGamal/AES+SessionTags
-
 Auf einem tunnel, der sowohl dieses Protokoll als auch ElGamal/AES+SessionTags unterstützt, klassifiziere eingehende Nachrichten wie folgt:
+
+#### X25519 geteilt mit ElGamal/AES+SessionTags
 
 Aufgrund eines Fehlers in der ElGamal/AES+SessionTags-Spezifikation wird der AES-Block nicht auf eine zufällige Länge aufgefüllt, die nicht durch 16 teilbar ist. Daher ist die Länge von Existing Session-Nachrichten modulo 16 immer 0, und die Länge von New Session-Nachrichten modulo 16 ist immer 2 (da der ElGamal-Block 514 Bytes lang ist).
 
@@ -2341,15 +2343,15 @@ Wenn nicht gefunden, und die Daten mindestens 642 (514 + 128) Bytes lang sind, u
 
 Beachte, dass wenn die ElGamal/AES+SessionTag Spezifikation aktualisiert wird, um nicht-mod-16 Padding zu erlauben, die Dinge anders gemacht werden müssen.
 
-### Neuübertragungen und Zustandsübergänge
-
 Die ratchet-Schicht führt keine Neuübertragungen durch und verwendet mit zwei Ausnahmen keine Timer für Übertragungen. Timer sind auch für das tagset-Timeout erforderlich.
+
+### Neuübertragungen und Zustandsübergänge
 
 Übertragungstimer werden nur zum Senden von NSR und zum Antworten mit einer ES verwendet, wenn eine empfangene ES eine ACK-Anfrage enthält. Die empfohlene Zeitüberschreitung beträgt eine Sekunde. In fast allen Fällen wird die höhere Schicht (Datagramm oder Streaming) antworten, was eine NSR oder ES erzwingt, und der Timer kann abgebrochen werden. Wenn der Timer dennoch ausgelöst wird, sende eine leere Nutzlast mit der NSR oder ES.
 
-#### Ratchet-Layer-Antworten
-
 Erste Implementierungen basieren auf bidirektionalem Verkehr in den höheren Schichten. Das heißt, die Implementierungen gehen davon aus, dass bald Verkehr in die entgegengesetzte Richtung übertragen wird, was eine erforderliche Antwort auf der ECIES-Schicht erzwingen wird.
+
+#### Ratchet-Layer-Antworten
 
 Bestimmter Datenverkehr kann jedoch unidirektional oder mit sehr geringer Bandbreite sein, sodass kein höherschichtiger Datenverkehr vorhanden ist, um eine rechtzeitige Antwort zu generieren.
 
@@ -2359,9 +2361,9 @@ Implementierungen sollten einen Timer starten, wenn eine dieser Nachrichten empf
 
 Es könnte auch angemessen sein, eine noch kürzere Zeitüberschreitung für Antworten auf NS- und NSR-Nachrichten zu verwenden, um den Verkehr so schnell wie möglich zu den effizienten ES-Nachrichten zu verlagern.
 
-#### NS-Bindung für NSR
-
 Auf der Ratchet-Ebene ist Alice für Bob nur durch den statischen Schlüssel bekannt. Die NS-Nachricht ist authentifiziert ([Noise](https://noiseprotocol.org/noise.html) IK Sender-Authentifizierung 1). Dies reicht jedoch nicht aus, damit die Ratchet-Ebene etwas an Alice senden kann, da das Netzwerk-Routing eine vollständige Destination erfordert.
+
+#### NS-Bindung für NSR
 
 Bevor die NSR gesendet werden kann, muss Alices vollständige Destination entweder durch die Ratchet-Schicht oder ein höherschichtiges antwortfähiges Protokoll entdeckt werden, entweder antwortfähige [Datagrams](/docs/specs/datagrams/) oder [Streaming](/docs/specs/streaming/). Nach dem Auffinden des LeaseSet für diese Destination wird dieses LeaseSet denselben statischen Schlüssel enthalten, der auch in der NS enthalten ist.
 
@@ -2373,9 +2375,9 @@ Ein alternativer Ansatz besteht darin, einen Cache oder eine Datenbank zu führe
 
 Weder diese Spezifikation noch andere verlangen strikt, dass jede NS Alices Leaseset enthält. In der Praxis sollte sie es jedoch tun. Das empfohlene ES-Tagset-Sender-Timeout (8 Minuten) ist kürzer als das maximale Leaseset-Timeout (10 Minuten), sodass es ein kleines Zeitfenster geben könnte, in dem die vorherige Sitzung abgelaufen ist, Alice denkt, dass Bob noch ihr gültiges Leaseset hat, und kein neues Leaseset mit der neuen NS sendet. Dies ist ein Thema für weitere Untersuchungen.
 
-#### Mehrere NS-Nachrichten
-
 Wenn keine NSR-Antwort empfangen wird, bevor die höhere Schicht (Datagramm oder Streaming) weitere Daten sendet, möglicherweise als Neuübertragung, muss Alice eine neue NS erstellen und dabei einen neuen ephemeren Schlüssel verwenden. Der ephemere Schlüssel von einer vorherigen NS darf nicht wiederverwendet werden. Alice muss den zusätzlichen Handshake-Zustand und das abgeleitete Empfangs-Tagset beibehalten, um NSR-Nachrichten als Antwort auf jede gesendete NSR zu empfangen.
+
+#### Mehrere NS-Nachrichten
 
 Implementierungen können die Gesamtzahl der gesendeten NS-Nachrichten oder die Rate des NS-Nachrichtenversands begrenzen, entweder durch Warteschlangen oder durch das Verwerfen von Nachrichten höherer Schichten, bevor sie gesendet werden.
 
@@ -2385,9 +2387,9 @@ Für jede empfangene NS generiert Bob ein NSR outbound tagset, sendet eine NSR, 
 
 Es ist ein Thema für weitere Untersuchungen, ob Bob spekulativ ES-Nachrichten unmittelbar nach der NSR senden kann, noch bevor er die erste ES von Alice erhält. In bestimmten Szenarien und Verkehrsmustern könnte dies erhebliche Bandbreite und CPU-Leistung sparen. Diese Strategie könnte auf Heuristiken basieren, wie z.B. Verkehrsmustern, dem Prozentsatz der auf dem Tagset der ersten Sitzung empfangenen ESs oder anderen Daten.
 
-#### Mehrere NSR-Nachrichten
-
 Für jede empfangene NS-Nachricht muss Bob mit einer neuen NSR antworten, bis eine ES-Nachricht empfangen wird, entweder aufgrund von Traffic höherer Schichten oder durch Ablauf des NSR-Sendetimers.
+
+#### Mehrere NSR-Nachrichten
 
 Jede NSR verwendet den Handshake-Status und Tagset, der der eingehenden NS entspricht. Bob muss den Handshake-Status und Tagset für alle empfangenen NS-Nachrichten aufrechterhalten, bis eine ES-Nachricht empfangen wird.
 
@@ -2399,17 +2401,17 @@ Sobald Alice eine NSR erhält, führt Alice eine split()-Operation durch, um die
 
 Die anderen eingehenden NSR-Tagsets können bald entfernt werden oder ablaufen, aber Alice sollte sie für eine kurze Zeit behalten, um alle anderen NSR-Nachrichten zu entschlüsseln, die empfangen werden.
 
-### Schutz vor Wiederholungsangriffen
-
 Bob muss einen Bloom-Filter oder anderen Mechanismus implementieren, um NS-Replay-Angriffe zu verhindern, wenn die enthaltene DateTime aktuell ist, und NS-Nachrichten ablehnen, bei denen die DateTime zu alt ist. Bob kann auch eine frühere Replay-Erkennungsprüfung für einen doppelten ephemeren Schlüssel (entweder vor oder nach der Elligator2-Dekodierung) verwenden, um kürzlich doppelte NS-Nachrichten vor der Entschlüsselung zu erkennen und zu verwerfen.
+
+### Schutz vor Wiederholungsangriffen
 
 NSR- und ES-Nachrichten haben einen inhärenten Schutz vor Replay-Angriffen, da der Session-Tag nur einmal verwendet werden kann.
 
 Garlic-Nachrichten haben auch einen Schutz vor Replay-Angriffen, wenn der Router einen router-weiten Bloom-Filter basierend auf der I2NP-Nachrichten-ID implementiert.
 
-## Verwandte Änderungen
-
 Datenbankabfragen von ECIES-Zielen: Siehe [Prop154](/proposals/154-ratchet/), jetzt eingearbeitet in [I2NP](/docs/specs/i2np/) für Version 0.9.46.
+
+## Verwandte Änderungen
 
 Diese Spezifikation erfordert LS2-Unterstützung, um den X25519 öffentlichen Schlüssel mit dem leaseSet zu veröffentlichen. Es sind keine Änderungen an den LS2-Spezifikationen in [I2NP](/docs/specs/i2np/) erforderlich. Die gesamte Unterstützung wurde in [Prop123](/proposals/123-new-netdb-entries/) entworfen, spezifiziert und implementiert, welches in Version 0.9.38 umgesetzt wurde.
 
@@ -2419,13 +2421,15 @@ Die Option, die zum Aktivieren von ECIES erforderlich ist, ist eine einzelne I2C
 
 Typische Werte sind i2cp.leaseSetEncType=4 für nur ECIES, oder i2cp.leaseSetEncType=4,0 für ECIES und ElGamal Dual-Schlüssel.
 
-## Kompatibilität
-
 Jeder router, der LS2 mit dualen Schlüsseln unterstützt (0.9.38 oder höher), sollte Verbindungen zu Zielen mit dualen Schlüsseln unterstützen.
+
+## Kompatibilität
 
 ECIES-only-Ziele erfordern, dass eine Mehrheit der floodfills auf 0.9.46 aktualisiert wird, um verschlüsselte Lookup-Antworten zu erhalten. Siehe [Prop154](/proposals/154-ratchet/).
 
 ECIES-only Ziele können sich nur mit anderen Zielen verbinden, die entweder ebenfalls ECIES-only oder dual-key sind.
+
+Destinations, die nur ECIES verwenden, können sich nur mit anderen Destinations verbinden, die entweder ebenfalls nur ECIES verwenden oder Dual-Key sind.
 
 ## Referenzen
 

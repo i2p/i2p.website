@@ -309,43 +309,47 @@ pong 数据包必须设置 ECHO 标志。sendStreamId 必须为零，receiveStre
 
 可以通过配置 i2p.streaming.answerPings=false 来配置流以禁用发送 pong 响应。
 
+### 零长度载荷 {#zero}
+
+序列号大于零但有效载荷长度为零的数据包应当很少见，但它们是合法的。例如，在发送带有 CLOSE 标志的数据包时可能会生成此类数据包。
+
 ### 0-RTT 问题 {#0rtt}
 
-如上所述，与TCP不同，streaming允许通过在SYN数据包中捆绑数据来实现0-RTT数据传输。这是首选的实现方式。此外，streaming允许在SYN之后、收到SYN-ACK之前发送额外的数据包（最多达到初始窗口大小）。这些数据包将具有非零序列号，不会设置SYN标志，并且sendStreamID为零。
+如上所述，与 TCP 不同，streaming 通过将数据捆绑在 SYN 包中，允许数据的 0-RTT 交付。这是首选的实现方式。此外，streaming 允许在 SYN 之后、收到 SYN-ACK 之前发送额外的数据包（最多达到初始窗口大小）。这些数据包将带有非零序列号，不会设置 SYN 标志，并且 sendStreamID 为零。
 
-接收方应该设计以处理握手过程中的乱序或丢包情况，包括数据包在SYN之前到达的情况。推荐的实现方式是对未知ID的非SYN包进行队列缓存而不是丢弃，并在收到SYN后从队列中取出这些包。
+接收方在设计时应考虑握手期间的乱序或丢包情况，包括数据包先于 SYN 到达的情形。首选的实现方式是对未知 ID 的非 SYN 包进行排队而不是丢弃，并在收到 SYN 后从队列中取出。
 
-在反向方向上，情况类似。连接接收方（Bob）应该延迟发送 SYN-ACK（ACK DELAY），并等待短时间以接收来自应用程序的数据。在收到来自应用程序的数据后，将其（最多到最大数据包大小）放入 SYN-ACK 数据包中并发送。额外的数据包（最多到初始窗口大小）也可以发送，无需等待 SYN-ACK 的 ACK。
+在反方向上，情况类似。连接的接收方（Bob）应延迟发送 SYN-ACK（ACK DELAY），并短暂等待来自应用的数据。收到来自应用的数据后，将其放入 SYN-ACK 包中（不超过最大包大小）并发送。还可以发送更多数据包，最多达到初始窗口大小，而无需等待 SYN-ACK 的 ACK。
 
-发起方应该缓存在收到 SYN-ACK 之前接收到的任何数据包，就像握手完成后处理乱序数据包一样。
+发起方应缓存收到 SYN-ACK 之前的所有数据包，与握手完成后处理乱序数据的方式相同。
 
-### 测试流媒体库 {#testing}
+### 测试流式库 {#testing}
 
-对于测试新的或修改过的流媒体库的开发者，Java I2P 提供了一个简单的本地测试工具，用于对真实网络条件进行可重现的测试，包括延迟、丢包和延迟抖动。它是一个小型存根，仅实现了用于本地连接的 I2CP 服务器。
+对于测试新的或变更的 streaming 库的开发者，Java I2P 提供了一个简单的本地测试工具，用于可复现地测试真实网络条件，包括延迟、丢包和延迟抖动。它是一个小型 stub，仅实现用于本地连接的 I2CP server。
 
-开发人员应该使用各种典型参数进行测试，包括从10毫秒到至少15秒的延迟，以及0到10%的数据包丢失率。添加抖动可以轻松测试乱序处理。
+开发者应使用广泛的典型参数进行测试，包括从 10ms 到至少 15s 的延迟，以及 0 到 10% 的丢包率。加入抖动可以方便地测试乱序处理。
 
-这也是通过手动暂停两个应用程序中的一个来测试缓冲区溢出（CHOKE/UNCHOKE）的良好设置。
+通过手动挂起两个应用程序之一，这也是测试缓冲区溢出（CHOKE/UNCHOKE）的良好配置。
 
-从 i2p.i2p 源代码包：
+来自 i2p.i2p 源码包：
 
 - `ant buildTest`
 - `java -cp build/routertest.jar net.i2p.router.client.LocalClientManager -?` (查看选项帮助)
 - `java -cp build/routertest.jar net.i2p.router.client.LocalClientManager [options]` (运行)
 
-### i2p.streaming.profile 注释 {#profile}
+### i2p.streaming.profile 说明 {#profile}
 
-此选项支持两个值：1=bulk 和 2=interactive。该选项为流传输库和/或 router 提供关于预期流量模式的提示。
+此选项支持两个值；1=bulk，2=interactive。该选项向流式库和/或 router 提供有关预期流量模式的提示。
 
-"Bulk" 意味着优化高带宽，可能以延迟为代价。这是默认设置。"Interactive" 意味着优化低延迟，可能以带宽或效率为代价。优化策略（如果有的话）取决于具体实现，可能包括流协议之外的更改。
+“Bulk”指针对高带宽进行优化，可能以牺牲延迟为代价。这是默认值。“Interactive”指针对低延迟进行优化，可能以牺牲带宽或效率为代价。优化策略（如果有）取决于具体实现，并且可能包括流协议之外的更改。
 
-在 API 版本 0.9.63 之前，Java I2P 对除了 1（bulk）以外的任何值都会返回错误，tunnel 将无法启动。从 API 0.9.64 开始，Java I2P 忽略该值。在 API 版本 0.9.63 之前，i2pd 忽略此选项；从 API 0.9.64 开始，i2pd 实现了此功能。
+在 API 版本 0.9.63 及之前，Java I2P 对除 1（bulk）以外的任何值都会返回错误，且 tunnel 将无法启动。自 API 0.9.64 起，Java I2P 会忽略该值。在 API 版本 0.9.63 及之前，i2pd 会忽略此选项；自 API 0.9.64 起，i2pd 已实现该选项。
 
-虽然流协议包含一个标志字段来将配置文件设置传递给另一端，但在任何已知的 router 中都没有实现此功能。
+尽管 streaming protocol 包含一个 flag 字段用于将 profile 设置传递给另一端，但任何已知 router 均未实现此功能。
 
 ### 控制块共享 {#sharing}
 
-streaming lib 支持"TCP"控制块共享。这会在连接到同一远程对等节点的连接之间共享三个重要的 streaming lib 参数（窗口大小、往返时间、往返时间方差）。这用于连接打开/关闭时的"时间性"共享，而不是连接期间的"集合"共享（参见 [RFC 2140](http://www.ietf.org/rfc/rfc2140.txt)）。每个 ConnectionManager（即每个本地 Destination）都有单独的共享，这样就不会向同一 router 上的其他 Destination 泄露信息。给定对等节点的共享数据会在几分钟后过期。以下控制块共享参数可以按 router 设置：
+streaming lib 支持 "TCP" Control Block 共享。该机制在连接到同一远端 peer 的多条连接之间共享三个重要的 streaming lib 参数（window size、round trip time、round trip time variance）。它用于连接建立/关闭时的“时间性”共享，而非连接期间的“集合性”共享（参见 [RFC 2140](http://www.ietf.org/rfc/rfc2140.txt)）。每个 ConnectionManager（即每个本地 Destination）拥有各自独立的共享，因此不会向同一 router 上的其他 Destination 泄露信息。给定 peer 的共享数据会在几分钟后过期。以下 Control Block Sharing 参数可按 router 设置：
 
 - RTT_DAMPENING = 0.75
 - RTTDEV_DAMPENING = 0.75
@@ -353,7 +357,7 @@ streaming lib 支持"TCP"控制块共享。这会在连接到同一远程对等�
 
 ### 其他参数 {#other}
 
-以下参数是推荐的默认值。默认值可能因实现而异：
+以下参数为推荐的默认值。默认值可能有所不同，具体取决于实现：
 
 - MIN_RESEND_DELAY = 100 ms (最小 RTO)
 - MAX_RESEND_DELAY = 45 sec (最大 RTO)
@@ -371,11 +375,11 @@ streaming lib 支持"TCP"控制块共享。这会在连接到同一远程对等�
 
 ### 历史 {#history}
 
-streaming库是为I2P有机发展而来的 - 首先mihi实现了"mini streaming library"作为I2PTunnel的一部分，它被限制为1个消息的窗口大小（需要在发送下一个消息之前收到ACK），然后它被重构为通用的streaming接口（镜像TCP套接字），并部署了完整的streaming实现，采用滑动窗口协议和优化来考虑高带宽x延迟乘积。单个流可以调整最大数据包大小和其他选项。默认消息大小被选择为恰好适合两个1K I2NP tunnel消息，这是在重传丢失消息的带宽成本与多个消息的延迟和开销之间的合理权衡。
+流式传输库是为 I2P 逐步发展而来的——最初 mihi 作为 I2PTunnel 的一部分实现了“迷你流式传输库”，该库的窗口大小被限制为 1 条消息（在发送下一条消息之前需要收到 ACK），随后它被重构为通用的流式传输接口（模仿 TCP socket），完整的流式传输实现则采用了滑动窗口协议，并结合高带宽时延积进行了优化。单个流可以调整最大包大小和其他选项。默认消息大小经过选择，恰好能放入两个 1K 的 I2NP tunnel 消息中，并且在重传丢失消息的带宽成本与多条消息的延迟和开销之间取得了合理的折衷。
 
 ## 未来工作 {#future}
 
-流媒体库的行为对应用层性能有着深远的影响，因此是进一步分析的重要领域。
+流库的行为对应用层性能有着深远影响，因此是值得进一步分析的重要领域。
 
 - 可能需要对流媒体库参数进行额外调优。
 - 另一个研究领域是流媒体库与 NTCP 和 SSU 传输层的交互。详情请参见 [NTCP 讨论页面](/docs/historical/ntcp-discussion)。

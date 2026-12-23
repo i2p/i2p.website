@@ -6,8 +6,8 @@ aliases:
   - "/zh/docs/specs/ecies-x25519-aead-ratchet"
   - "/zh/docs/specs/ecies-x25519-aead-ratchet/"
 category: "协议"
-lastUpdated: "2025-06"
-accurateFor: "0.9.67"
+lastUpdated: "2026-12"
+accurateFor: "0.9.72"
 ---
 
 ## 注意
@@ -1427,17 +1427,21 @@ tagsetKey = HKDF(sharedSecret, ZEROLEN, "XDHRatchetTagSet", 32)
 rootKey = nextRootKey // from previous tagset in this direction
 newTagSet = DH_INITIALIZE(rootKey, tagsetKey)
 ```
-#### 4b) 会话标签棘轮
+##### KDF
 
 每条消息都使用棘轮机制，如同 Signal 中一样。会话标签棘轮与对称密钥棘轮同步，但接收方密钥棘轮可能会"滞后"以节省内存。
+
+#### 4b) 会话标签棘轮
 
 发送方对于每个传输的消息都会进行一次ratchet操作。不需要存储额外的标签。发送方还必须保持一个计数器来记录'N'，即当前链中消息的消息编号。'N'值包含在发送的消息中。请参见消息编号块定义。
 
 接收方必须按照最大窗口大小向前推进棘轮，并将标签存储在与会话关联的"标签集"中。一旦接收到，存储的标签可以被丢弃，如果没有之前未接收的标签，窗口可以向前推进。接收方应该保持与每个会话标签关联的'N'值，并检查发送消息中的数字是否与此值匹配。请参见消息编号块定义。
 
+这是 RATCHET_TAG() 的定义。
+
 ##### KDF
 
-这是 RATCHET_TAG() 的定义。
+每条消息都使用棘轮机制，如同Signal中一样。每个对称密钥都有一个关联的消息编号和会话标签。会话密钥棘轮与对称标签棘轮是同步的，但接收方密钥棘轮可能会"滞后"以节省内存。
 
 ```
 Inputs:
@@ -1481,17 +1485,17 @@ tag_n = keydata_n[32:39]
 ```
 #### 4c) 对称密钥棘轮
 
-每条消息都使用棘轮机制，如同Signal中一样。每个对称密钥都有一个关联的消息编号和会话标签。会话密钥棘轮与对称标签棘轮是同步的，但接收方密钥棘轮可能会"滞后"以节省内存。
-
 发送方棘轮为每个传输的消息递进一次。无需存储额外的密钥。
 
 当接收方获得一个会话标签时，如果它还没有将对称密钥棘轮推进到相关联的密钥，它必须"追赶"到相关联的密钥。接收方可能会为任何尚未接收的先前标签缓存密钥。一旦接收到，存储的密钥可以被丢弃，如果没有先前未接收的标签，窗口可以向前推进。
 
 为了提高效率，session tag（会话标签）和对称密钥棘轮是分离的，这样session tag棘轮可以领先于对称密钥棘轮运行。这也提供了一些额外的安全性，因为session tag会在网络上传输。
 
+这是 RATCHET_KEY() 的定义。
+
 ##### KDF
 
-这是 RATCHET_KEY() 的定义。
+这取代了在 ElGamal/AES+SessionTags 规范中定义的 AES 部分格式。
 
 ```
 Inputs:
@@ -1526,15 +1530,15 @@ k_n = keydata_n[32:63]
 ```
 ### 5) 载荷
 
-这取代了在 ElGamal/AES+SessionTags 规范中定义的 AES 部分格式。
-
 这使用了与 [NTCP2](/docs/specs/ntcp2/) 规范中定义的相同块格式。各个块类型的定义有所不同。
 
 有人担心鼓励实现者共享代码可能导致解析问题。实现者应该仔细考虑共享代码的好处和风险，并确保两种上下文中的排序和有效块规则是不同的。
 
+加密长度是数据的剩余部分。解密长度比加密长度少16字节。支持所有块类型。典型内容包括以下块：
+
 #### 负载部分解密数据
 
-加密长度是数据的剩余部分。解密长度比加密长度少16字节。支持所有块类型。典型内容包括以下块：
+加密帧中包含零个或多个块。每个块包含一个单字节标识符、一个双字节长度和零个或多个字节的数据。
 
 <table style="border: 1px solid var(--color-border); border-collapse: collapse;">
 <tr style="background-color: var(--color-bg-secondary);">
@@ -1590,13 +1594,13 @@ k_n = keydata_n[32:63]
 </table>
 #### 未加密数据
 
-加密帧中包含零个或多个块。每个块包含一个单字节标识符、一个双字节长度和零个或多个字节的数据。
-
 为了扩展性，接收方必须忽略具有未知类型编号的块，并将其视为填充。
 
 加密数据最大为 65535 字节，包括一个 16 字节的认证头，因此未加密数据的最大长度为 65519 字节。
 
 (Poly1305 认证标签未显示)：
+
+在 New Session 消息中，DateTime 块是必需的，并且必须是第一个块。
 
 ```
 +----+----+----+----+----+----+----+----+
@@ -1641,23 +1645,21 @@ Maximum single block data size is 65516 bytes.
 ```
 #### 区块排序规则
 
-在 New Session 消息中，DateTime 块是必需的，并且必须是第一个块。
-
 其他允许的块：
+
+在 New Session Reply 消息中，不需要任何块。
 
 - Garlic Clove (类型 11)
 - Options (类型 5)
 - Padding (类型 254)
 
-在 New Session Reply 消息中，不需要任何块。
-
 其他允许的区块：
+
+不允许其他块。如果存在填充，它必须是最后一个块。
 
 - Garlic Clove (type 11)
 - 选项 (type 5)
 - 填充 (type 254)
-
-不允许其他块。如果存在填充，它必须是最后一个块。
 
 在现有会话消息中，不需要任何块，顺序也未指定，除了以下要求：
 
@@ -1665,9 +1667,11 @@ Maximum single block data size is 65516 bytes.
 
 在单个帧中可能存在多个 Garlic Clove 块。在单个帧中最多可以有两个 Next Key 块。在单个帧中不允许存在多个 Padding 块。其他块类型在单个帧中可能不会有多个块，但这并不被禁止。
 
+过期时间。有助于防止重放攻击。Bob必须使用此时间戳验证消息是否为最近的消息。如果时间有效，Bob必须实现布隆过滤器或其他机制来防止重放攻击。Bob也可以使用更早的重放检测检查来检测重复的临时密钥（Elligator2解码之前或之后），以在解密前检测并丢弃最近重复的NS消息。通常仅包含在New Session消息中。
+
 #### 日期时间
 
-过期时间。有助于防止重放攻击。Bob必须使用此时间戳验证消息是否为最近的消息。如果时间有效，Bob必须实现布隆过滤器或其他机制来防止重放攻击。Bob也可以使用更早的重放检测检查来检测重复的临时密钥（Elligator2解码之前或之后），以在解密前检测并丢弃最近重复的NS消息。通常仅包含在New Session消息中。
+根据 [I2NP](/docs/specs/i2np/) 规范指定的单个解密的 Garlic Clove，经过修改以移除未使用或冗余的字段。警告：此格式与 ElGamal/AES 的格式有显著差异。每个 clove 都是一个独立的载荷块。Garlic Clove 不能跨块分片或跨 ChaChaPoly 帧分片。
 
 ```
 +----+----+----+----+----+----+----+
@@ -1681,7 +1685,7 @@ timestamp :: Unix timestamp, unsigned seconds.
 ```
 #### Garlic Clove
 
-根据 [I2NP](/docs/specs/i2np/) 规范指定的单个解密的 Garlic Clove，经过修改以移除未使用或冗余的字段。警告：此格式与 ElGamal/AES 的格式有显著差异。每个 clove 都是一个独立的载荷块。Garlic Clove 不能跨块分片或跨 ChaChaPoly 帧分片。
+注意事项：
 
 ```
 +----+----+----+----+----+----+----+----+
@@ -1713,7 +1717,7 @@ Message_ID :: 4 byte `Integer` I2NP message ID
 
 Expiration :: 4 bytes, seconds since the epoch
 ```
-注意事项：
+实现是可选的。丢弃会话。这必须是帧中最后一个非填充块。此会话中将不再发送更多消息。
 
 - 实现者必须确保在读取块时，格式错误或恶意数据不会导致读取溢出到下一个块。
 - 不使用 [I2NP](/docs/specs/i2np/) 中指定的 Clove Set 格式。每个 clove 都包含在自己的块中。
@@ -1723,9 +1727,9 @@ Expiration :: 4 bytes, seconds since the epoch
 
 #### 终止
 
-实现是可选的。丢弃会话。这必须是帧中最后一个非填充块。此会话中将不再发送更多消息。
-
 不允许在 NS 或 NSR 中使用。仅包含在现有会话消息中。
+
+未实现，有待进一步研究。传递更新的选项。选项包括会话的各种参数。更多信息请参见下面的会话标签长度分析部分。
 
 ```
 +----+----+----+----+----+----+----+----+
@@ -1746,9 +1750,9 @@ addl data :: optional, 0 or more bytes, for future expansion, debugging,
 ```
 #### 选项
 
-未实现，有待进一步研究。传递更新的选项。选项包括会话的各种参数。更多信息请参见下面的会话标签长度分析部分。
-
 选项块的长度可能是可变的，因为可能存在 more_options。
+
+SOTW 是发送方向接收方推荐的接收方入站标签窗口（最大预读取）。RITW 是发送方声明的他计划使用的入站标签窗口（最大预读取）。然后每一方根据某个最小值或最大值或其他计算来设置或调整预读取。
 
 ```
 +----+----+----+----+----+----+----+----+
@@ -1797,14 +1801,14 @@ rdelay: Requested intra-message delay, 2 bytes big endian, msec average
 
 more_options :: Format undefined, for future use
 ```
-SOTW 是发送方向接收方推荐的接收方入站标签窗口（最大预读取）。RITW 是发送方声明的他计划使用的入站标签窗口（最大预读取）。然后每一方根据某个最小值或最大值或其他计算来设置或调整预读取。
-
 注意事项：
+
+问题：
 
 - 希望永远不需要支持非默认的会话标签长度。
 - 标签窗口在Signal文档中是MAX_SKIP。
 
-问题：
+实现是可选的。前一个标签集中的长度（发送的消息数量）（PN）。接收方可以立即删除前一个标签集中高于PN的标签。接收方可以在短时间后（例如2分钟）使前一个标签集中小于或等于PN的标签过期。
 
 - 选项协商待定。
 - 默认值待定。
@@ -1812,7 +1816,7 @@ SOTW 是发送方向接收方推荐的接收方入站标签窗口（最大预读
 
 #### 消息编号
 
-实现是可选的。前一个标签集中的长度（发送的消息数量）（PN）。接收方可以立即删除前一个标签集中高于PN的标签。接收方可以在短时间后（例如2分钟）使前一个标签集中小于或等于PN的标签过期。
+注意事项：
 
 ```
 +----+----+----+----+----+
@@ -1823,7 +1827,7 @@ blk :: 6
 size :: 2
 PN :: 2 bytes big endian. The index of the last tag sent in the previous tag set.
 ```
-注意事项：
+下一个 DH ratchet 密钥在载荷中，它是可选的。我们不会每次都进行 ratchet。（这与 signal 不同，在 signal 中它位于头部，并且每次都会发送）
 
 - 最大 PN 值为 65535。
 - PN 的定义等于 Signal 的定义减一。
@@ -1832,11 +1836,11 @@ PN :: 2 bytes big endian. The index of the last tag sent in the previous tag set
 
 #### 下一个 DH Ratchet 公钥
 
-下一个 DH ratchet 密钥在载荷中，它是可选的。我们不会每次都进行 ratchet。（这与 signal 不同，在 signal 中它位于头部，并且每次都会发送）
-
 对于第一个棘轮，密钥 ID = 0。
 
 不允许在 NS 或 NSR 中使用。仅包含在现有会话消息中。
+
+注意事项：
 
 ```
 +----+----+----+----+----+----+----+----+
@@ -1865,7 +1869,7 @@ key ID :: The key ID of this key. 2 bytes, big endian
 Public Key :: The next X25519 public key, 32 bytes, little endian
               Only if bit 0 is 1
 ```
-注意事项：
+这仅在收到确认请求块时发送。可能存在多个确认来确认多个消息。
 
 - Key ID 是用于该标签集的本地密钥的递增计数器，从 0 开始。
 - 除非密钥发生变化，否则 ID 不得更改。
@@ -1879,9 +1883,9 @@ Public Key :: The next X25519 public key, 32 bytes, little endian
 
 #### 确认
 
-这仅在收到确认请求块时发送。可能存在多个确认来确认多个消息。
-
 在 NS 或 NSR 中不允许。仅包含在现有会话消息中。
+
+注意事项：
 
 ```
 +----+----+----+----+----+----+----+----+
@@ -1898,7 +1902,7 @@ for each ack:
 tagsetid :: 2 bytes, big endian, from the message being acked
 N :: 2 bytes, big endian, from the message being acked
 ```
-注意事项：
+请求带内确认。用于替换 Garlic Clove 中的带外 DeliveryStatus 消息。
 
 - tag set ID 和 N 唯一标识正在被确认的消息。
 - 在会话每个方向使用的第一个 tag set 中，tag set ID 为 0。
@@ -1907,11 +1911,11 @@ N :: 2 bytes, big endian, from the message being acked
 
 #### 确认请求
 
-请求带内确认。用于替换 Garlic Clove 中的带外 DeliveryStatus 消息。
-
 如果请求显式确认，当前标签集 ID 和消息编号 (N) 将在确认块中返回。
 
 不允许在 NS 或 NSR 中使用。仅包含在现有会话消息中。
+
+所有填充都在 AEAD 帧内。待办事项：AEAD 内的填充应大致遵守协商的参数。待办事项：Alice 在 NS 消息中发送了她请求的 tx/rx 最小/最大参数。待办事项：Bob 在 NSR 消息中发送了他请求的 tx/rx 最小/最大参数。在数据阶段可能会发送更新的选项。请参阅上面的选项块信息。
 
 ```
 +----+----+----+----+
@@ -1925,9 +1929,9 @@ flg :: 1 byte flags
 ```
 #### 填充
 
-所有填充都在 AEAD 帧内。待办事项：AEAD 内的填充应大致遵守协商的参数。待办事项：Alice 在 NS 消息中发送了她请求的 tx/rx 最小/最大参数。待办事项：Bob 在 NSR 消息中发送了他请求的 tx/rx 最小/最大参数。在数据阶段可能会发送更新的选项。请参阅上面的选项块信息。
-
 如果存在，这必须是帧中的最后一个块。
+
+注释：
 
 ```
 +----+----+----+----+----+----+----+----+
@@ -1942,7 +1946,7 @@ blk :: 254
 size :: 2 bytes, big endian, 0-65516
 padding :: zeros or random data
 ```
-注释：
+为了保持前向兼容性，实现应该忽略未知的区块类型。
 
 - 全零填充是可以的，因为它会被加密。
 - 填充策略待定。
@@ -1954,7 +1958,7 @@ padding :: zeros or random data
 
 #### 其他区块类型
 
-为了保持前向兼容性，实现应该忽略未知的区块类型。
+这是最典型的使用场景，大多数非HTTP流式使用场景也与此场景相同。发送一个小的初始消息，然后接收回复，随后在两个方向上发送额外的消息。
 
 #### 未来工作
 
@@ -1964,8 +1968,6 @@ padding :: zeros or random data
 
 ### HTTP GET
 
-这是最典型的使用场景，大多数非HTTP流式使用场景也与此场景相同。发送一个小的初始消息，然后接收回复，随后在两个方向上发送额外的消息。
-
 HTTP GET 请求通常能够容纳在单个 I2NP 消息中。Alice 发送一个小型请求，包含单个新的 Session 消息，并捆绑一个回复 leaseset。Alice 包含立即棘轮到新密钥。包含签名以绑定到目标地址。不请求确认。
 
 Bob 立即进行棘轮操作。
@@ -1973,6 +1975,8 @@ Bob 立即进行棘轮操作。
 Alice 立即执行棘轮操作。
 
 继续进行这些会话。
+
+Alice 有三个选项：
 
 ```
 Alice                           Bob
@@ -2031,17 +2035,17 @@ Alice                           Bob
 ```
 ### HTTP POST
 
-Alice 有三个选项：
-
 1) 仅发送第一条消息（窗口大小 = 1），如 HTTP GET。不
 
-    recommended.
 2) 发送至流窗口，但使用相同的 Elligator2 编码
+
+    recommended.
+3) 推荐实现。发送至流式窗口，但使用一个
 
     cleartext public key. All messages contain same next public key
     (ratchet). This will be visible to OBGW/IBEP because they all start
     with the same cleartext. Things proceed as in 1). Not recommended.
-3) 推荐实现。发送至流式窗口，但使用一个
+选项3消息流程：
 
     different Elligator2-encoded cleartext public key (session) for
     each. All messages contain same next public key (ratchet). This will
@@ -2050,7 +2054,7 @@ Alice 有三个选项：
     public key, and respond to all with the same ratchet. Alice uses
     that next public key and continues.
 
-选项3消息流程：
+单个消息，预期有单个回复。可能发送额外的消息或回复。
 
 ```
 Alice                           Bob
@@ -2133,9 +2137,9 @@ Alice                           Bob
 ```
 ### 可回复数据报
 
-单个消息，预期有单个回复。可能发送额外的消息或回复。
-
 类似于 HTTP GET，但会话标签窗口大小和生命周期的选项较少。也许不需要请求棘轮。
+
+多个匿名消息，无需回复。
 
 ```
 Alice                           Bob
@@ -2190,9 +2194,9 @@ Alice                           Bob
 ```
 ### 多个原始数据报
 
-多个匿名消息，无需回复。
-
 在这种情况下，Alice 请求一个会话，但没有绑定。发送新的会话消息。没有打包回复 LS。打包了一个回复 DSM（这是唯一需要打包 DSM 的用例）。不包含下一个密钥。不请求回复或 ratchet。不发送 ratchet。选项将会话标签窗口设置为零。
+
+一条匿名消息，不需要回复。
 
 ```
 Alice                           Bob
@@ -2231,9 +2235,9 @@ Alice                           Bob
 ```
 ### 单个原始数据报
 
-一条匿名消息，不需要回复。
-
 发送一次性消息。不捆绑回复 LS 或 DSM。不包含下一个密钥。不请求回复或 ratchet。不发送 ratchet。选项将会话标签窗口设置为零。
+
+长期存在的会话可以在任何时候进行棘轮操作，或请求棘轮操作，以从该时间点开始维护前向保密性。当会话接近每个会话发送消息的限制（65535条）时，必须进行棘轮操作。
 
 ```
 Alice                           Bob
@@ -2245,15 +2249,15 @@ Alice                           Bob
 ```
 ### 长期会话
 
-长期存在的会话可以在任何时候进行棘轮操作，或请求棘轮操作，以从该时间点开始维护前向保密性。当会话接近每个会话发送消息的限制（65535条）时，必须进行棘轮操作。
+与现有的 ElGamal/AES+SessionTag 协议一样，实现必须限制会话标签存储并防范内存耗尽攻击。
 
 ## 实现注意事项
 
 ### 防御
 
-与现有的 ElGamal/AES+SessionTag 协议一样，实现必须限制会话标签存储并防范内存耗尽攻击。
-
 一些推荐的策略包括：
+
+推荐的参数和超时设置：
 
 - 对存储的会话标签数量设置硬性限制
 - 在内存压力下积极过期闲置的入站会话
@@ -2263,7 +2267,7 @@ Alice                           Bob
 
 ### 参数
 
-推荐的参数和超时设置：
+以下是对传入消息进行分类的建议。
 
 - NSR tagset 大小：12 tsmin 和 tsmax
 - ES tagset 0 大小：tsmin 24，tsmax 160
@@ -2282,19 +2286,17 @@ Alice                           Bob
 
 ### 分类
 
-以下是对传入消息进行分类的建议。
+在仅使用此协议的 tunnel 上，按照当前 ElGamal/AES+SessionTags 的方式进行身份识别：
 
 #### 仅限 X25519
-
-在仅使用此协议的 tunnel 上，按照当前 ElGamal/AES+SessionTags 的方式进行身份识别：
 
 首先，将初始数据视为会话标签，并查找该会话标签。如果找到，则使用与该会话标签关联的存储数据进行解密。
 
 如果未找到，将初始数据视为 DH 公钥和随机数。执行 DH 操作和指定的 KDF，并尝试解密剩余数据。
 
-#### X25519 共享与 ElGamal/AES+SessionTags
-
 在支持此协议和ElGamal/AES+SessionTags的tunnel上，按如下方式对传入消息进行分类：
+
+#### X25519 共享与 ElGamal/AES+SessionTags
 
 由于ElGamal/AES+SessionTags规范中的一个缺陷，AES块没有填充到随机的非16倍数长度。因此，现有会话消息的长度模16总是0，而新会话消息的长度模16总是2（因为ElGamal块长度为514字节）。
 
@@ -2308,15 +2310,15 @@ Alice                           Bob
 
 请注意，如果 ElGamal/AES+SessionTag 规范更新为允许非模16填充，则需要采用不同的处理方式。
 
-### 重传和状态转换
-
 ratchet 层不进行重传，除了两个例外情况外，不使用计时器进行传输。计时器也是 tagset 超时所必需的。
+
+### 重传和状态转换
 
 传输计时器仅用于发送 NSR 和在收到包含 ACK 请求的 ES 时进行回复。推荐的超时时间为一秒。在几乎所有情况下，上层协议（数据报或流式传输）会进行回复，强制发送 NSR 或 ES，计时器可能会被取消。如果计时器确实触发，则发送带有 NSR 或 ES 的空载荷。
 
-#### Ratchet 层响应
-
 初始实现依赖于更高层的双向流量。也就是说，这些实现假设反向流量很快就会传输，这将强制在ECIES层进行任何必要的响应。
+
+#### Ratchet 层响应
 
 然而，某些流量可能是单向的或带宽极低，因此没有更高层的流量来产生及时的响应。
 
@@ -2326,9 +2328,9 @@ ratchet 层不进行重传，除了两个例外情况外，不使用计时器进
 
 对于 NS 和 NSR 消息的响应，采用更短的超时时间可能也是合适的，以便尽快将流量转移到高效的 ES 消息上。
 
-#### NSR 的 NS 绑定
-
 在棘轮层，作为Bob，Alice仅通过静态密钥被识别。NS消息经过身份验证（[Noise](https://noiseprotocol.org/noise.html) IK发送方身份验证1）。然而，这对于棘轮层能够向Alice发送任何内容是不够的，因为网络路由需要一个完整的Destination。
+
+#### NSR 的 NS 绑定
 
 在可以发送NSR之前，Alice的完整目标地址必须通过棘轮层或更高层的可应答协议来发现，可以是可应答的[数据报](/docs/specs/datagrams/)或[流](/docs/specs/streaming/)。在找到该目标地址的LeaseSet后，该LeaseSet将包含与NS中相同的静态密钥。
 
@@ -2340,9 +2342,9 @@ ratchet 层不进行重传，除了两个例外情况外，不使用计时器进
 
 本规范和其他规范都没有严格要求每个 NS 都包含 Alice 的 Leaseset。但是，在实践中，它应该包含。推荐的 ES 标签集发送方超时时间（8 分钟）比最大 Leaseset 超时时间（10 分钟）要短，因此可能存在一个小的时间窗口，在这个窗口内，前一个会话已经过期，Alice 认为 Bob 仍然拥有她的有效 Leaseset，因此不会随新的 NS 发送新的 Leaseset。这是一个需要进一步研究的话题。
 
-#### 多个 NS 消息
-
 如果在上层（数据报或流）发送更多数据（可能是重传）之前没有收到 NSR 响应，Alice 必须使用新的临时密钥组成新的 NS。不要重复使用之前任何 NS 中的临时密钥。Alice 必须维护额外的握手状态和派生的接收标签集，以便接收对任何已发送 NSR 的回复 NSR 消息。
+
+#### 多个 NS 消息
 
 实现可以限制发送的NS消息总数，或者限制NS消息的发送速率，方法是在发送前对高层消息进行排队或丢弃。
 
@@ -2352,9 +2354,9 @@ ratchet 层不进行重传，除了两个例外情况外，不使用计时器进
 
 这是一个需要进一步研究的话题，即 Bob 是否可以选择在 NSR 之后立即投机性地发送 ES 消息，甚至在收到 Alice 的第一个 ES 之前。在某些场景和流量模式下，这可能节省大量带宽和 CPU 资源。这种策略可能基于启发式方法，如流量模式、在第一个会话标签集上收到的 ES 百分比或其他数据。
 
-#### 多个 NSR 消息
-
 对于收到的每个 NS 消息，在收到 ES 消息之前，Bob 必须回复一个新的 NSR，这可能是由于发送了更高层的流量，或者是 NSR 发送定时器过期。
+
+#### 多个 NSR 消息
 
 每个NSR使用与传入NS对应的握手状态和标签集。Bob必须维护所有接收到的NS消息的握手状态和标签集，直到收到ES消息为止。
 
@@ -2366,17 +2368,17 @@ ratchet 层不进行重传，除了两个例外情况外，不使用计时器进
 
 其他入站NSR标签集可能很快被移除或允许过期，但Alice应该保留它们一小段时间，以解密任何其他接收到的NSR消息。
 
-### 重放攻击防护
-
 Bob必须实现布隆过滤器或其他机制来防止NS重放攻击（如果包含的DateTime是最近的），并拒绝DateTime过旧的NS消息。Bob也可以使用更早的重放检测检查来检查重复的临时密钥（在Elligator2解码前或后），以便在解密前检测并丢弃最近的重复NS消息。
+
+### 重放攻击防护
 
 NSR 和 ES 消息具有固有的重放防护，因为会话标签是一次性使用的。
 
 如果router实现基于I2NP消息ID的路由器级布隆过滤器，garlic消息还具有重放攻击防护功能。
 
-## 相关更改
-
 来自 ECIES 目标的数据库查找：参见 [Prop154](/proposals/154-ratchet/)，现已纳入 [I2NP](/docs/specs/i2np/) 用于 0.9.46 版本发布。
+
+## 相关更改
 
 此规范要求 LS2 支持以便在 leaseset 中发布 X25519 公钥。不需要对 [I2NP](/docs/specs/i2np/) 中的 LS2 规范进行任何更改。所有支持都是在 [Prop123](/proposals/123-new-netdb-entries/) 中设计、规范和实现的，已在 0.9.38 版本中实现。
 
@@ -2386,13 +2388,15 @@ NSR 和 ES 消息具有固有的重放防护，因为会话标签是一次性使
 
 典型值为 i2cp.leaseSetEncType=4 表示仅使用 ECIES，或 i2cp.leaseSetEncType=4,0 表示 ECIES 和 ElGamal 双密钥。
 
-## 兼容性
-
 任何支持带有双密钥的 LS2 的 router（0.9.38 或更高版本）都应该支持连接到带有双密钥的目标地址。
+
+## 兼容性
 
 仅ECIES目标需要大多数floodfill更新到0.9.46版本才能获得加密的查找回复。请参阅[Prop154](/proposals/154-ratchet/)。
 
 仅支持 ECIES 的目标地址只能与其他仅支持 ECIES 或双密钥的目标地址连接。
+
+ECIES-only destination 只能与其他同为 ECIES-only 或 dual-key 的 destination 连接。
 
 ## 参考资料
 

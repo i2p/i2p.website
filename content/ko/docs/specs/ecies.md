@@ -6,8 +6,8 @@ aliases:
   - "/ko/docs/specs/ecies-x25519-aead-ratchet"
   - "/ko/docs/specs/ecies-x25519-aead-ratchet/"
 category: "프로토콜"
-lastUpdated: "2025-06"
-accurateFor: "0.9.67"
+lastUpdated: "2026-12"
+accurateFor: "0.9.72"
 ---
 
 ## 참고
@@ -1435,17 +1435,21 @@ tagsetKey = HKDF(sharedSecret, ZEROLEN, "XDHRatchetTagSet", 32)
 rootKey = nextRootKey // from previous tagset in this direction
 newTagSet = DH_INITIALIZE(rootKey, tagsetKey)
 ```
-#### 4b) Session Tag Ratchet
+##### KDF
 
 Signal에서와 같이 모든 메시지에 대한 래칫. 세션 태그 래칫은 대칭 키 래칫과 동기화되지만, 수신자 키 래칫은 메모리를 절약하기 위해 "뒤처질" 수 있습니다.
+
+#### 4b) Session Tag Ratchet
 
 송신자는 전송되는 각 메시지마다 한 번씩 래칫을 수행합니다. 추가 태그를 저장할 필요는 없습니다. 송신자는 또한 현재 체인에서 메시지의 메시지 번호인 'N'에 대한 카운터를 유지해야 합니다. 'N' 값은 전송되는 메시지에 포함됩니다. 메시지 번호 블록 정의를 참조하세요.
 
 수신자는 최대 윈도우 크기만큼 ratchet을 앞으로 진행하고 세션과 연관된 "tag set"에 태그를 저장해야 합니다. 수신되면 저장된 태그는 폐기될 수 있으며, 이전에 수신되지 않은 태그가 없다면 윈도우를 앞으로 이동시킬 수 있습니다. 수신자는 각 세션 태그와 연관된 'N' 값을 유지해야 하며, 전송된 메시지의 번호가 이 값과 일치하는지 확인해야 합니다. Message Number 블록 정의를 참조하세요.
 
+이것은 RATCHET_TAG()의 정의입니다.
+
 ##### KDF
 
-이것은 RATCHET_TAG()의 정의입니다.
+Signal에서와 같이 모든 메시지에 대한 래칫. 각 대칭 키는 연관된 메시지 번호와 세션 태그를 가집니다. 세션 키 래칫은 대칭 태그 래칫과 동기화되지만, 수신자 키 래칫은 메모리 절약을 위해 "뒤처질" 수 있습니다.
 
 ```
 Inputs:
@@ -1489,17 +1493,17 @@ tag_n = keydata_n[32:39]
 ```
 #### 4c) 대칭 키 래칫
 
-Signal에서와 같이 모든 메시지에 대한 래칫. 각 대칭 키는 연관된 메시지 번호와 세션 태그를 가집니다. 세션 키 래칫은 대칭 태그 래칫과 동기화되지만, 수신자 키 래칫은 메모리 절약을 위해 "뒤처질" 수 있습니다.
-
 전송기는 전송되는 각 메시지마다 한 번씩 래칫됩니다. 추가 키를 저장할 필요가 없습니다.
 
 수신자가 session tag를 받으면, 아직 연관된 키까지 대칭 키 ratchet을 앞으로 진행하지 않았다면, 연관된 키에 "따라잡기"를 해야 합니다. 수신자는 아직 수신되지 않은 이전 tag들에 대한 키들을 캐시할 것입니다. 수신되면, 저장된 키는 폐기될 수 있으며, 이전에 수신되지 않은 tag가 없다면 윈도우를 앞으로 이동할 수 있습니다.
 
 효율성을 위해 session tag와 대칭 키 래칫(ratchet)은 분리되어 있어서 session tag 래칫이 대칭 키 래칫보다 앞서 실행될 수 있습니다. 이는 session tag가 네트워크를 통해 전송되므로 추가적인 보안도 제공합니다.
 
+이것은 RATCHET_KEY()의 정의입니다.
+
 ##### KDF
 
-이것은 RATCHET_KEY()의 정의입니다.
+이것은 ElGamal/AES+SessionTags 명세에서 정의된 AES 섹션 형식을 대체합니다.
 
 ```
 Inputs:
@@ -1534,15 +1538,15 @@ k_n = keydata_n[32:63]
 ```
 ### 5) 페이로드
 
-이것은 ElGamal/AES+SessionTags 명세에서 정의된 AES 섹션 형식을 대체합니다.
-
 이것은 [NTCP2](/docs/specs/ntcp2/) 명세에서 정의된 것과 동일한 블록 형식을 사용합니다. 개별 블록 유형은 다르게 정의됩니다.
 
 구현자들에게 코드 공유를 권장하는 것이 파싱 문제로 이어질 수 있다는 우려가 있습니다. 구현자들은 코드 공유의 이점과 위험을 신중히 고려해야 하며, 두 컨텍스트에서 순서 및 유효한 블록 규칙이 다르다는 것을 확인해야 합니다.
 
+암호화된 길이는 데이터의 나머지 부분입니다. 복호화된 길이는 암호화된 길이보다 16 바이트 적습니다. 모든 블록 타입이 지원됩니다. 일반적인 내용에는 다음 블록들이 포함됩니다:
+
 #### 페이로드 섹션 복호화된 데이터
 
-암호화된 길이는 데이터의 나머지 부분입니다. 복호화된 길이는 암호화된 길이보다 16 바이트 적습니다. 모든 블록 타입이 지원됩니다. 일반적인 내용에는 다음 블록들이 포함됩니다:
+암호화된 프레임에는 0개 이상의 블록이 있습니다. 각 블록은 1바이트 식별자, 2바이트 길이, 그리고 0바이트 이상의 데이터를 포함합니다.
 
 <table style="border: 1px solid var(--color-border); border-collapse: collapse;">
 <tr style="background-color: var(--color-bg-secondary);">
@@ -1598,13 +1602,13 @@ k_n = keydata_n[32:63]
 </table>
 #### 암호화되지 않은 데이터
 
-암호화된 프레임에는 0개 이상의 블록이 있습니다. 각 블록은 1바이트 식별자, 2바이트 길이, 그리고 0바이트 이상의 데이터를 포함합니다.
-
 확장성을 위해 수신자는 알려지지 않은 타입 번호를 가진 블록을 무시해야 하며(MUST), 이를 패딩으로 처리해야 합니다.
 
 암호화된 데이터는 16바이트 인증 헤더를 포함하여 최대 65535바이트이므로, 암호화되지 않은 데이터의 최대 크기는 65519바이트입니다.
 
 (Poly1305 인증 태그는 표시되지 않음):
+
+New Session 메시지에서 DateTime 블록은 필수이며, 첫 번째 블록이어야 합니다.
 
 ```
 +----+----+----+----+----+----+----+----+
@@ -1649,23 +1653,21 @@ Maximum single block data size is 65516 bytes.
 ```
 #### 블록 순서 규칙
 
-New Session 메시지에서 DateTime 블록은 필수이며, 첫 번째 블록이어야 합니다.
-
 기타 허용된 블록:
+
+New Session Reply 메시지에서는 블록이 필요하지 않습니다.
 
 - Garlic Clove (타입 11)
 - Options (타입 5)
 - Padding (타입 254)
 
-New Session Reply 메시지에서는 블록이 필요하지 않습니다.
-
 기타 허용된 블록:
+
+다른 블록은 허용되지 않습니다. 패딩이 있는 경우 마지막 블록이어야 합니다.
 
 - Garlic Clove (type 11)
 - 옵션 (type 5)
 - 패딩 (type 254)
-
-다른 블록은 허용되지 않습니다. 패딩이 있는 경우 마지막 블록이어야 합니다.
 
 Existing Session 메시지에서는 블록이 필수가 아니며, 다음 요구사항을 제외하고는 순서가 지정되지 않습니다:
 
@@ -1673,9 +1675,11 @@ Termination이 있는 경우, Padding을 제외하고 마지막 블록이어야 
 
 단일 프레임에는 여러 개의 Garlic Clove 블록이 있을 수 있습니다. 단일 프레임에는 최대 두 개의 Next Key 블록이 있을 수 있습니다. 단일 프레임에는 여러 개의 Padding 블록이 허용되지 않습니다. 다른 블록 유형은 단일 프레임에 여러 블록을 가질 가능성은 낮지만, 금지되지는 않습니다.
 
+만료 시간. 재생 공격 방지를 돕습니다. Bob은 이 타임스탬프를 사용하여 메시지가 최신인지 검증해야 합니다. 시간이 유효한 경우, Bob은 재생 공격을 방지하기 위해 Bloom filter나 다른 메커니즘을 구현해야 합니다. Bob은 또한 복호화 전에 최근 중복된 NS 메시지를 탐지하고 삭제하기 위해 중복된 임시 키(Elligator2 디코딩 전후 모두)에 대한 이전 재생 탐지 검사를 사용할 수도 있습니다. 일반적으로 New Session 메시지에만 포함됩니다.
+
 #### DateTime
 
-만료 시간. 재생 공격 방지를 돕습니다. Bob은 이 타임스탬프를 사용하여 메시지가 최신인지 검증해야 합니다. 시간이 유효한 경우, Bob은 재생 공격을 방지하기 위해 Bloom filter나 다른 메커니즘을 구현해야 합니다. Bob은 또한 복호화 전에 최근 중복된 NS 메시지를 탐지하고 삭제하기 위해 중복된 임시 키(Elligator2 디코딩 전후 모두)에 대한 이전 재생 탐지 검사를 사용할 수도 있습니다. 일반적으로 New Session 메시지에만 포함됩니다.
+[I2NP](/docs/specs/i2np/)에서 명시된 단일 복호화된 Garlic Clove로, 사용되지 않거나 중복되는 필드들을 제거하도록 수정되었습니다. 경고: 이 형식은 ElGamal/AES용 형식과 상당히 다릅니다. 각 clove는 별도의 페이로드 블록입니다. Garlic Clove는 블록 간이나 ChaChaPoly 프레임 간에 분할될 수 없습니다.
 
 ```
 +----+----+----+----+----+----+----+
@@ -1689,7 +1693,7 @@ timestamp :: Unix timestamp, unsigned seconds.
 ```
 #### Garlic Clove
 
-[I2NP](/docs/specs/i2np/)에서 명시된 단일 복호화된 Garlic Clove로, 사용되지 않거나 중복되는 필드들을 제거하도록 수정되었습니다. 경고: 이 형식은 ElGamal/AES용 형식과 상당히 다릅니다. 각 clove는 별도의 페이로드 블록입니다. Garlic Clove는 블록 간이나 ChaChaPoly 프레임 간에 분할될 수 없습니다.
+참고사항:
 
 ```
 +----+----+----+----+----+----+----+----+
@@ -1721,7 +1725,7 @@ Message_ID :: 4 byte `Integer` I2NP message ID
 
 Expiration :: 4 bytes, seconds since the epoch
 ```
-참고사항:
+구현은 선택 사항입니다. 세션을 드롭합니다. 이것은 프레임에서 패딩이 아닌 마지막 블록이어야 합니다. 이 세션에서는 더 이상 메시지가 전송되지 않습니다.
 
 - 구현자들은 블록을 읽을 때, 잘못된 형식이거나 악의적인 데이터가 다음 블록으로의 읽기 오버런을 일으키지 않도록 보장해야 합니다.
 - [I2NP](/docs/specs/i2np/)에서 지정된 Clove Set 형식은 사용되지 않습니다. 각 clove는 자체 블록에 포함됩니다.
@@ -1731,9 +1735,9 @@ Expiration :: 4 bytes, seconds since the epoch
 
 #### 종료
 
-구현은 선택 사항입니다. 세션을 드롭합니다. 이것은 프레임에서 패딩이 아닌 마지막 블록이어야 합니다. 이 세션에서는 더 이상 메시지가 전송되지 않습니다.
-
 NS 또는 NSR에서는 허용되지 않습니다. Existing Session 메시지에만 포함됩니다.
+
+구현되지 않음, 추가 연구 필요. 업데이트된 옵션을 전달합니다. 옵션에는 세션에 대한 다양한 매개변수가 포함됩니다. 자세한 내용은 아래 Session Tag Length Analysis 섹션을 참조하세요.
 
 ```
 +----+----+----+----+----+----+----+----+
@@ -1754,9 +1758,9 @@ addl data :: optional, 0 or more bytes, for future expansion, debugging,
 ```
 #### 옵션
 
-구현되지 않음, 추가 연구 필요. 업데이트된 옵션을 전달합니다. 옵션에는 세션에 대한 다양한 매개변수가 포함됩니다. 자세한 내용은 아래 Session Tag Length Analysis 섹션을 참조하세요.
-
 옵션 블록은 more_options가 존재할 수 있기 때문에 가변 길이일 수 있습니다.
+
+SOTW는 수신자의 인바운드 태그 윈도우(최대 선행 처리 범위)에 대한 발신자의 권장 사항입니다. RITW는 발신자가 사용할 계획인 인바운드 태그 윈도우(최대 선행 처리 범위)에 대한 발신자의 선언입니다. 그런 다음 각 측은 최소값, 최대값 또는 기타 계산을 기반으로 선행 처리 범위를 설정하거나 조정합니다.
 
 ```
 +----+----+----+----+----+----+----+----+
@@ -1805,14 +1809,14 @@ rdelay: Requested intra-message delay, 2 bytes big endian, msec average
 
 more_options :: Format undefined, for future use
 ```
-SOTW는 수신자의 인바운드 태그 윈도우(최대 선행 처리 범위)에 대한 발신자의 권장 사항입니다. RITW는 발신자가 사용할 계획인 인바운드 태그 윈도우(최대 선행 처리 범위)에 대한 발신자의 선언입니다. 그런 다음 각 측은 최소값, 최대값 또는 기타 계산을 기반으로 선행 처리 범위를 설정하거나 조정합니다.
-
 참고사항:
+
+문제:
 
 - 기본이 아닌 세션 태그 길이에 대한 지원은 hopefully 필요하지 않을 것입니다.
 - 태그 윈도우는 Signal 문서에서 MAX_SKIP입니다.
 
-문제:
+구현은 선택적입니다. 이전 태그 세트의 길이(전송된 메시지 수) (PN). 수신자는 이전 태그 세트에서 PN보다 높은 태그를 즉시 삭제할 수 있습니다. 수신자는 짧은 시간(예: 2분) 후에 이전 태그 세트에서 PN보다 작거나 같은 태그를 만료시킬 수 있습니다.
 
 - 옵션 협상은 미정입니다.
 - 기본값은 미정입니다.
@@ -1820,7 +1824,7 @@ SOTW는 수신자의 인바운드 태그 윈도우(최대 선행 처리 범위)�
 
 #### 메시지 번호
 
-구현은 선택적입니다. 이전 태그 세트의 길이(전송된 메시지 수) (PN). 수신자는 이전 태그 세트에서 PN보다 높은 태그를 즉시 삭제할 수 있습니다. 수신자는 짧은 시간(예: 2분) 후에 이전 태그 세트에서 PN보다 작거나 같은 태그를 만료시킬 수 있습니다.
+참고 사항:
 
 ```
 +----+----+----+----+----+
@@ -1831,7 +1835,7 @@ blk :: 6
 size :: 2
 PN :: 2 bytes big endian. The index of the last tag sent in the previous tag set.
 ```
-참고 사항:
+다음 DH ratchet 키는 페이로드에 있으며, 선택사항입니다. 매번 ratchet하지는 않습니다. (이는 헤더에 있고 매번 전송되는 Signal과는 다릅니다)
 
 - 최대 PN은 65535입니다.
 - PN의 정의는 Signal의 정의와 같지만 1을 뺀 값입니다.
@@ -1841,11 +1845,11 @@ PN :: 2 bytes big endian. The index of the last tag sent in the previous tag set
 
 #### 다음 DH Ratchet 공개 키
 
-다음 DH ratchet 키는 페이로드에 있으며, 선택사항입니다. 매번 ratchet하지는 않습니다. (이는 헤더에 있고 매번 전송되는 Signal과는 다릅니다)
-
 첫 번째 래칫의 경우, Key ID = 0입니다.
 
 NS 또는 NSR에서는 허용되지 않습니다. 기존 세션 메시지에서만 포함됩니다.
+
+참고사항:
 
 ```
 +----+----+----+----+----+----+----+----+
@@ -1874,7 +1878,7 @@ key ID :: The key ID of this key. 2 bytes, big endian
 Public Key :: The next X25519 public key, 32 bytes, little endian
               Only if bit 0 is 1
 ```
-참고사항:
+이것은 ack 요청 블록이 수신된 경우에만 전송됩니다. 여러 메시지를 ack하기 위해 여러 ack가 존재할 수 있습니다.
 
 - Key ID는 해당 태그 세트에 사용되는 로컬 키의 증분 카운터로, 0부터 시작합니다.
 - ID는 키가 변경되지 않는 한 변경되어서는 안 됩니다.
@@ -1887,9 +1891,9 @@ Public Key :: The next X25519 public key, 32 bytes, little endian
 
 #### 확인
 
-이것은 ack 요청 블록이 수신된 경우에만 전송됩니다. 여러 메시지를 ack하기 위해 여러 ack가 존재할 수 있습니다.
-
 NS나 NSR에서는 허용되지 않습니다. 기존 세션 메시지에만 포함됩니다.
+
+참고사항:
 
 ```
 +----+----+----+----+----+----+----+----+
@@ -1906,7 +1910,7 @@ for each ack:
 tagsetid :: 2 bytes, big endian, from the message being acked
 N :: 2 bytes, big endian, from the message being acked
 ```
-참고사항:
+인밴드 ack를 요청합니다. Garlic Clove에서 아웃오브밴드 DeliveryStatus 메시지를 대체하기 위해 사용됩니다.
 
 - tag set ID와 N이 확인응답되는 메시지를 고유하게 식별합니다.
 - 각 방향의 세션에서 사용되는 첫 번째 tag set에서는 tag set ID가 0입니다.
@@ -1915,11 +1919,11 @@ N :: 2 bytes, big endian, from the message being acked
 
 #### Ack 요청
 
-인밴드 ack를 요청합니다. Garlic Clove에서 아웃오브밴드 DeliveryStatus 메시지를 대체하기 위해 사용됩니다.
-
 명시적인 ack가 요청되면, 현재 tagset ID와 메시지 번호(N)가 ack 블록에서 반환됩니다.
 
 NS 또는 NSR에서는 허용되지 않습니다. Existing Session 메시지에만 포함됩니다.
+
+모든 패딩은 AEAD 프레임 내부에 있습니다. TODO AEAD 내부의 패딩은 협상된 매개변수를 대략적으로 준수해야 합니다. TODO Alice는 NS 메시지에서 요청된 tx/rx 최소/최대 매개변수를 전송했습니다. TODO Bob은 NSR 메시지에서 요청된 tx/rx 최소/최대 매개변수를 전송했습니다. 업데이트된 옵션은 데이터 단계 중에 전송될 수 있습니다. 위의 옵션 블록 정보를 참조하십시오.
 
 ```
 +----+----+----+----+
@@ -1933,9 +1937,9 @@ flg :: 1 byte flags
 ```
 #### 패딩
 
-모든 패딩은 AEAD 프레임 내부에 있습니다. TODO AEAD 내부의 패딩은 협상된 매개변수를 대략적으로 준수해야 합니다. TODO Alice는 NS 메시지에서 요청된 tx/rx 최소/최대 매개변수를 전송했습니다. TODO Bob은 NSR 메시지에서 요청된 tx/rx 최소/최대 매개변수를 전송했습니다. 업데이트된 옵션은 데이터 단계 중에 전송될 수 있습니다. 위의 옵션 블록 정보를 참조하십시오.
-
 존재하는 경우, 이것은 프레임의 마지막 블록이어야 합니다.
+
+참고사항:
 
 ```
 +----+----+----+----+----+----+----+----+
@@ -1950,7 +1954,7 @@ blk :: 254
 size :: 2 bytes, big endian, 0-65516
 padding :: zeros or random data
 ```
-참고사항:
+구현체들은 향후 호환성을 위해 알 수 없는 블록 타입들을 무시해야 합니다.
 
 - 모든 0으로 채우는 패딩은 암호화될 것이므로 문제없습니다.
 - 패딩 전략은 추후 결정될 예정입니다.
@@ -1963,7 +1967,7 @@ padding :: zeros or random data
 
 #### 기타 블록 유형
 
-구현체들은 향후 호환성을 위해 알 수 없는 블록 타입들을 무시해야 합니다.
+이는 가장 일반적인 사용 사례이며, 대부분의 비HTTP 스트리밍 사용 사례도 이 사용 사례와 동일할 것입니다. 작은 초기 메시지가 전송되고, 응답이 따르며, 양방향으로 추가 메시지가 전송됩니다.
 
 #### 향후 작업
 
@@ -1973,8 +1977,6 @@ padding :: zeros or random data
 
 ### HTTP GET
 
-이는 가장 일반적인 사용 사례이며, 대부분의 비HTTP 스트리밍 사용 사례도 이 사용 사례와 동일할 것입니다. 작은 초기 메시지가 전송되고, 응답이 따르며, 양방향으로 추가 메시지가 전송됩니다.
-
 HTTP GET은 일반적으로 단일 I2NP 메시지에 맞습니다. Alice는 응답 leaseSet을 번들링하여 단일 새 Session 메시지로 작은 요청을 보냅니다. Alice는 새 키로의 즉시 ratchet을 포함합니다. destination에 바인딩하기 위한 서명을 포함합니다. ack는 요청되지 않습니다.
 
 Bob이 즉시 ratchet합니다.
@@ -1982,6 +1984,8 @@ Bob이 즉시 ratchet합니다.
 Alice는 즉시 ratchet합니다.
 
 해당 세션들을 계속 진행합니다.
+
+Alice는 세 가지 옵션을 가지고 있습니다:
 
 ```
 Alice                           Bob
@@ -2040,17 +2044,17 @@ Alice                           Bob
 ```
 ### HTTP POST
 
-Alice는 세 가지 옵션을 가지고 있습니다:
-
 1)  HTTP GET처럼 첫 번째 메시지만 전송 (윈도우 크기 = 1). 아님
 
-    recommended.
 2) streaming window까지 전송하되, 동일한 Elligator2로 인코딩된 것을 사용
+
+    recommended.
+3) 권장 구현. 스트리밍 윈도우까지 전송하되, 다음을 사용:
 
     cleartext public key. All messages contain same next public key
     (ratchet). This will be visible to OBGW/IBEP because they all start
     with the same cleartext. Things proceed as in 1). Not recommended.
-3) 권장 구현. 스트리밍 윈도우까지 전송하되, 다음을 사용:
+옵션 3 메시지 흐름:
 
     different Elligator2-encoded cleartext public key (session) for
     each. All messages contain same next public key (ratchet). This will
@@ -2059,7 +2063,7 @@ Alice는 세 가지 옵션을 가지고 있습니다:
     public key, and respond to all with the same ratchet. Alice uses
     that next public key and continues.
 
-옵션 3 메시지 흐름:
+단일 메시지로, 단일 응답이 예상됩니다. 추가 메시지나 응답이 전송될 수 있습니다.
 
 ```
 Alice                           Bob
@@ -2142,9 +2146,9 @@ Alice                           Bob
 ```
 ### 응답 가능한 데이터그램
 
-단일 메시지로, 단일 응답이 예상됩니다. 추가 메시지나 응답이 전송될 수 있습니다.
-
 HTTP GET과 유사하지만 세션 태그 윈도우 크기와 수명에 대한 더 작은 옵션을 가집니다. ratchet을 요청하지 않을 수도 있습니다.
+
+응답이 예상되지 않는 여러 개의 익명 메시지.
 
 ```
 Alice                           Bob
@@ -2199,9 +2203,9 @@ Alice                           Bob
 ```
 ### 다중 원시 데이터그램
 
-응답이 예상되지 않는 여러 개의 익명 메시지.
-
 이 시나리오에서 Alice는 바인딩 없이 세션을 요청합니다. 새 세션 메시지가 전송됩니다. 응답 LS는 번들되지 않습니다. 응답 DSM이 번들됩니다 (이는 번들된 DSM이 필요한 유일한 사용 사례입니다). 다음 키는 포함되지 않습니다. 응답이나 ratchet이 요청되지 않습니다. ratchet이 전송되지 않습니다. 옵션은 세션 태그 윈도우를 0으로 설정합니다.
+
+답장이 예상되지 않는 단일 익명 메시지입니다.
 
 ```
 Alice                           Bob
@@ -2240,9 +2244,9 @@ Alice                           Bob
 ```
 ### 단일 원시 데이터그램
 
-답장이 예상되지 않는 단일 익명 메시지입니다.
-
 일회성 메시지가 전송됩니다. 응답 LS나 DSM이 번들로 포함되지 않습니다. 다음 키가 포함되지 않습니다. 응답이나 래칫이 요청되지 않습니다. 래칫이 전송되지 않습니다. 옵션에서 세션 태그 윈도우를 0으로 설정합니다.
+
+장기간 지속되는 세션은 해당 시점부터 전방향 보안성을 유지하기 위해 언제든지 ratchet을 수행하거나 ratchet을 요청할 수 있습니다. 세션은 세션당 전송된 메시지 한도(65535개)에 근접할 때 반드시 ratchet을 수행해야 합니다.
 
 ```
 Alice                           Bob
@@ -2254,15 +2258,15 @@ Alice                           Bob
 ```
 ### 장기 지속 세션
 
-장기간 지속되는 세션은 해당 시점부터 전방향 보안성을 유지하기 위해 언제든지 ratchet을 수행하거나 ratchet을 요청할 수 있습니다. 세션은 세션당 전송된 메시지 한도(65535개)에 근접할 때 반드시 ratchet을 수행해야 합니다.
+기존 ElGamal/AES+SessionTag 프로토콜과 마찬가지로, 구현체들은 세션 태그 저장소를 제한하고 메모리 고갈 공격으로부터 보호해야 합니다.
 
 ## 구현 고려사항
 
 ### 방어
 
-기존 ElGamal/AES+SessionTag 프로토콜과 마찬가지로, 구현체들은 세션 태그 저장소를 제한하고 메모리 고갈 공격으로부터 보호해야 합니다.
-
 권장되는 몇 가지 전략은 다음과 같습니다:
+
+권장 매개변수 및 시간 초과:
 
 - 저장되는 세션 태그 수에 대한 하드 리미트
 - 메모리 압박 상황에서 유휴 인바운드 세션의 적극적인 만료
@@ -2272,7 +2276,7 @@ Alice                           Bob
 
 ### 매개변수
 
-권장 매개변수 및 시간 초과:
+다음은 수신 메시지 분류에 대한 권장사항입니다.
 
 - NSR tagset 크기: 12 tsmin 및 tsmax
 - ES tagset 0 크기: tsmin 24, tsmax 160
@@ -2291,19 +2295,17 @@ Alice                           Bob
 
 ### 분류
 
-다음은 수신 메시지 분류에 대한 권장사항입니다.
+이 프로토콜만 사용하는 tunnel에서는 현재 ElGamal/AES+SessionTags로 수행되는 것과 같은 방식으로 식별을 수행합니다:
 
 #### X25519 전용
-
-이 프로토콜만 사용하는 tunnel에서는 현재 ElGamal/AES+SessionTags로 수행되는 것과 같은 방식으로 식별을 수행합니다:
 
 먼저, 초기 데이터를 session tag로 취급하고, session tag를 조회합니다. 찾았다면, 해당 session tag와 연결된 저장된 데이터를 사용하여 복호화합니다.
 
 찾을 수 없는 경우, 초기 데이터를 DH 공개 키와 nonce로 처리합니다. DH 연산과 지정된 KDF를 수행하고, 남은 데이터의 복호화를 시도합니다.
 
-#### ElGamal/AES+SessionTags와 공유되는 X25519
-
 이 프로토콜과 ElGamal/AES+SessionTags를 모두 지원하는 tunnel에서 수신 메시지를 다음과 같이 분류합니다:
+
+#### ElGamal/AES+SessionTags와 공유되는 X25519
 
 ElGamal/AES+SessionTags 사양의 결함으로 인해 AES 블록이 임의의 non-mod-16 길이로 패딩되지 않습니다. 따라서 기존 세션 메시지의 길이를 16으로 나눈 나머지는 항상 0이고, 새 세션 메시지의 길이를 16으로 나눈 나머지는 항상 2입니다 (ElGamal 블록이 514바이트 길이이므로).
 
@@ -2317,15 +2319,15 @@ ElGamal/AES+SessionTags 사양의 결함으로 인해 AES 블록이 임의의 no
 
 ElGamal/AES+SessionTag 명세가 non-mod-16 패딩을 허용하도록 업데이트되면, 작업을 다르게 수행해야 할 것입니다.
 
-### 재전송 및 상태 전환
-
 ratchet 계층은 재전송을 수행하지 않으며, 두 가지 예외를 제외하고는 전송을 위한 타이머를 사용하지 않습니다. 타이머는 또한 tagset 타임아웃을 위해 필요합니다.
+
+### 재전송 및 상태 전환
 
 전송 타이머는 NSR을 전송할 때와 수신된 ES에 ACK 요청이 포함되어 있을 때 ES로 응답할 때만 사용됩니다. 권장 타임아웃은 1초입니다. 거의 모든 경우에서 상위 계층(데이터그램 또는 스트리밍)이 응답하여 NSR 또는 ES를 강제하므로 타이머가 취소될 수 있습니다. 타이머가 실행되면 NSR 또는 ES와 함께 빈 페이로드를 전송합니다.
 
-#### 래칫 계층 응답
-
 초기 구현들은 상위 계층에서의 양방향 트래픽에 의존합니다. 즉, 구현들은 반대 방향의 트래픽이 곧 전송될 것이라고 가정하며, 이는 ECIES 계층에서 필요한 응답을 강제하게 됩니다.
+
+#### 래칫 계층 응답
 
 하지만 특정 트래픽은 단방향이거나 매우 낮은 대역폭을 가질 수 있어서, 적시에 응답을 생성할 상위 계층 트래픽이 없을 수 있습니다.
 
@@ -2335,9 +2337,9 @@ NS 및 NSR 메시지 수신 시 응답이 필요하며, ACK Request 및 Next Key
 
 NS 및 NSR 메시지에 대한 응답에는 더욱 짧은 타임아웃을 적용하여 가능한 한 빨리 트래픽을 효율적인 ES 메시지로 전환하는 것이 적절할 수도 있습니다.
 
-#### NSR을 위한 NS 바인딩
-
 ratchet 계층에서 Bob으로서, Alice는 정적 키로만 알려져 있습니다. NS 메시지는 인증됩니다([Noise](https://noiseprotocol.org/noise.html) IK 발신자 인증 1). 그러나 네트워크 라우팅에는 완전한 Destination이 필요하므로, 이것만으로는 ratchet 계층이 Alice에게 무엇이든 보낼 수 있기에는 충분하지 않습니다.
+
+#### NSR을 위한 NS 바인딩
 
 NSR이 전송되기 전에, Alice의 전체 Destination은 ratchet 계층이나 상위 계층의 응답 가능한 프로토콜(응답 가능한 [Datagrams](/docs/specs/datagrams/) 또는 [Streaming](/docs/specs/streaming/))에 의해 발견되어야 합니다. 해당 Destination에 대한 Leaseset을 찾은 후, 그 Leaseset은 NS에 포함된 것과 동일한 정적 키를 포함하게 됩니다.
 
@@ -2349,9 +2351,9 @@ Bob이 ratchet-layer NSR을 보낼 준비를 하고 대기 중인 세션을 Alic
 
 이 명세서나 다른 명세서들도 모든 NS가 Alice의 LeaseSet을 포함해야 한다고 엄격하게 요구하지는 않습니다. 그러나 실제로는 포함해야 합니다. 권장되는 ES tagset 전송자 타임아웃(8분)이 최대 LeaseSet 타임아웃(10분)보다 짧기 때문에, 이전 세션이 만료되었지만 Alice는 Bob이 여전히 자신의 유효한 LeaseSet을 가지고 있다고 생각하여 새로운 NS와 함께 새로운 LeaseSet을 보내지 않는 작은 시간 간격이 있을 수 있습니다. 이는 추가 연구가 필요한 주제입니다.
 
-#### 다중 NS 메시지
-
 상위 계층(데이터그램 또는 스트리밍)이 재전송 등으로 더 많은 데이터를 보내기 전에 NSR 응답이 수신되지 않으면, Alice는 새로운 임시 키를 사용하여 새로운 NS를 구성해야 합니다. 이전 NS의 임시 키를 재사용하지 마십시오. Alice는 전송된 모든 NSR에 대한 응답으로 NSR 메시지를 수신하기 위해 추가 핸드셰이크 상태와 파생된 수신 tagset을 유지해야 합니다.
+
+#### 다중 NS 메시지
 
 구현체는 전송되는 NS 메시지의 총 개수나 NS 메시지 전송 속도를 제한할 수 있으며, 이는 상위 계층 메시지가 전송되기 전에 대기열에 넣거나 삭제하는 방식으로 수행됩니다.
 
@@ -2361,9 +2363,9 @@ Bob이 ratchet-layer NSR을 보낼 준비를 하고 대기 중인 세션을 Alic
 
 Bob이 Alice로부터 첫 번째 ES를 수신하기 전이라도 NSR 직후 투기적으로 ES 메시지를 즉시 전송하도록 선택할 수 있는지는 추가 연구가 필요한 주제입니다. 특정 시나리오와 트래픽 패턴에서는 이것이 상당한 대역폭과 CPU를 절약할 수 있습니다. 이 전략은 트래픽 패턴, 첫 번째 세션의 tagset에서 수신된 ES의 비율, 또는 기타 데이터와 같은 휴리스틱을 기반으로 할 수 있습니다.
 
-#### 다중 NSR 메시지
-
 ES 메시지를 받을 때까지 수신된 각 NS 메시지에 대해, Bob은 상위 계층 트래픽 전송 또는 NSR 전송 타이머 만료로 인해 새로운 NSR로 응답해야 합니다.
+
+#### 다중 NSR 메시지
 
 각 NSR은 수신되는 NS에 해당하는 핸드셰이크 상태와 tagset을 사용합니다. Bob은 ES 메시지가 수신될 때까지 수신된 모든 NS 메시지에 대한 핸드셰이크 상태와 tagset을 유지해야 합니다.
 
@@ -2375,17 +2377,17 @@ Alice가 NSR을 받으면, Alice는 split()을 수행하여 ES 세션 키를 도
 
 다른 인바운드 NSR tagset들은 곧 제거되거나 만료되도록 허용될 수 있지만, Alice는 수신되는 다른 NSR 메시지들을 해독하기 위해 잠시 동안 그것들을 보관해야 합니다.
 
-### 재생 공격 방지
-
 Bob은 포함된 DateTime이 최근인 경우 NS 재생 공격을 방지하기 위해 Bloom filter 또는 다른 메커니즘을 구현해야 하며, DateTime이 너무 오래된 NS 메시지는 거부해야 합니다. Bob은 또한 복호화 이전에 최근의 중복 NS 메시지를 감지하고 폐기하기 위해 중복 임시 키(Elligator2 디코딩 전후)에 대한 이전 재생 탐지 검사를 사용할 수 있습니다.
+
+### 재생 공격 방지
 
 NSR 및 ES 메시지는 세션 태그가 일회용이기 때문에 본질적으로 재전송 공격 방지 기능을 가지고 있습니다.
 
 Garlic 메시지는 router가 I2NP 메시지 ID를 기반으로 한 router 전체 Bloom filter를 구현하는 경우 재생 공격 방지 기능도 제공합니다.
 
-## 관련 변경사항
-
 ECIES Destinations에서의 데이터베이스 조회: [Prop154](/proposals/154-ratchet/)를 참조하세요. 현재는 릴리스 0.9.46용 [I2NP](/docs/specs/i2np/)에 통합되어 있습니다.
+
+## 관련 변경사항
 
 이 사양은 leaseset과 함께 X25519 공개 키를 게시하기 위해 LS2 지원이 필요합니다. [I2NP](/docs/specs/i2np/)의 LS2 사양에는 변경 사항이 필요하지 않습니다. 모든 지원은 0.9.38에서 구현된 [Prop123](/proposals/123-new-netdb-entries/)에서 설계, 지정 및 구현되었습니다.
 
@@ -2395,13 +2397,15 @@ ECIES를 활성화하는 데 필요한 옵션은 I2CP, BOB, SAM 또는 i2ptunnel
 
 일반적인 값은 ECIES 전용의 경우 i2cp.leaseSetEncType=4이고, ECIES와 ElGamal 듀얼 키의 경우 i2cp.leaseSetEncType=4,0입니다.
 
-## 호환성
-
 dual key를 지원하는 LS2를 지원하는 모든 router(0.9.38 이상)는 dual key를 가진 destination으로의 연결을 지원해야 합니다.
+
+## 호환성
 
 ECIES 전용 목적지는 암호화된 조회 응답을 받기 위해 floodfill의 대부분이 0.9.46으로 업데이트되어야 합니다. [Prop154](/proposals/154-ratchet/)를 참조하세요.
 
 ECIES 전용 destination은 ECIES 전용이거나 이중 키를 사용하는 다른 destination과만 연결할 수 있습니다.
+
+ECIES-only destination은 ECIES-only이거나 dual-key인 다른 destination과만 연결할 수 있습니다.
 
 ## 참고 자료
 

@@ -6,8 +6,8 @@ aliases:
   - "/cs/docs/specs/ecies-x25519-aead-ratchet"
   - "/cs/docs/specs/ecies-x25519-aead-ratchet/"
 category: "Protokoly"
-lastUpdated: "2025-06"
-accurateFor: "0.9.67"
+lastUpdated: "2026-12"
+accurateFor: "0.9.72"
 ---
 
 ## Poznámka
@@ -1449,17 +1449,21 @@ tagsetKey = HKDF(sharedSecret, ZEROLEN, "XDHRatchetTagSet", 32)
 rootKey = nextRootKey // from previous tagset in this direction
 newTagSet = DH_INITIALIZE(rootKey, tagsetKey)
 ```
-#### 4b) Session Tag Ratchet
+##### KDF
 
 Ratchety pro každou zprávu, jako v aplikaci Signal. Ratchet značky relace je synchronizován s ratchetem symetrického klíče, ale ratchet přijímacího klíče může "zaostávat" za účelem úspory paměti.
+
+#### 4b) Session Tag Ratchet
 
 Transmitter se posouvá jednou pro každou odeslanou zprávu. Nemusí se ukládat žádné další značky. Transmitter musí také udržovat čítač pro 'N', což je číslo zprávy v aktuálním řetězci. Hodnota 'N' je zahrnuta v odeslané zprávě. Viz definice bloku Message Number.
 
 Příjemce musí posunout ratchet dopředu o maximální velikost okna a uložit tagy do "sady tagů", která je přidružena k relaci. Jakmile je tag přijat, může být uložený tag zahozen, a pokud nejsou žádné předchozí nepřijaté tagy, okno může být posunuto dopředu. Příjemce by měl uchovávat hodnotu 'N' přidruženou ke každému tagu relace a zkontrolovat, že číslo v odeslané zprávě odpovídá této hodnotě. Viz definice bloku Message Number.
 
+Toto je definice RATCHET_TAG().
+
 ##### KDF
 
-Toto je definice RATCHET_TAG().
+Ratchets pro každou zprávu, stejně jako v Signal. Každý symetrický klíč má přiřazené číslo zprávy a session tag. Session key ratchet je synchronizován se symetrickým tag ratchet, ale receiver key ratchet může "zaostávat" kvůli úspoře paměti.
 
 ```
 Inputs:
@@ -1503,17 +1507,17 @@ tag_n = keydata_n[32:39]
 ```
 #### 4c) Ratchet symetrického klíče
 
-Ratchets pro každou zprávu, stejně jako v Signal. Každý symetrický klíč má přiřazené číslo zprávy a session tag. Session key ratchet je synchronizován se symetrickým tag ratchet, ale receiver key ratchet může "zaostávat" kvůli úspoře paměti.
-
 Transmitter ratchet se posune jednou pro každou odeslanou zprávu. Není nutné ukládat žádné další klíče.
 
 Když příjemce obdrží session tag, pokud ještě neposunul symetrický key ratchet dopředu k přidruženému klíči, musí se k přidruženému klíči "dohnat". Příjemce pravděpodobně uloží do cache klíče pro všechny předchozí tagy, které ještě nebyly přijaty. Po přijetí může být uložený klíč zahozen, a pokud neexistují žádné předchozí nepřijaté tagy, může být okno posunuto vpřed.
 
 Pro efektivitu jsou session tag a symmetric key ratchets oddělené, takže session tag ratchet může běžet před symmetric key ratchet. To také poskytuje dodatečné zabezpečení, protože session tagy odcházejí po drátě.
 
+Toto je definice RATCHET_KEY().
+
 ##### KDF
 
-Toto je definice RATCHET_KEY().
+Toto nahrazuje formát sekce AES definovaný ve specifikaci ElGamal/AES+SessionTags.
 
 ```
 Inputs:
@@ -1548,15 +1552,15 @@ k_n = keydata_n[32:63]
 ```
 ### 5) Payload
 
-Toto nahrazuje formát sekce AES definovaný ve specifikaci ElGamal/AES+SessionTags.
-
 Toto používá stejný formát bloku, jak je definován ve specifikaci [NTCP2](/docs/specs/ntcp2/). Jednotlivé typy bloků jsou definovány odlišně.
 
 Existují obavy, že povzbuzování implementátorů ke sdílení kódu může vést k problémům s parsováním. Implementátoři by měli pečlivě zvážit přínosy a rizika sdílení kódu a zajistit, že pravidla pro řazení a platné bloky jsou pro tyto dva kontexty odlišná.
 
+Šifrovaná délka je zbytek dat. Dešifrovaná délka je o 16 kratší než šifrovaná délka. Všechny typy bloků jsou podporovány. Typický obsah zahrnuje následující bloky:
+
 #### Payload Section Dešifrovaná data
 
-Šifrovaná délka je zbytek dat. Dešifrovaná délka je o 16 kratší než šifrovaná délka. Všechny typy bloků jsou podporovány. Typický obsah zahrnuje následující bloky:
+V šifrovaném rámci je nula nebo více bloků. Každý blok obsahuje jednobytový identifikátor, dvoubajtovou délku a nula nebo více bajtů dat.
 
 <table style="border: 1px solid var(--color-border); border-collapse: collapse;">
 <tr style="background-color: var(--color-bg-secondary);">
@@ -1612,13 +1616,13 @@ Existují obavy, že povzbuzování implementátorů ke sdílení kódu může v
 </table>
 #### Nešifrovaná data
 
-V šifrovaném rámci je nula nebo více bloků. Každý blok obsahuje jednobytový identifikátor, dvoubajtovou délku a nula nebo více bajtů dat.
-
 Pro rozšiřitelnost MUSÍ příjemci ignorovat bloky s neznámými čísly typů a zacházet s nimi jako s výplní.
 
 Šifrovaná data mají maximálně 65535 bajtů, včetně 16bajtové autentizační hlavičky, takže maximální nešifrovaná data jsou 65519 bajtů.
 
 (Poly1305 auth tag nezobrazena):
+
+Ve zprávě New Session je blok DateTime povinný a musí být prvním blokem.
 
 ```
 +----+----+----+----+----+----+----+----+
@@ -1663,23 +1667,21 @@ Maximum single block data size is 65516 bytes.
 ```
 #### Pravidla řazení bloků
 
-Ve zprávě New Session je blok DateTime povinný a musí být prvním blokem.
-
 Další povolené bloky:
-
-- Garlic Clove (typ 11)
-- Možnosti (typ 5)
-- Výplň (typ 254)
 
 Ve zprávě New Session Reply nejsou vyžadovány žádné bloky.
 
-Další povolené bloky:
-
 - Garlic Clove (typ 11)
 - Možnosti (typ 5)
 - Výplň (typ 254)
 
+Další povolené bloky:
+
 Žádné další bloky nejsou povoleny. Padding, pokud je přítomen, musí být posledním blokem.
+
+- Garlic Clove (typ 11)
+- Možnosti (typ 5)
+- Výplň (typ 254)
 
 Ve zprávě Existing Session nejsou vyžadovány žádné bloky a pořadí není specifikováno, kromě následujících požadavků:
 
@@ -1687,9 +1689,11 @@ Ukončení, pokud je přítomno, musí být posledním blokem kromě odsazení. 
 
 V jednom rámci může být více bloků Garlic Clove. V jednom rámci mohou být až dva bloky Next Key. Více bloků Padding není v jednom rámci povoleno. Ostatní typy bloků pravděpodobně nebudou mít více bloků v jednom rámci, ale není to zakázáno.
 
+Doba vypršení. Pomáhá předcházet replay útokům. Bob musí ověřit, že je zpráva aktuální, pomocí tohoto časového razítka. Bob musí implementovat Bloom filtr nebo jiný mechanismus pro předcházení replay útokům, pokud je čas platný. Bob může také použít dřívější kontrolu detekce replay pro duplicitní ephemeral klíč (buď před nebo po Elligator2 dekódování) k detekci a zahození nedávných duplicitních NS zpráv před dešifrováním. Obecně zahrnuto pouze ve zprávách New Session.
+
 #### DateTime
 
-Doba vypršení. Pomáhá předcházet replay útokům. Bob musí ověřit, že je zpráva aktuální, pomocí tohoto časového razítka. Bob musí implementovat Bloom filtr nebo jiný mechanismus pro předcházení replay útokům, pokud je čas platný. Bob může také použít dřívější kontrolu detekce replay pro duplicitní ephemeral klíč (buď před nebo po Elligator2 dekódování) k detekci a zahození nedávných duplicitních NS zpráv před dešifrováním. Obecně zahrnuto pouze ve zprávách New Session.
+Jeden dešifrovaný Garlic Clove jak je specifikován v [I2NP](/docs/specs/i2np/), s úpravami pro odstranění polí, která jsou nepoužívaná nebo redundantní. Upozornění: Tento formát se významně liší od formátu pro ElGamal/AES. Každý clove je samostatný payload blok. Garlic Cloves nesmí být fragmentovány napříč bloky nebo napříč ChaChaPoly rámci.
 
 ```
 +----+----+----+----+----+----+----+
@@ -1703,7 +1707,7 @@ timestamp :: Unix timestamp, unsigned seconds.
 ```
 #### Garlic Clove
 
-Jeden dešifrovaný Garlic Clove jak je specifikován v [I2NP](/docs/specs/i2np/), s úpravami pro odstranění polí, která jsou nepoužívaná nebo redundantní. Upozornění: Tento formát se významně liší od formátu pro ElGamal/AES. Každý clove je samostatný payload blok. Garlic Cloves nesmí být fragmentovány napříč bloky nebo napříč ChaChaPoly rámci.
+Poznámky:
 
 ```
 +----+----+----+----+----+----+----+----+
@@ -1735,7 +1739,7 @@ Message_ID :: 4 byte `Integer` I2NP message ID
 
 Expiration :: 4 bytes, seconds since the epoch
 ```
-Poznámky:
+Implementace je volitelná. Ukončit relaci. Toto musí být poslední nepadovací blok v rámci. V této relaci nebudou odeslány žádné další zprávy.
 
 - Implementátoři musí zajistit, že při čtení bloku nebudou poškozená nebo
   škodlivá data způsobovat čtení přesahující do dalšího bloku.
@@ -1750,9 +1754,9 @@ Poznámky:
 
 #### Ukončení
 
-Implementace je volitelná. Ukončit relaci. Toto musí být poslední nepadovací blok v rámci. V této relaci nebudou odeslány žádné další zprávy.
-
 Není povoleno v NS nebo NSR. Zahrnuto pouze ve zprávách Existing Session.
+
+NEIMPLEMENTOVÁNO, pro další studium. Předá aktualizované možnosti. Možnosti zahrnují různé parametry pro relaci. Více informací naleznete v sekci Analýza délky značky relace níže.
 
 ```
 +----+----+----+----+----+----+----+----+
@@ -1773,9 +1777,9 @@ addl data :: optional, 0 or more bytes, for future expansion, debugging,
 ```
 #### Možnosti
 
-NEIMPLEMENTOVÁNO, pro další studium. Předá aktualizované možnosti. Možnosti zahrnují různé parametry pro relaci. Více informací naleznete v sekci Analýza délky značky relace níže.
-
 Blok možností může mít proměnnou délku, protože může být přítomen more_options.
+
+SOTW je doporučení odesílatele pro příjemce ohledně okna příchozích značek příjemce (maximální předstih). RITW je prohlášení odesílatele o oknu příchozích značek (maximální předstih), které plánuje použít. Každá strana pak nastaví nebo upraví předstih na základě nějakého minima nebo maxima nebo jiného výpočtu.
 
 ```
 +----+----+----+----+----+----+----+----+
@@ -1824,15 +1828,15 @@ rdelay: Requested intra-message delay, 2 bytes big endian, msec average
 
 more_options :: Format undefined, for future use
 ```
-SOTW je doporučení odesílatele pro příjemce ohledně okna příchozích značek příjemce (maximální předstih). RITW je prohlášení odesílatele o oknu příchozích značek (maximální předstih), které plánuje použít. Každá strana pak nastaví nebo upraví předstih na základě nějakého minima nebo maxima nebo jiného výpočtu.
-
 Poznámky:
+
+Problémy:
 
 - Podpora pro nestandardní délku session tagu doufejme nikdy nebude
   vyžadována.
 - Okno tagu je MAX_SKIP v dokumentaci Signal.
 
-Problémy:
+Implementace je volitelná. Délka (počet odeslaných zpráv) v předchozí sadě tagů (PN). Příjemce může okamžitě smazat tagy vyšší než PN z předchozí sady tagů. Příjemce může nechat vypršet tagy menší nebo rovny PN z předchozí sady tagů po krátké době (např. 2 minuty).
 
 - Vyjednávání možností je TBD.
 - Výchozí hodnoty TBD.
@@ -1841,7 +1845,7 @@ Problémy:
 
 #### Čísla zpráv
 
-Implementace je volitelná. Délka (počet odeslaných zpráv) v předchozí sadě tagů (PN). Příjemce může okamžitě smazat tagy vyšší než PN z předchozí sady tagů. Příjemce může nechat vypršet tagy menší nebo rovny PN z předchozí sady tagů po krátké době (např. 2 minuty).
+Poznámky:
 
 ```
 +----+----+----+----+----+
@@ -1852,7 +1856,7 @@ blk :: 6
 size :: 2
 PN :: 2 bytes big endian. The index of the last tag sent in the previous tag set.
 ```
-Poznámky:
+Další DH ratchet klíč je v payload a je volitelný. Nerotujeme pokaždé. (Toto je odlišné od Signal, kde je v hlavičce a posílá se pokaždé)
 
 - Maximální PN je 65535.
 - Definice PN se rovná definici Signal, minus jedna.
@@ -1863,11 +1867,11 @@ Poznámky:
 
 #### Následující DH Ratchet veřejný klíč
 
-Další DH ratchet klíč je v payload a je volitelný. Nerotujeme pokaždé. (Toto je odlišné od Signal, kde je v hlavičce a posílá se pokaždé)
-
 Pro první ratchet, Key ID = 0.
 
 Není povoleno v NS nebo NSR. Zahrnuto pouze ve zprávách Existing Session.
+
+Poznámky:
 
 ```
 +----+----+----+----+----+----+----+----+
@@ -1896,7 +1900,7 @@ key ID :: The key ID of this key. 2 bytes, big endian
 Public Key :: The next X25519 public key, 32 bytes, little endian
               Only if bit 0 is 1
 ```
-Poznámky:
+Toto se odesílá pouze pokud byl přijat blok žádosti o potvrzení. Může být přítomno více potvrzení pro potvrzení více zpráv.
 
 - Key ID je inkrementální čítač pro lokální klíč používaný pro danou sadu tagů,
   začínající na 0.
@@ -1912,9 +1916,9 @@ Poznámky:
 
 #### Potvrzení
 
-Toto se odesílá pouze pokud byl přijat blok žádosti o potvrzení. Může být přítomno více potvrzení pro potvrzení více zpráv.
-
 Není povoleno v NS nebo NSR. Zahrnuto pouze ve zprávách Existing Session.
+
+Poznámky:
 
 ```
 +----+----+----+----+----+----+----+----+
@@ -1931,7 +1935,7 @@ for each ack:
 tagsetid :: 2 bytes, big endian, from the message being acked
 N :: 2 bytes, big endian, from the message being acked
 ```
-Poznámky:
+Požádat o in-band potvrzení. Pro nahrazení out-of-band DeliveryStatus zprávy v Garlic Clove.
 
 - ID sady tagů a N jednoznačně identifikují zprávu, která je potvrzována.
 - V prvních sadách tagů používaných pro relaci v každém směru je ID sady tagů 0.
@@ -1940,11 +1944,11 @@ Poznámky:
 
 #### Žádost o potvrzení
 
-Požádat o in-band potvrzení. Pro nahrazení out-of-band DeliveryStatus zprávy v Garlic Clove.
-
 Pokud je vyžádáno explicitní potvrzení, aktuální ID tagset a číslo zprávy (N) jsou vráceny v bloku potvrzení.
 
 Není povoleno v NS nebo NSR. Zahrnuto pouze ve zprávách Existing Session.
+
+Veškeré vyplňování je uvnitř AEAD rámců. TODO Vyplňování uvnitř AEAD by mělo přibližně odpovídat vyjednaným parametrům. TODO Alice poslala své požadované tx/rx min/max parametry ve zprávě NS. TODO Bob poslal své požadované tx/rx min/max parametry ve zprávě NSR. Aktualizované možnosti mohou být odeslány během datové fáze. Viz informace o bloku možností výše.
 
 ```
 +----+----+----+----+
@@ -1958,9 +1962,9 @@ flg :: 1 byte flags
 ```
 #### Výplň
 
-Veškeré vyplňování je uvnitř AEAD rámců. TODO Vyplňování uvnitř AEAD by mělo přibližně odpovídat vyjednaným parametrům. TODO Alice poslala své požadované tx/rx min/max parametry ve zprávě NS. TODO Bob poslal své požadované tx/rx min/max parametry ve zprávě NSR. Aktualizované možnosti mohou být odeslány během datové fáze. Viz informace o bloku možností výše.
-
 Pokud je přítomen, musí to být poslední blok v rámci.
+
+Poznámky:
 
 ```
 +----+----+----+----+----+----+----+----+
@@ -1975,7 +1979,7 @@ blk :: 254
 size :: 2 bytes, big endian, 0-65516
 padding :: zeros or random data
 ```
-Poznámky:
+Implementace by měly ignorovat neznámé typy bloků kvůli dopředné kompatibilitě.
 
 - Vyplňování samými nulami je v pořádku, protože bude zašifrováno.
 - Strategie vyplňování budou určeny později.
@@ -1988,7 +1992,7 @@ Poznámky:
 
 #### Další typy bloků
 
-Implementace by měly ignorovat neznámé typy bloků kvůli dopředné kompatibilitě.
+Toto je nejtypičtější případ použití a většina případů použití pro non-HTTP streaming bude identická s tímto případem použití. Je odeslána malá počáteční zpráva, následuje odpověď a další zprávy jsou odesílány v obou směrech.
 
 #### Budoucí práce
 
@@ -1998,8 +2002,6 @@ Implementace by měly ignorovat neznámé typy bloků kvůli dopředné kompatib
 
 ### HTTP GET
 
-Toto je nejtypičtější případ použití a většina případů použití pro non-HTTP streaming bude identická s tímto případem použití. Je odeslána malá počáteční zpráva, následuje odpověď a další zprávy jsou odesílány v obou směrech.
-
 HTTP GET se obecně vejde do jedné I2NP zprávy. Alice pošle malý požadavek s jedinou novou Session zprávou, která obsahuje odpověď leaseset. Alice zahrnuje okamžité přepnutí na nový klíč. Obsahuje podpis pro svázání s cílem. Není požadováno potvrzení.
 
 Bob okamžitě provede ratchet.
@@ -2007,6 +2009,8 @@ Bob okamžitě provede ratchet.
 Alice okamžitě provede ratchet.
 
 Pokračuje s těmito relacemi.
+
+Alice má tři možnosti:
 
 ```
 Alice                           Bob
@@ -2065,17 +2069,17 @@ Alice                           Bob
 ```
 ### HTTP POST
 
-Alice má tři možnosti:
-
 1)  Odeslat pouze první zprávu (velikost okna = 1), jako u HTTP GET. Ne
 
-    recommended.
 2)  Odeslat až do streaming window, ale pomocí stejného Elligator2-kódovaného
+
+    recommended.
+3)  Doporučená implementace. Odeslat až do streaming okna, ale pomocí
 
     cleartext public key. All messages contain same next public key
     (ratchet). This will be visible to OBGW/IBEP because they all start
     with the same cleartext. Things proceed as in 1). Not recommended.
-3)  Doporučená implementace. Odeslat až do streaming okna, ale pomocí
+Tok zpráv možnosti 3:
 
     different Elligator2-encoded cleartext public key (session) for
     each. All messages contain same next public key (ratchet). This will
@@ -2084,7 +2088,7 @@ Alice má tři možnosti:
     public key, and respond to all with the same ratchet. Alice uses
     that next public key and continues.
 
-Tok zpráv možnosti 3:
+Jediná zpráva s očekávanou jedinou odpovědí. Další zprávy nebo odpovědi mohou být odeslány.
 
 ```
 Alice                           Bob
@@ -2167,9 +2171,9 @@ Alice                           Bob
 ```
 ### Repliable Datagram
 
-Jediná zpráva s očekávanou jedinou odpovědí. Další zprávy nebo odpovědi mohou být odeslány.
-
 Podobně jako HTTP GET, ale s menšími možnostmi pro velikost okna session tag a životnost. Možná nepožadovat ratchet.
+
+Více anonymních zpráv, bez očekávaných odpovědí.
 
 ```
 Alice                           Bob
@@ -2224,9 +2228,9 @@ Alice                           Bob
 ```
 ### Více Raw Datagramů
 
-Více anonymních zpráv, bez očekávaných odpovědí.
-
 V tomto scénáři Alice požaduje relaci, ale bez vazby. Je odeslána zpráva nové relace. Žádný odpověď LS není přibalený. Odpověď DSM je přibalená (toto je jediný případ použití, který vyžaduje přibalené DSM). Žádný následující klíč není zahrnut. Žádná odpověď nebo ratchet není požadována. Žádný ratchet není odeslán. Možnosti nastaví okno session tags na nulu.
+
+Jedna anonymní zpráva, bez očekávané odpovědi.
 
 ```
 Alice                           Bob
@@ -2265,9 +2269,9 @@ Alice                           Bob
 ```
 ### Jediný Raw Datagram
 
-Jedna anonymní zpráva, bez očekávané odpovědi.
-
 Jednorázová zpráva je odeslána. Nejsou přiloženy žádné reply LS nebo DSM. Není zahrnut další klíč. Není požadována odpověď ani ratchet. Žádný ratchet není odeslán. Možnosti nastavují okno session tags na nulu.
+
+Dlouhodobé relace mohou provést ratchet nebo požádat o ratchet kdykoli, aby udržely forward secrecy od daného okamžiku. Relace musí provést ratchet, když se blíží k limitu odeslaných zpráv na relaci (65535).
 
 ```
 Alice                           Bob
@@ -2279,15 +2283,15 @@ Alice                           Bob
 ```
 ### Dlouhodobé relace
 
-Dlouhodobé relace mohou provést ratchet nebo požádat o ratchet kdykoli, aby udržely forward secrecy od daného okamžiku. Relace musí provést ratchet, když se blíží k limitu odeslaných zpráv na relaci (65535).
+Stejně jako u stávajícího protokolu ElGamal/AES+SessionTag musí implementace omezit ukládání session tagů a chránit proti útokům vyčerpání paměti.
 
 ## Úvahy o implementaci
 
 ### Obrana
 
-Stejně jako u stávajícího protokolu ElGamal/AES+SessionTag musí implementace omezit ukládání session tagů a chránit proti útokům vyčerpání paměti.
-
 Některé doporučené strategie zahrnují:
+
+Doporučené parametry a časové limity:
 
 - Pevný limit počtu uložených session tagů
 - Agresivní vypršení nečinných příchozích relací při nedostatku 
@@ -2300,7 +2304,7 @@ Některé doporučené strategie zahrnují:
 
 ### Parametry
 
-Doporučené parametry a časové limity:
+Následují doporučení pro klasifikaci příchozích zpráv.
 
 - Velikost NSR tagset: 12 tsmin a tsmax
 - Velikost ES tagset 0: tsmin 24, tsmax 160
@@ -2319,19 +2323,17 @@ Doporučené parametry a časové limity:
 
 ### Klasifikace
 
-Následují doporučení pro klasifikaci příchozích zpráv.
+Na tunnel, který je použit výhradně s tímto protokolem, proveďte identifikaci tak, jak se aktuálně provádí s ElGamal/AES+SessionTags:
 
 #### Pouze X25519
-
-Na tunnel, který je použit výhradně s tímto protokolem, proveďte identifikaci tak, jak se aktuálně provádí s ElGamal/AES+SessionTags:
 
 Nejprve považujte počáteční data za session tag a vyhledejte tento session tag. Pokud je nalezen, dešifrujte pomocí uložených dat přidružených k tomuto session tag.
 
 Pokud není nalezeno, zacházejte s počátečními daty jako s DH veřejným klíčem a nonce. Proveďte DH operaci a zadanou KDF, a pokuste se dešifrovat zbývající data.
 
-#### X25519 Sdílené s ElGamal/AES+SessionTags
-
 Na tunelu, který podporuje jak tento protokol, tak ElGamal/AES+SessionTags, klasifikujte příchozí zprávy následovně:
+
+#### X25519 Sdílené s ElGamal/AES+SessionTags
 
 Kvůli chybě ve specifikaci ElGamal/AES+SessionTags není AES blok doplněn na náhodnou délku, která není dělitelná 16. Proto je délka zpráv Existing Session mod 16 vždy 0 a délka zpráv New Session mod 16 je vždy 2 (protože ElGamal blok má délku 514 bajtů).
 
@@ -2345,15 +2347,15 @@ Pokud není nalezen a data jsou dlouhá alespoň 642 (514 + 128) bajtů a délka
 
 Upozorňujeme, že pokud bude specifikace ElGamal/AES+SessionTag aktualizována tak, aby umožňovala padding, který není násobkem 16, bude potřeba postupovat jinak.
 
-### Opětovné přenosy a přechody stavů
-
 Vrstva ratchet neprovádí opětovné přenosy a až na dvě výjimky nepoužívá časovače pro přenosy. Časovače jsou také vyžadovány pro timeout tagset.
+
+### Opětovné přenosy a přechody stavů
 
 Časovače přenosu se používají pouze pro odesílání NSR a pro odpovídání pomocí ES, když přijatý ES obsahuje požadavek ACK. Doporučený timeout je jedna sekunda. Téměř ve všech případech vyšší vrstva (datagram nebo streaming) odpoví, což vynutí NSR nebo ES, a časovač může být zrušen. Pokud se časovač spustí, odešlete prázdný payload s NSR nebo ES.
 
-#### Odpovědi vrstvy Ratchet
-
 Počáteční implementace spoléhají na obousměrný provoz ve vyšších vrstvách. To znamená, že implementace předpokládají, že provoz v opačném směru bude brzy přenášen, což vynutí jakoukoliv požadovanou odpověď na vrstvě ECIES.
+
+#### Odpovědi vrstvy Ratchet
 
 Určitý provoz však může být jednosměrný nebo s velmi malou šířkou pásma, takže neexistuje provoz vyšší vrstvy, který by generoval včasnou odpověď.
 
@@ -2363,9 +2365,9 @@ Implementace by měly spustit časovač při přijetí jedné z těchto zpráv, 
 
 Může být také vhodné použít ještě kratší timeout pro odpovědi na NS a NSR zprávy, aby se provoz co nejdříve přesunul na efektivní ES zprávy.
 
-#### NS vazba pro NSR
-
 Na ratchet vrstvě je Alice pro Boba známa pouze statickým klíčem. NS zpráva je autentifikována ([Noise](https://noiseprotocol.org/noise.html) IK sender authentication 1). To však není dostatečné pro to, aby ratchet vrstva mohla Alici cokoliv poslat, protože síťové směrování vyžaduje úplnou Destination.
+
+#### NS vazba pro NSR
 
 Před odesláním NSR musí být úplná Alice's Destination objevena buď ratchet vrstvou nebo protokolem vyšší vrstvy umožňujícím odpověď, buď odpovídající [Datagrams](/docs/specs/datagrams/) nebo [Streaming](/docs/specs/streaming/). Po nalezení leaseSet pro tuto Destination bude tento leaseSet obsahovat stejný statický klíč jako je obsažen v NS.
 
@@ -2377,9 +2379,9 @@ Alternativní přístup spočívá v udržování cache nebo databáze, kde je s
 
 Ani tato specifikace ani jiné striktně nevyžadují, aby každé NS obsahovalo Alice's Leaseset. V praxi by však mělo. Doporučený timeout odesílatele ES tagset (8 minut) je kratší než maximální timeout Leaseset (10 minut), takže může existovat malé okno, kde předchozí relace vypršela, Alice si myslí, že Bob stále má její platný Leaseset, a neposílá nový Leaseset s novým NS. Toto je téma pro další studium.
 
-#### Vícenásobné NS zprávy
-
 Pokud není přijata žádná NSR odpověď před tím, než vyšší vrstva (datagram nebo streaming) odešle další data, případně jako retransmisi, Alice musí sestavit novou NS s použitím nového dočasného klíče. Nepoužívejte opakovaně dočasný klíč z jakékoli předchozí NS. Alice musí udržovat dodatečný stav handshaku a odvozený receive tagset, aby mohla přijímat NSR zprávy v odpověď na jakékoli NSR, které bylo odesláno.
+
+#### Vícenásobné NS zprávy
 
 Implementace mohou omezit celkový počet odeslaných NS zpráv nebo rychlost odesílání NS zpráv, a to buď pomocí zařazování do fronty nebo zahazování zpráv vyšších vrstev před jejich odesláním.
 
@@ -2389,9 +2391,9 @@ Pro každý obdržený NS generuje Bob odchozí NSR tagset, odešle NSR, provede
 
 Je to téma pro další studium, zda si Bob může zvolit spekulativně poslat ES zprávy ihned po NSR, ještě před obdržením první ES od Alice. V určitých scénářích a vzorcích provozu by to mohlo ušetřit značnou šířku pásma a výkon CPU. Tato strategie může být založena na heuristice jako jsou vzorce provozu, procento ES obdržených v první sadě tagů relace nebo jiná data.
 
-#### Více NSR zpráv
-
 Pro každou přijatou NS zprávu, dokud není přijata ES zpráva, musí Bob odpovědět novým NSR, buď kvůli odesílání provozu vyšší vrstvy, nebo kvůli vypršení časovače odesílání NSR.
+
+#### Více NSR zpráv
 
 Každý NSR používá handshake stav a tagset odpovídající příchozí NS. Bob musí udržovat handshake stav a tagset pro všechny přijaté NS zprávy, dokud není přijata ES zpráva.
 
@@ -2403,17 +2405,17 @@ Jakmile Alice obdrží NSR, Alice provede split() pro odvození ES session keys.
 
 Ostatní příchozí NSR tagsets mohou být brzy odstraněny nebo může být povoleno jejich vypršení, ale Alice by je měla ponechat na krátkou dobu, aby dešifrovala jakékoli další NSR zprávy, které budou přijaty.
 
-### Prevence opakování
-
 Bob musí implementovat Bloom filtr nebo jiný mechanismus pro prevenci replay útoků NS, pokud je zahrnutý DateTime nedávný, a odmítnout NS zprávy, kde je DateTime příliš starý. Bob může také použít dřívější kontrolu detekce opakování pro duplicitní dočasný klíč (buď před nebo po Elligator2 dekódování) k detekci a zahození nedávných duplicitních NS zpráv před dešifrováním.
+
+### Prevence opakování
 
 Zprávy NSR a ES mají inherentní ochranu proti opakovanému přehrání, protože session tag je určen k jednorázovému použití.
 
 Garlic zprávy mají také ochranu proti opakovanému přehrání, pokud router implementuje Bloomův filtr na úrovni celého routeru založený na ID I2NP zprávy.
 
-## Související změny
-
 Vyhledávání v databázi z ECIES destinací: Viz [Prop154](/proposals/154-ratchet/), nyní začleněno do [I2NP](/docs/specs/i2np/) pro verzi 0.9.46.
+
+## Související změny
 
 Tato specifikace vyžaduje podporu LS2 pro publikování veřejného klíče X25519 s leaseset. Nejsou nutné žádné změny ve specifikacích LS2 v [I2NP](/docs/specs/i2np/). Veškerá podpora byla navržena, specifikována a implementována v [Prop123](/proposals/123-new-netdb-entries/) implementovaném ve verzi 0.9.38.
 
@@ -2423,13 +2425,15 @@ Možnost potřebná k povolení ECIES je jediná I2CP vlastnost pro I2CP, BOB, S
 
 Typické hodnoty jsou i2cp.leaseSetEncType=4 pouze pro ECIES, nebo i2cp.leaseSetEncType=4,0 pro duální klíče ECIES a ElGamal.
 
-## Kompatibilita
-
 Jakýkoliv router podporující LS2 s duálními klíči (0.9.38 nebo vyšší) by měl podporovat připojení k cílům s duálními klíči.
+
+## Kompatibilita
 
 Cíle pouze s ECIES vyžadují, aby byla většina floodfillů aktualizována na verzi 0.9.46, aby mohly získávat šifrované odpovědi na vyhledávání. Viz [Prop154](/proposals/154-ratchet/).
 
 Destinace pouze s ECIES se mohou připojit pouze k jiným destinacím, které jsou buď také pouze s ECIES, nebo mají dvojitý klíč.
+
+Destinace pouze s ECIES se mohou připojit pouze k jiným destinacím, které jsou buď pouze ECIES, nebo dual-key.
 
 ## Reference
 

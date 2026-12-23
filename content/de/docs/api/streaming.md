@@ -309,25 +309,29 @@ Ab Version 0.9.18 können Pings und Pongs eine Nutzlast enthalten. Die Nutzlast 
 
 Streaming kann so konfiguriert werden, dass das Senden von Pongs mit der Konfiguration i2p.streaming.answerPings=false deaktiviert wird.
 
-### 0-RTT Probleme {#0rtt}
+### Payloads der Länge null {#zero}
 
-Wie oben erwähnt, ermöglicht Streaming im Gegensatz zu TCP die 0-RTT-Zustellung von Daten, indem Daten im SYN-Paket gebündelt werden. Dies ist die bevorzugte Implementierung. AUSSERDEM erlaubt Streaming zusätzliche Datenpakete (bis zur anfänglichen Fenstergröße), die nach dem SYN gesendet werden, bevor das SYN-ACK empfangen wird. Diese Pakete haben eine von Null verschiedene Sequenznummer, haben das SYN-Flag nicht gesetzt und haben eine sendStreamID von Null.
+Pakete mit einer Sequenznummer größer als null, aber einer Nutzlast der Länge null, sollten selten sein, sind jedoch zulässig. Sie können beispielsweise erzeugt werden, wenn ein Paket mit einem CLOSE-Flag gesendet wird.
 
-Empfänger sollten für ungeordnete oder verlorene Pakete während des Handshakes ausgelegt sein, einschließlich des Ankommens von Datenpaketen vor dem SYN. Die bevorzugte Implementierung ist es, Nicht-SYN-Pakete für eine unbekannte ID in eine Warteschlange einzureihen, anstatt sie zu verwerfen, und sie nach dem Empfang des SYN aus der Warteschlange abzurufen.
+### 0-RTT-Probleme {#0rtt}
 
-In umgekehrter Richtung sind die Abläufe ähnlich. Der Verbindungsempfänger (Bob) sollte das Senden des SYN-ACK verzögern (ACK DELAY) und kurz auf Daten von der Anwendung warten. Beim Erhalt von Daten von der Anwendung sollten diese (bis zur maximalen Paketgröße) in das SYN-ACK-Paket eingefügt und gesendet werden. Zusätzliche Datenpakete, bis zur anfänglichen Fenstergröße, können ebenfalls gesendet werden, ohne auf eine ACK-Bestätigung des SYN-ACK zu warten.
+Wie oben erwähnt, erlaubt Streaming im Gegensatz zu TCP eine 0-RTT-Zustellung von Daten, indem Daten in das SYN-Paket gebündelt werden. Dies ist die bevorzugte Implementierung. AUSSERDEM erlaubt Streaming, zusätzliche Datenpakete (bis zur anfänglichen Fenstergröße) nach dem SYN und vor dem Empfang des SYN-ACK zu senden. Diese Pakete haben eine von Null verschiedene Sequenznummer, kein gesetztes SYN-Flag und eine sendStreamID von Null.
 
-Der Ursprungssender sollte alle Datenpakete puffern, die vor dem SYN-ACK empfangen werden, genauso wie bei der Behandlung von Paketen außerhalb der Reihenfolge nach Abschluss des Handshakes.
+Empfänger sollten darauf ausgelegt sein, dass während des Handshakes Pakete außer der Reihe oder verloren gehen können, einschließlich der Möglichkeit, dass Datenpakete vor dem SYN eintreffen. Die bevorzugte Implementierung besteht darin, Nicht-SYN-Pakete für eine unbekannte ID in eine Warteschlange einzureihen statt sie zu verwerfen und sie nach dem Empfang des SYN aus der Warteschlange abzurufen.
 
-### Testen von Streaming-Bibliotheken {#testing}
+In der Gegenrichtung verhält es sich ähnlich. Der Verbindungsempfänger (Bob) sollte das Senden des SYN-ACK verzögern (ACK DELAY) und kurz auf Daten von der Anwendung warten. Sobald Daten von der Anwendung empfangen werden, sollten diese (bis zur maximalen Paketgröße) in das SYN-ACK-Paket aufgenommen und gesendet werden. Zusätzliche Datenpakete bis zur anfänglichen Fenstergröße können ebenfalls gesendet werden, ohne auf ein ACK des SYN-ACK zu warten.
 
-Für Entwickler, die neue oder geänderte Streaming-Bibliotheken testen, bietet Java I2P ein einfaches lokales Test-Hilfsprogramm für reproduzierbare Tests realer Netzwerkbedingungen, einschließlich Latenz, Paketverlust und Delay-Jitter. Es ist ein kleiner Stub, der nur einen I2CP-Server für lokale Verbindungen implementiert.
+Der Originator sollte alle Datenpakete puffern, die vor dem SYN-ACK empfangen werden, genauso wie die Out-of-order-Behandlung nach Abschluss des Handshakes.
 
-Entwickler sollten mit einer breiten Palette typischer Parameter testen, einschließlich Latenz von 10ms bis mindestens 15s und Paketverlust von 0 bis 10%. Das Hinzufügen von Jitter erleichtert das Testen der Behandlung von Paketen außer der Reihenfolge.
+### Streaming-Bibliotheken testen {#testing}
 
-Dies ist auch eine gute Konfiguration, um Pufferüberläufe (CHOKE/UNCHOKE) zu testen, indem man eine der beiden Anwendungen manuell pausiert.
+Für Entwickler, die neue oder geänderte Streaming-Bibliotheken testen, bietet Java I2P ein einfaches lokales Testwerkzeug für reproduzierbare Tests realer Netzwerkbedingungen, einschließlich Latenz, Paketverlust und Verzögerungs-Jitter. Es ist ein kleiner Stub, der nur einen I2CP-Server für lokale Verbindungen implementiert.
 
-Aus dem i2p.i2p Quellcode-Paket:
+Entwickler sollten mit einem breiten Spektrum typischer Parameter testen, einschließlich Latenz von 10 ms bis mindestens 15 s und Paketverlust von 0 bis 10 %. Durch das Hinzufügen von Jitter lässt sich die Behandlung von Paketen außerhalb der Reihenfolge einfach testen.
+
+Dies ist ebenfalls ein gutes Setup, um Buffer Overflow (CHOKE/UNCHOKE) zu testen, indem eine der beiden Anwendungen manuell angehalten wird.
+
+Aus dem Quellpaket i2p.i2p:
 
 - `I2PSocketManagerFactory` negotiates or reuses a router session via I2CP.  
 - If no key is provided, a new destination is automatically generated.  
@@ -336,17 +340,17 @@ Aus dem i2p.i2p Quellcode-Paket:
 
 ### i2p.streaming.profile Hinweise {#profile}
 
-Diese Option unterstützt zwei Werte; 1=bulk und 2=interactive. Die Option gibt der Streaming-Bibliothek und/oder dem router einen Hinweis auf das erwartete Verkehrsmuster.
+Diese Option unterstützt zwei Werte: 1=bulk und 2=interactive. Die Option liefert der Streaming-Bibliothek und/oder dem Router einen Hinweis darauf, welches Verkehrsmuster zu erwarten ist.
 
-"Bulk" bedeutet die Optimierung für hohe Bandbreite, möglicherweise auf Kosten der Latenz. Dies ist die Standardeinstellung. "Interactive" bedeutet die Optimierung für niedrige Latenz, möglicherweise auf Kosten der Bandbreite oder Effizienz. Optimierungsstrategien, falls vorhanden, sind implementierungsabhängig und können Änderungen außerhalb des Streaming-Protokolls beinhalten.
+„Bulk“ bedeutet, auf hohe Bandbreite zu optimieren, möglicherweise auf Kosten der Latenz. Dies ist die Standardeinstellung. „Interactive“ bedeutet, auf niedrige Latenz zu optimieren, möglicherweise auf Kosten von Bandbreite oder Effizienz. Optimierungsstrategien, falls vorhanden, sind implementierungsabhängig und können Änderungen außerhalb des Streaming-Protokolls umfassen.
 
-Bis zur API-Version 0.9.63 gab Java I2P einen Fehler für jeden anderen Wert als 1 (bulk) zurück und der tunnel konnte nicht gestartet werden. Ab API 0.9.64 ignoriert Java I2P den Wert. Bis zur API-Version 0.9.63 ignorierte i2pd diese Option; sie ist in i2pd ab API 0.9.64 implementiert.
+Bis einschließlich API-Version 0.9.63 gab Java I2P für jeden anderen Wert als 1 (bulk) einen Fehler zurück, und der tunnel konnte nicht gestartet werden. Ab API 0.9.64 ignoriert Java I2P den Wert. Bis einschließlich API-Version 0.9.63 ignorierte i2pd diese Option; sie ist in i2pd ab API 0.9.64 implementiert.
 
-Obwohl das Streaming-Protokoll ein Flag-Feld enthält, um die Profil-Einstellung an das andere Ende zu übertragen, ist dies in keinem bekannten router implementiert.
+Obwohl das Streaming-Protokoll ein Flag-Feld enthält, um die Profileinstellung an das andere Ende zu übermitteln, ist dies in keinem bekannten Router implementiert.
 
-### Control Block Sharing {#sharing}
+### Control Block teilen {#sharing}
 
-Die Streaming-Bibliothek unterstützt "TCP" Control Block Sharing. Dabei werden drei wichtige Parameter der Streaming-Bibliothek (Fenstergröße, Round-Trip-Zeit, Round-Trip-Zeit-Varianz) zwischen Verbindungen zum gleichen entfernten Peer geteilt. Dies wird für "temporäres" Sharing beim Öffnen/Schließen von Verbindungen verwendet, nicht für "Ensemble"-Sharing während einer Verbindung (Siehe [RFC 2140](http://www.ietf.org/rfc/rfc2140.txt)). Es gibt eine separate Freigabe pro ConnectionManager (d.h. pro lokale Destination), damit keine Informationen an andere Destinations auf demselben router weitergegeben werden. Die Freigabedaten für einen bestimmten Peer laufen nach wenigen Minuten ab. Die folgenden Control Block Sharing Parameter können pro router eingestellt werden:
+Die Streaming-Bibliothek unterstützt "TCP"-Control-Block-Sharing. Dadurch werden drei wichtige Parameter der Streaming-Bibliothek (Fenstergröße, Round-Trip-Time, Round-Trip-Time-Varianz) über Verbindungen zu demselben entfernten Peer hinweg geteilt. Dies wird für "temporäres" Sharing beim Öffnen/Schließen von Verbindungen verwendet, nicht für "Ensemble"-Sharing während einer Verbindung (siehe [RFC 2140](http://www.ietf.org/rfc/rfc2140.txt)). Es gibt einen separaten Share pro ConnectionManager (d. h. pro lokalem Destination), sodass keine Informationen an andere Destinations auf demselben Router gelangen. Die Share-Daten für einen bestimmten Peer verfallen nach einigen Minuten. Die folgenden Control-Block-Sharing-Parameter können pro Router festgelegt werden:
 
 1. **SYN sent** — initiator includes optional data.  
 2. **SYN/ACK response** — responder includes optional data.  
@@ -355,7 +359,7 @@ Die Streaming-Bibliothek unterstützt "TCP" Control Block Sharing. Dabei werden 
 
 ### Weitere Parameter {#other}
 
-Die folgenden Parameter sind empfohlene Standardwerte. Standardwerte können variieren, abhängig von der Implementierung:
+Die folgenden Parameter sind empfohlene Standardwerte. Die Standardwerte können variieren und sind implementierungsabhängig:
 
 - The streaming layer continuously adapts to network latency and throughput via RTT-based feedback.  
 - Applications perform best when routers are contributing peers (participating tunnels enabled).  
@@ -363,11 +367,11 @@ Die folgenden Parameter sind empfohlene Standardwerte. Standardwerte können var
 
 ### Geschichte {#history}
 
-Die streaming library ist organisch für I2P gewachsen - zuerst implementierte mihi die "Mini-Streaming-Bibliothek" als Teil von I2PTunnel, die auf eine Fenstergröße von 1 Nachricht beschränkt war (erforderte eine ACK vor dem Senden der nächsten), und dann wurde sie zu einer generischen Streaming-Schnittstelle refaktoriert (nach dem Vorbild von TCP-Sockets) und die vollständige Streaming-Implementierung wurde mit einem Sliding-Window-Protokoll und Optimierungen bereitgestellt, um das hohe Bandbreite × Verzögerungs-Produkt zu berücksichtigen. Einzelne Streams können die maximale Paketgröße und andere Optionen anpassen. Die Standard-Nachrichtengröße ist so gewählt, dass sie genau in zwei 1K I2NP tunnel messages passt und stellt einen vernünftigen Kompromiss zwischen den Bandbreitenkosten der Neuübertragung verlorener Nachrichten und der Latenz und dem Overhead mehrerer Nachrichten dar.
+Die Streaming-Bibliothek ist für I2P organisch gewachsen – zunächst implementierte mihi die „mini streaming library“ als Teil von I2PTunnel, die auf eine Fenstergröße von 1 Nachricht beschränkt war (es war eine ACK erforderlich, bevor die nächste gesendet werden konnte), und dann wurde sie in eine generische Streaming-Schnittstelle (analog zu TCP-Sockets) herausrefaktoriert, und die vollständige Streaming-Implementierung wurde mit einem Sliding-Window-Protokoll und Optimierungen bereitgestellt, die das hohe Bandbreite-mal-Verzögerungs-Produkt berücksichtigen. Einzelne Streams können die maximale Paketgröße und andere Optionen anpassen. Die Standard-Nachrichtengröße ist so gewählt, dass sie genau in zwei 1K-I2NP-tunnel-Nachrichten passt, und stellt einen vernünftigen Kompromiss dar zwischen den Bandbreitekosten der erneuten Übertragung verlorener Nachrichten und der Latenz sowie dem Overhead mehrerer Nachrichten.
 
 ## Interoperability and Best Practices
 
-Das Verhalten der Streaming-Bibliothek hat einen tiefgreifenden Einfluss auf die Anwendungsebenen-Performance und ist daher ein wichtiger Bereich für weitere Analysen.
+Das Verhalten der Streaming-Bibliothek hat erhebliche Auswirkungen auf die Leistung auf Anwendungsebene und ist daher ein wichtiger Bereich für weitere Analysen.
 
 - Always test against both **Java I2P** and **i2pd** to ensure full compatibility.  
 - Although the protocol is standardized, minor implementation differences may exist.  

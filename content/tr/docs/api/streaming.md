@@ -309,23 +309,27 @@ Bir pong paketi ECHO bayrağının ayarlanmış olması gerekir. sendStreamId s�
 
 Streaming, i2p.streaming.answerPings=false yapılandırması ile pong gönderimini devre dışı bırakacak şekilde yapılandırılabilir.
 
+### Sıfır uzunluklu payload'lar {#zero}
+
+Sıra numarası sıfırdan büyük, ancak payload uzunluğu sıfır olan paketler nadir olmalıdır, ancak geçerlidir. Örneğin, CLOSE flag'i olan bir paket gönderilirken üretilebilirler.
+
 ### 0-RTT Sorunları {#0rtt}
 
-Yukarıda belirtildiği gibi, TCP'den farklı olarak, streaming veriyi SYN paketine dahil ederek 0-RTT veri iletimi sağlar. Bu tercih edilen uygulamadır. AYRICA, streaming SYN-ACK alınmadan önce SYN'den sonra ek veri paketlerinin (başlangıç pencere boyutuna kadar) gönderilmesine izin verir. Bu paketler sıfır olmayan bir sıra numarasına sahip olacak, SYN bayrağı ayarlanmayacak ve sıfır sendStreamID'ye sahip olacaktır.
+Yukarıda belirtildiği gibi, TCP'den farklı olarak streaming, verinin SYN paketi içinde paketlenmesiyle 0-RTT veri teslimine olanak tanır. Bu, tercih edilen uygulamadır. AYRICA, streaming SYN'den sonra ve SYN-ACK alınmadan önce ek veri paketlerinin (başlangıç pencere boyutuna kadar) gönderilmesine izin verir. Bu paketler sıfır olmayan bir sequence number'a sahip olacak, SYN flag'i set edilmemiş olacak ve sıfır sendStreamID'ye sahip olacaktır.
 
-Alıcılar, handshake sırasında sıra dışı veya düşen paketler için tasarım yapmalıdır; bu, SYN'den önce veri paketlerinin gelmesi durumunu da içerir. Tercih edilen uygulama, bilinmeyen bir ID için SYN olmayan paketleri bırakmak yerine kuyruğa almak ve SYN alındıktan sonra bunları kuyruktan geri almaktır.
+Alıcılar, handshake sırasında sırasız veya düşürülmüş paketleri hesaba katacak şekilde tasarım yapmalı; buna veri paketlerinin SYN'den önce ulaşması da dahildir. Tercih edilen uygulama, bilinmeyen bir ID için SYN olmayan paketleri düşürmek yerine kuyruğa almak ve SYN alındıktan sonra bunları kuyruktan almaktır.
 
-Ters yönde de durum benzerdir. Bağlantı alıcısı (Bob) SYN-ACK göndermeyi geciktirmeli (ACK DELAY) ve uygulamadan gelen veri için kısa bir süre beklemelidir. Uygulamadan veri aldığında, bunu (maksimum paket boyutuna kadar) SYN-ACK paketine koymalı ve göndermelidir. İlk pencere boyutuna kadar ek veri paketleri de SYN-ACK'nin ACK'sını beklemeden gönderilebilir.
+Ters yönde de durum benzerdir. Bağlantı alıcısı (Bob), SYN-ACK göndermeyi geciktirmeli (ACK DELAY) ve uygulamadan veri gelmesi için kısa bir süre beklemelidir. Uygulamadan veri alındığında, bunu (maksimum paket boyutuna kadar) SYN-ACK paketine koyup göndermelidir. Başlangıç pencere boyutuna kadar ek veri paketleri de SYN-ACK'in ACK'ini beklemeden gönderilebilir.
 
-Başlatıcı, SYN-ACK'den önce alınan tüm veri paketlerini tamponlamalıdır, bu da el sıkışma tamamlandıktan sonraki sıra dışı işleme ile aynıdır.
+Başlatan taraf, SYN-ACK'ten önce alınan tüm veri paketlerini, handshake tamamlandıktan sonraki out-of-order işlemeyle aynı şekilde tamponlamalıdır.
 
 ### Streaming Kütüphanelerini Test Etme {#testing}
 
-Yeni veya değiştirilmiş streaming kütüphanelerini test eden geliştiriciler için Java I2P, gecikme, paket kaybı ve gecikme jitter'ı dahil gerçek ağ koşullarının tekrarlanabilir testleri için basit bir yerel test yardımcı programı sağlar. Bu, yalnızca yerel bağlantılar için I2CP sunucusu uygulayan küçük bir saplama programıdır.
+Yeni veya değiştirilmiş streaming kütüphanelerini test eden geliştiriciler için Java I2P, gecikme, paket kaybı ve gecikme jitter'ı dahil olmak üzere gerçek ağ koşullarının tekrarlanabilir şekilde test edilmesi için basit bir yerel test aracı sunar. Yalnızca yerel bağlantılar için bir I2CP sunucusu uygulayan küçük bir stub'dır.
 
-Geliştiriciler, 10ms'den en az 15s'ye kadar gecikme ve %0 ile %10 arasında paket kaybı dahil olmak üzere geniş bir tipik parametre yelpazesi ile test etmelidir. Jitter eklemek, sıra dışı işleme testini kolaylaştırır.
+Geliştiriciler, 10 ms'den en az 15 s'ye kadar gecikme ve %0 ila %10 arasında paket kaybı dahil olmak üzere çok çeşitli tipik parametrelerle test yapmalıdır. Jitter eklemek, sıra dışı paket işlemenin test edilmesini kolaylaştırır.
 
-Bu aynı zamanda iki uygulamadan birini manuel olarak askıya alarak buffer overflow (CHOKE/UNCHOKE) test etmek için iyi bir kurulum.
+Bu ayrıca, iki uygulamadan birini elle askıya alarak buffer overflow (CHOKE/UNCHOKE) testi yapmak için de iyi bir kurulumdur.
 
 i2p.i2p kaynak paketinden:
 
@@ -334,19 +338,19 @@ i2p.i2p kaynak paketinden:
 - Developers can pass I2CP options (e.g., tunnel lengths, encryption types, or connection settings) through the `options` map.  
 - `I2PSocket` and `I2PServerSocket` mirror standard Java `Socket` interfaces, making migration straightforward.
 
-### i2p.streaming.profile Notları {#profile}
+### i2p.streaming.profile Notlar {#profile}
 
-Bu seçenek iki değeri destekler; 1=toplu ve 2=etkileşimli. Bu seçenek, streaming kütüphanesi ve/veya router'a beklenen trafik desenine dair bir ipucu sağlar.
+Bu seçenek iki değeri destekler; 1=bulk ve 2=interactive. Seçenek, beklenen trafik deseni hakkında streaming library ve/veya router'a bir ipucu sağlar.
 
-"Bulk" yüksek bant genişliği için optimize etmeyi, muhtemelen gecikme pahasına yapmayı ifade eder. Bu varsayılan ayardır. "Interactive" düşük gecikme için optimize etmeyi, muhtemelen bant genişliği veya verimlilik pahasına yapmayı ifade eder. Optimizasyon stratejileri, varsa, uygulamaya bağlıdır ve akış protokolü dışındaki değişiklikleri de içerebilir.
+"Bulk", gecikme pahasına da olsa yüksek bant genişliği için optimize etmek anlamına gelir. Bu varsayılandır. "Interactive", bant genişliği veya verimlilik pahasına da olsa düşük gecikme için optimize etmek anlamına gelir. Varsa optimizasyon stratejileri uygulamaya bağlıdır ve streaming protokolünün dışındaki değişiklikleri içerebilir.
 
-API sürüm 0.9.63'e kadar, Java I2P 1 (toplu) dışındaki herhangi bir değer için hata döndürür ve tunnel başlatılamazdı. API 0.9.64 itibariyle, Java I2P bu değeri görmezden gelir. API sürüm 0.9.63'e kadar, i2pd bu seçeneği görmezden gelirdi; API 0.9.64 itibariyle i2pd'de uygulanmıştır.
+API 0.9.63 sürümüne kadar Java I2P, 1 (bulk) dışındaki herhangi bir değer için hata döndürürdü ve tunnel başlatılamazdı. API 0.9.64 itibarıyla Java I2P bu değeri yok sayar. API 0.9.63 sürümüne kadar i2pd bu seçeneği yok sayıyordu; API 0.9.64 itibarıyla i2pd'de uygulanmaktadır.
 
-Streaming protokolü profil ayarını diğer uca iletmek için bir bayrak alanı içerse de, bu özellik bilinen hiçbir router'da uygulanmamıştır.
+Streaming protokolü, profil ayarını diğer uca aktarmak için bir flag alanı içermesine rağmen bu, bilinen hiçbir router'da uygulanmamıştır.
 
 ### Kontrol Bloğu Paylaşımı {#sharing}
 
-Streaming kütüphanesi "TCP" Kontrol Bloğu paylaşımını destekler. Bu, aynı uzak eşe (peer) yapılan bağlantılar arasında üç önemli streaming kütüphanesi parametresini (pencere boyutu, gidiş-dönüş süresi, gidiş-dönüş süresi varyansı) paylaşır. Bu, bağlantı sırasında "ensemble" paylaşım değil, bağlantı açma/kapama zamanında "temporal" paylaşım için kullanılır ([RFC 2140](http://www.ietf.org/rfc/rfc2140.txt)'a bakınız). Aynı router üzerindeki diğer Destination'lara bilgi sızıntısı olmaması için ConnectionManager başına (yani yerel Destination başına) ayrı bir paylaşım vardır. Belirli bir eş için paylaşım verisi birkaç dakika sonra sona erer. Aşağıdaki Kontrol Bloğu Paylaşım parametreleri router başına ayarlanabilir:
+Streaming kütüphanesi "TCP" Kontrol Bloğu paylaşımını destekler. Bu, aynı uzak eşe olan bağlantılar arasında üç önemli streaming kütüphanesi parametresini (pencere boyutu, gidiş-dönüş süresi, gidiş-dönüş süresi varyansı) paylaşır. Bu, bağlantı açma/kapama sırasında "temporal" paylaşım için kullanılır, bağlantı sırasında "ensemble" paylaşım için değil (Bkz. [RFC 2140](http://www.ietf.org/rfc/rfc2140.txt)). Her ConnectionManager için (yani yerel Destination başına) ayrı bir paylaşım vardır; böylece aynı router üzerindeki diğer Destination'lara bilgi sızması olmaz. Belirli bir eş için paylaşım verisi birkaç dakika sonra sona erer. Aşağıdaki Kontrol Bloğu Paylaşımı parametreleri router başına ayarlanabilir:
 
 1. **SYN sent** — initiator includes optional data.  
 2. **SYN/ACK response** — responder includes optional data.  
@@ -355,19 +359,19 @@ Streaming kütüphanesi "TCP" Kontrol Bloğu paylaşımını destekler. Bu, ayn�
 
 ### Diğer Parametreler {#other}
 
-Aşağıdaki parametreler önerilen varsayılan değerlerdir. Varsayılan değerler uygulamaya bağlı olarak değişebilir:
+Aşağıdaki parametreler önerilen varsayılan değerlerdir. Varsayılanlar, uygulamaya bağlı olarak değişebilir:
 
 - The streaming layer continuously adapts to network latency and throughput via RTT-based feedback.  
 - Applications perform best when routers are contributing peers (participating tunnels enabled).  
 - TCP-like congestion control mechanisms prevent overloading slow peers and help balance bandwidth use across tunnels.
 
-### Geçmiş {#history}
+### Tarihçe {#history}
 
-Streaming kütüphanesi I2P için organik olarak büyüdü - önce mihi, I2PTunnel'ın bir parçası olarak "mini streaming kütüphanesini" uyguladı, bu da 1 mesajlık pencere boyutuyla sınırlıydı (bir sonrakini göndermeden önce ACK gerektiriyordu), daha sonra genel bir streaming arayüzüne (TCP soketlerini yansıtan) yeniden yapılandırıldı ve tam streaming uygulaması, kayan pencere protokolü ve yüksek bant genişliği x gecikme ürününü hesaba katacak optimizasyonlarla dağıtıldı. Bireysel akışlar maksimum paket boyutunu ve diğer seçenekleri ayarlayabilir. Varsayılan mesaj boyutu, tam olarak iki adet 1K I2NP tunnel mesajına sığacak şekilde seçilmiştir ve kayıp mesajları yeniden iletmenin bant genişliği maliyetleri ile birden fazla mesajın gecikme süresi ve ek yükü arasında makul bir dengeyi temsil eder.
+Streaming kütüphanesi I2P için organik olarak gelişti: önce mihi, I2PTunnel'ın bir parçası olarak "mini streaming kütüphanesi"ni uyguladı; bu kütüphane 1 mesajlık pencere boyutuyla sınırlıydı (bir sonrakini göndermeden önce ACK gerektiriyordu), ardından genel bir streaming arayüzüne (TCP socket'lerini yansıtacak şekilde) refactor edildi ve tam streaming uygulaması, kayan pencere protokolü ve yüksek bant genişliği x gecikme çarpımını dikkate alan optimizasyonlarla devreye alındı. Bireysel stream'ler maksimum paket boyutunu ve diğer seçenekleri ayarlayabilir. Varsayılan mesaj boyutu, tam olarak iki 1K I2NP tunnel mesajına sığacak şekilde seçilmiştir ve kaybolan mesajların yeniden iletilmesinin bant genişliği maliyetleri ile birden çok mesajın gecikme ve ek yükü arasında makul bir denge sunar.
 
 ## Interoperability and Best Practices
 
-Streaming kütüphanesinin davranışı, uygulama seviyesindeki performans üzerinde derin bir etkiye sahiptir ve bu nedenle daha fazla analiz için önemli bir alandır.
+Streaming kütüphanesinin davranışı, uygulama düzeyindeki performans üzerinde derin bir etkiye sahiptir ve bu nedenle daha fazla analiz için önemli bir alandır.
 
 - Always test against both **Java I2P** and **i2pd** to ensure full compatibility.  
 - Although the protocol is standardized, minor implementation differences may exist.  

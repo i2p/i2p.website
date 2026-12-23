@@ -309,23 +309,27 @@ Od verze 0.9.18 mohou ping a pong obsahovat užitečný obsah. Užitečný obsah
 
 Streaming může být nakonfigurován tak, aby zakázal odesílání pongů pomocí konfigurace i2p.streaming.answerPings=false.
 
+### Payloady s nulovou délkou {#zero}
+
+Pakety s sekvenčním číslem větším než nula, ale s payloadem nulové délky, by měly být vzácné, avšak jsou přípustné. Mohou být generovány například při odesílání paketu s příznakem CLOSE.
+
 ### Problémy s 0-RTT {#0rtt}
 
-Jak bylo uvedeno výše, na rozdíl od TCP umožňuje streaming 0-RTT doručování dat pomocí zabalení dat do SYN paketu. Toto je preferovaná implementace. TAKÉ streaming povoluje odeslání dalších datových paketů (až do velikosti počátečního okna) po SYN, před přijetím SYN-ACK. Tyto pakety budou mít nenulové pořadové číslo, nebudou mít nastaven příznak SYN a budou mít nulové sendStreamID.
+Jak bylo uvedeno výše, na rozdíl od TCP umožňuje streaming doručení dat s 0-RTT tím, že data zabalí do SYN paketu. Toto je preferovaná implementace. Streaming také umožňuje odeslat další datové pakety (až do velikosti počátečního okna) po SYN, ještě před přijetím SYN-ACK. Tyto pakety budou mít nenulové pořadové číslo, nebudou mít nastaven příznak SYN a budou mít nulový sendStreamID.
 
-Příjemci by měli navrhovat s ohledem na pakety doručené mimo pořadí nebo ztracené pakety během handshake, včetně situace kdy datové pakety dorazí před SYN. Preferovaná implementace je zařadit do fronty, nikoli zahazovat, non-SYN pakety pro neznámé ID a načíst je z fronty poté, co je přijat SYN.
+Přijímače by měly být navrženy tak, aby zvládly pakety přicházející v jiném pořadí nebo zahozené během handshake, včetně případu, kdy datové pakety dorazí před SYN. Preferovaná implementace spočívá v zařazení paketů jiných než SYN pro neznámé ID do fronty, nikoli v jejich zahození, a v jejich vyjmutí z fronty po přijetí SYN.
 
-V opačném směru jsou věci podobné. Příjemce připojení (Bob) by měl zpozdit odeslání SYN-ACK (ACK DELAY) a krátkou dobu počkat na data z aplikace. Po přijetí dat z aplikace je vložit (až do maximální velikosti paketu) do SYN-ACK paketu a odeslat ho. Další datové pakety, až do velikosti počátečního okna, mohou být také odeslány, aniž by se čekalo na ACK pro SYN-ACK.
+V opačném směru je situace podobná. Příjemce spojení (Bob) by měl zdržet odeslání SYN-ACK (ACK DELAY) a krátkou dobu čekat na data z aplikace. Po přijetí dat z aplikace by je měl (do maximální velikosti paketu) vložit do paketu SYN-ACK a odeslat. Mohou být také odeslány další datové pakety až do počáteční velikosti okna, bez čekání na ACK pro SYN-ACK.
 
-Původce by měl ukládat do bufferu všechny datové pakety přijaté před SYN-ACK, stejně jako při zpracování pořadí po dokončení handshaku.
+Iniciátor by měl ukládat do bufferu všechny datové pakety přijaté před SYN-ACK, stejně jako při zpracování mimo pořadí po dokončení handshake.
 
-### Testování Streaming knihoven {#testing}
+### Testování streamingových knihoven {#testing}
 
-Pro vývojáře testující nové nebo změněné streamovací knihovny poskytuje Java I2P jednoduchý místní testovací nástroj pro reprodukovatelné testování skutečných síťových podmínek, včetně latence, ztráty paketů a kolísání zpoždění. Jedná se o malý stub implementující pouze I2CP server pro místní připojení.
+Pro vývojáře, kteří testují nové nebo změněné streamovací knihovny, poskytuje Java I2P jednoduchý lokální testovací nástroj pro reprodukovatelné testování reálných síťových podmínek, včetně latence, ztráty paketů a kolísání zpoždění. Jde o malý stub, který implementuje pouze I2CP server pro lokální připojení.
 
-Vývojáři by měli testovat s širokou škálou typických parametrů, včetně latence od 10ms do alespoň 15s a ztráty paketů od 0 do 10%. Přidání jitteru usnadňuje testování zpracování neuspořádaných paketů.
+Vývojáři by měli testovat se širokou škálou typických parametrů, včetně latence od 10 ms do alespoň 15 s a ztráty paketů 0 až 10 %. Přidání jitteru usnadňuje testování zpracování paketů mimo pořadí.
 
-Toto je také dobré nastavení pro testování přetečení bufferu (CHOKE/UNCHOKE) manuálním pozastavením jedné ze dvou aplikací.
+Toto je také vhodné uspořádání pro testování přetečení bufferu (CHOKE/UNCHOKE) ručním pozastavením jedné ze dvou aplikací.
 
 Ze zdrojového balíčku i2p.i2p:
 
@@ -334,19 +338,19 @@ Ze zdrojového balíčku i2p.i2p:
 - Developers can pass I2CP options (e.g., tunnel lengths, encryption types, or connection settings) through the `options` map.  
 - `I2PSocket` and `I2PServerSocket` mirror standard Java `Socket` interfaces, making migration straightforward.
 
-### i2p.streaming.profile Poznámky {#profile}
+### Poznámky k i2p.streaming.profile {#profile}
 
-Tato možnost podporuje dvě hodnoty; 1=bulk a 2=interactive. Možnost poskytuje nápovědu pro streaming knihovnu a/nebo router ohledně očekávaného vzoru provozu.
+Tato volba podporuje dvě hodnoty; 1=bulk a 2=interactive. Volba poskytuje streaming knihovně a/nebo routeru nápovědu o očekávaném vzoru provozu.
 
-"Bulk" znamená optimalizaci pro vysokou šířku pásma, případně na úkor latence. Toto je výchozí nastavení. "Interactive" znamená optimalizaci pro nízkou latenci, případně na úkor šířky pásma nebo efektivity. Strategie optimalizace, pokud nějaké existují, jsou závislé na implementaci a mohou zahrnovat změny mimo streaming protokol.
+„Bulk“ znamená optimalizovat pro vysokou šířku pásma, případně na úkor latence. Toto je výchozí režim. „Interactive“ znamená optimalizovat pro nízkou latenci, případně na úkor šířky pásma nebo efektivity. Strategie optimalizace, pokud nějaké existují, závisí na implementaci a mohou zahrnovat změny mimo streamovací protokol.
 
-Do verze API 0.9.63 by Java I2P vrátil chybu pro jakoukoliv hodnotu jinou než 1 (bulk) a tunnel by se nepodařilo spustit. Od verze API 0.9.64 Java I2P tuto hodnotu ignoruje. Do verze API 0.9.63 i2pd tuto možnost ignoroval; je implementována v i2pd od verze API 0.9.64.
+Do verze API 0.9.63 vracela Java I2P chybu pro jakoukoli hodnotu jinou než 1 (bulk) a tunnel se nepodařilo spustit. Od verze API 0.9.64 Java I2P tuto hodnotu ignoruje. Do verze API 0.9.63 i2pd tuto volbu ignoroval; od verze API 0.9.64 je implementována v i2pd.
 
-Zatímco streaming protokol obsahuje pole pro příznak k předání nastavení profilu na druhý konec, toto není implementováno v žádném známém router.
+Přestože streaming protocol obsahuje pole příznaku pro předání nastavení profilu na druhý konec, v žádném známém routeru to není implementováno.
 
-### Sdílení kontrolního bloku {#sharing}
+### Sdílení řídicího bloku {#sharing}
 
-Streaming knihovna podporuje sdílení "TCP" Control Block. Toto sdílí tři důležité parametry streaming knihovny (velikost okna, doba odezvy, rozptyl doby odezvy) napříč připojeními ke stejnému vzdálenému peer. Toto se používá pro "temporální" sdílení v době otevírání/zavírání připojení, nikoliv pro "ensemble" sdílení během připojení (viz [RFC 2140](http://www.ietf.org/rfc/rfc2140.txt)). Existuje samostatné sdílení pro každý ConnectionManager (tj. pro každou lokální Destination), takže nedochází k úniku informací do jiných Destinations na stejném router. Sdílená data pro daný peer vyprší po několika minutách. Následující parametry Control Block Sharing lze nastavit pro každý router:
+Streaming lib podporuje sdílení „TCP“ Control Block. To sdílí tři důležité parametry streaming lib (velikost okna, doba obrátky, rozptyl doby obrátky) mezi spojeními ke stejnému vzdálenému peer. Používá se pro „temporal“ sdílení při otevírání/zavírání spojení, nikoli pro „ensemble“ sdílení během spojení (viz [RFC 2140](http://www.ietf.org/rfc/rfc2140.txt)). Sdílení je oddělené pro každý ConnectionManager (tj. pro každou lokální Destination), takže nedochází k úniku informací k jiným Destination na stejném routeru. Sdílená data pro daný peer vyprší po několika minutách. Následující parametry Control Block Sharing lze nastavit pro každý router:
 
 1. **SYN sent** — initiator includes optional data.  
 2. **SYN/ACK response** — responder includes optional data.  
@@ -363,11 +367,11 @@ Následující parametry jsou doporučené výchozí hodnoty. Výchozí hodnoty 
 
 ### Historie {#history}
 
-Streaming knihovna se pro I2P vyvinula organicky - nejprve mihi implementoval "mini streaming knihovnu" jako součást I2PTunnel, která byla omezena na velikost okna 1 zprávy (vyžadovala ACK před odesláním další), a poté byla refaktorována do generického streaming rozhraní (zrcadlícího TCP sockety) a plná streaming implementace byla nasazena s protokolem posuvného okna a optimalizacemi zohledňujícími vysoký součin šířky pásma x zpoždění. Jednotlivé streamy mohou upravit maximální velikost paketu a další možnosti. Výchozí velikost zprávy je vybrána tak, aby přesně zapadla do dvou 1K I2NP tunnel zpráv, a představuje rozumný kompromis mezi náklady šířky pásma na retransmisi ztracených zpráv a latencí a režijí více zpráv.
+Streamovací knihovna pro I2P rostla organicky – nejprve mihi implementoval „mini streaming library“ jako součást I2PTunnel, která byla omezena na okno velikosti 1 zprávy (před odesláním další zprávy vyžadovala ACK), a poté byla refaktorována do obecného streamovacího rozhraní (zrcadlícího TCP sockety) a plná streamovací implementace byla nasazena s protokolem posuvného okna a optimalizacemi, které zohledňují vysoký součin šířky pásma a zpoždění. Jednotlivé streamy mohou nastavit maximální velikost paketu a další možnosti. Výchozí velikost zprávy je zvolena tak, aby se přesně vešla do dvou 1K I2NP tunnel zpráv, a je rozumným kompromisem mezi náklady na šířku pásma spojenými s opětovným odesíláním ztracených zpráv a latencí a režií spojenou s více zprávami.
 
 ## Interoperability and Best Practices
 
-Chování streaming knihovny má zásadní dopad na výkon na úrovni aplikace, a proto je to důležitá oblast pro další analýzu.
+Chování streamingové knihovny má zásadní vliv na výkon na úrovni aplikace, a proto je důležitou oblastí pro další analýzu.
 
 - Always test against both **Java I2P** and **i2pd** to ensure full compatibility.  
 - Although the protocol is standardized, minor implementation differences may exist.  

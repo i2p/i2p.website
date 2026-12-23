@@ -6,8 +6,8 @@ aliases:
   - "/vi/docs/specs/ecies-x25519-aead-ratchet"
   - "/vi/docs/specs/ecies-x25519-aead-ratchet/"
 category: "Giao thức"
-lastUpdated: "2025-06"
-accurateFor: "0.9.67"
+lastUpdated: "2026-12"
+accurateFor: "0.9.72"
 ---
 
 ## Lưu ý
@@ -1446,17 +1446,21 @@ tagsetKey = HKDF(sharedSecret, ZEROLEN, "XDHRatchetTagSet", 32)
 rootKey = nextRootKey // from previous tagset in this direction
 newTagSet = DH_INITIALIZE(rootKey, tagsetKey)
 ```
-#### 4b) Session Tag Ratchet
+##### KDF
 
 Ratchets cho mọi tin nhắn, như trong Signal. Session tag ratchet được đồng bộ với symmetric key ratchet, nhưng receiver key ratchet có thể "chậm lại" để tiết kiệm bộ nhớ.
+
+#### 4b) Session Tag Ratchet
 
 Transmitter thực hiện ratchet một lần cho mỗi tin nhắn được truyền đi. Không cần lưu trữ thêm tag nào. Transmitter cũng phải giữ một bộ đếm cho 'N', số thứ tự tin nhắn của tin nhắn trong chuỗi hiện tại. Giá trị 'N' được bao gồm trong tin nhắn được gửi. Xem định nghĩa khối Message Number.
 
 Bên nhận phải ratchet tiến lên theo kích thước cửa sổ tối đa và lưu trữ các tag trong một "tag set", được liên kết với phiên làm việc. Sau khi nhận được, tag đã lưu trữ có thể được loại bỏ, và nếu không có tag nào trước đó chưa được nhận, cửa sổ có thể được tiến lên. Bên nhận nên giữ giá trị 'N' được liên kết với mỗi session tag, và kiểm tra rằng số trong tin nhắn gửi đi khớp với giá trị này. Xem định nghĩa khối Message Number.
 
+Đây là định nghĩa của RATCHET_TAG().
+
 ##### KDF
 
-Đây là định nghĩa của RATCHET_TAG().
+Ratchets cho mỗi tin nhắn, giống như trong Signal. Mỗi khóa đối xứng có một số thứ tự tin nhắn và session tag liên quan. Session key ratchet được đồng bộ hóa với symmetric tag ratchet, nhưng receiver key ratchet có thể "chậm lại" để tiết kiệm bộ nhớ.
 
 ```
 Inputs:
@@ -1500,17 +1504,17 @@ tag_n = keydata_n[32:39]
 ```
 #### 4c) Symmetric Key Ratchet
 
-Ratchets cho mỗi tin nhắn, giống như trong Signal. Mỗi khóa đối xứng có một số thứ tự tin nhắn và session tag liên quan. Session key ratchet được đồng bộ hóa với symmetric tag ratchet, nhưng receiver key ratchet có thể "chậm lại" để tiết kiệm bộ nhớ.
-
 Transmitter ratchet một lần cho mỗi tin nhắn được truyền. Không cần lưu trữ thêm khóa nào khác.
 
 Khi người nhận nhận được session tag, nếu nó chưa ratchet symmetric key ratchet về phía trước đến khóa liên quan, nó phải "bắt kịp" đến khóa liên quan. Người nhận có thể sẽ cache các khóa cho bất kỳ tag trước đó nào chưa được nhận. Một khi đã nhận được, khóa đã lưu trữ có thể được loại bỏ, và nếu không có tag trước đó nào chưa được nhận, cửa sổ có thể được tiến lên.
 
 Để tăng hiệu quả, session tag và symmetric key ratchets được tách riêng để session tag ratchet có thể chạy trước symmetric key ratchet. Điều này cũng cung cấp thêm tính bảo mật, vì các session tag được truyền qua mạng.
 
+Đây là định nghĩa của RATCHET_KEY().
+
 ##### KDF
 
-Đây là định nghĩa của RATCHET_KEY().
+Điều này thay thế định dạng phần AES được định nghĩa trong đặc tả ElGamal/AES+SessionTags.
 
 ```
 Inputs:
@@ -1545,15 +1549,15 @@ k_n = keydata_n[32:63]
 ```
 ### 5) Tải trọng
 
-Điều này thay thế định dạng phần AES được định nghĩa trong đặc tả ElGamal/AES+SessionTags.
-
 Điều này sử dụng cùng định dạng block như được định nghĩa trong đặc tả [NTCP2](/docs/specs/ntcp2/). Các loại block riêng lẻ được định nghĩa khác nhau.
 
 Có những lo ngại rằng việc khuyến khích các nhà phát triển chia sẻ mã nguồn có thể dẫn đến các vấn đề phân tích cú pháp. Các nhà phát triển nên cân nhắc cẩn thận những lợi ích và rủi ro của việc chia sẻ mã nguồn, đồng thời đảm bảo rằng các quy tắc sắp xếp thứ tự và khối hợp lệ phải khác nhau cho hai ngữ cảnh.
 
+Độ dài mã hóa là phần còn lại của dữ liệu. Độ dài sau giải mã ít hơn 16 so với độ dài mã hóa. Tất cả các loại khối đều được hỗ trợ. Nội dung điển hình bao gồm các khối sau:
+
 #### Payload Section Dữ liệu đã giải mã
 
-Độ dài mã hóa là phần còn lại của dữ liệu. Độ dài sau giải mã ít hơn 16 so với độ dài mã hóa. Tất cả các loại khối đều được hỗ trợ. Nội dung điển hình bao gồm các khối sau:
+Có không hoặc nhiều block trong frame được mã hóa. Mỗi block chứa một định danh một byte, một độ dài hai byte, và không hoặc nhiều byte dữ liệu.
 
 <table style="border: 1px solid var(--color-border); border-collapse: collapse;">
 <tr style="background-color: var(--color-bg-secondary);">
@@ -1609,13 +1613,13 @@ Có những lo ngại rằng việc khuyến khích các nhà phát triển chia
 </table>
 #### Dữ liệu không mã hóa
 
-Có không hoặc nhiều block trong frame được mã hóa. Mỗi block chứa một định danh một byte, một độ dài hai byte, và không hoặc nhiều byte dữ liệu.
-
 Để đảm bảo khả năng mở rộng, các bộ nhận PHẢI bỏ qua các block có số loại không xác định và xử lý chúng như padding.
 
 Dữ liệu mã hóa tối đa 65535 byte, bao gồm header xác thực 16 byte, vì vậy dữ liệu chưa mã hóa tối đa là 65519 byte.
 
 (Thẻ xác thực Poly1305 không được hiển thị):
+
+Trong thông điệp New Session, khối DateTime là bắt buộc và phải là khối đầu tiên.
 
 ```
 +----+----+----+----+----+----+----+----+
@@ -1660,23 +1664,21 @@ Maximum single block data size is 65516 bytes.
 ```
 #### Quy Tắc Sắp Xếp Khối
 
-Trong thông điệp New Session, khối DateTime là bắt buộc và phải là khối đầu tiên.
-
 Các khối được cho phép khác:
+
+Trong thông điệp New Session Reply, không có block nào được yêu cầu.
 
 - Garlic Clove (type 11)
 - Tùy chọn (type 5)
 - Padding (type 254)
 
-Trong thông điệp New Session Reply, không có block nào được yêu cầu.
-
 Các khối được phép khác:
+
+Không cho phép các khối khác. Padding, nếu có, phải là khối cuối cùng.
 
 - Garlic Clove (type 11)
 - Options (type 5)
 - Padding (type 254)
-
-Không cho phép các khối khác. Padding, nếu có, phải là khối cuối cùng.
 
 Trong thông điệp Existing Session, không có block nào được yêu cầu, và thứ tự không được chỉ định, ngoại trừ các yêu cầu sau:
 
@@ -1684,9 +1686,11 @@ Termination, nếu có, phải là block cuối cùng trừ Padding. Padding, n�
 
 Có thể có nhiều khối Garlic Clove trong một khung đơn. Có thể có tối đa hai khối Next Key trong một khung đơn. Không được phép có nhiều khối Padding trong một khung đơn. Các loại khối khác có lẽ sẽ không có nhiều khối trong một khung đơn, nhưng điều này không bị cấm.
 
+Thời hạn hết hạn. Hỗ trợ ngăn chặn tấn công replay. Bob phải xác thực rằng thông điệp là gần đây, sử dụng timestamp này. Bob phải triển khai Bloom filter hoặc cơ chế khác để ngăn chặn tấn công replay, nếu thời gian là hợp lệ. Bob cũng có thể sử dụng kiểm tra phát hiện replay trước đó cho khóa ephemeral trùng lặp (trước hoặc sau khi giải mã Elligator2) để phát hiện và loại bỏ các thông điệp NS trùng lặp gần đây trước khi giải mã. Thường chỉ được bao gồm trong các thông điệp New Session.
+
 #### DateTime
 
-Thời hạn hết hạn. Hỗ trợ ngăn chặn tấn công replay. Bob phải xác thực rằng thông điệp là gần đây, sử dụng timestamp này. Bob phải triển khai Bloom filter hoặc cơ chế khác để ngăn chặn tấn công replay, nếu thời gian là hợp lệ. Bob cũng có thể sử dụng kiểm tra phát hiện replay trước đó cho khóa ephemeral trùng lặp (trước hoặc sau khi giải mã Elligator2) để phát hiện và loại bỏ các thông điệp NS trùng lặp gần đây trước khi giải mã. Thường chỉ được bao gồm trong các thông điệp New Session.
+Một Garlic Clove đã giải mã duy nhất như được chỉ định trong [I2NP](/docs/specs/i2np/), với các sửa đổi để loại bỏ các trường không sử dụng hoặc dư thừa. Cảnh báo: Định dạng này khác đáng kể so với định dạng dành cho ElGamal/AES. Mỗi clove là một khối payload riêng biệt. Các Garlic Clove không thể bị phân mảnh qua các khối hoặc qua các khung ChaChaPoly.
 
 ```
 +----+----+----+----+----+----+----+
@@ -1700,7 +1704,7 @@ timestamp :: Unix timestamp, unsigned seconds.
 ```
 #### Garlic Clove
 
-Một Garlic Clove đã giải mã duy nhất như được chỉ định trong [I2NP](/docs/specs/i2np/), với các sửa đổi để loại bỏ các trường không sử dụng hoặc dư thừa. Cảnh báo: Định dạng này khác đáng kể so với định dạng dành cho ElGamal/AES. Mỗi clove là một khối payload riêng biệt. Các Garlic Clove không thể bị phân mảnh qua các khối hoặc qua các khung ChaChaPoly.
+Ghi chú:
 
 ```
 +----+----+----+----+----+----+----+----+
@@ -1732,7 +1736,7 @@ Message_ID :: 4 byte `Integer` I2NP message ID
 
 Expiration :: 4 bytes, seconds since the epoch
 ```
-Ghi chú:
+Việc triển khai là tùy chọn. Hủy phiên. Đây phải là khối không phải padding cuối cùng trong khung. Không có thêm tin nhắn nào sẽ được gửi trong phiên này.
 
 - Các nhà triển khai phải đảm bảo rằng khi đọc một block, dữ liệu bị lỗi hoặc độc hại sẽ không gây ra việc đọc vượt quá sang block tiếp theo.
 - Định dạng Clove Set được chỉ định trong [I2NP](/docs/specs/i2np/) không được sử dụng. Mỗi clove được chứa trong block riêng của nó.
@@ -1742,9 +1746,9 @@ Ghi chú:
 
 #### Chấm dứt
 
-Việc triển khai là tùy chọn. Hủy phiên. Đây phải là khối không phải padding cuối cùng trong khung. Không có thêm tin nhắn nào sẽ được gửi trong phiên này.
-
 Không được phép trong NS hoặc NSR. Chỉ được bao gồm trong các thông điệp Existing Session.
+
+CHƯA ĐƯỢC TRIỂN KHAI, cần nghiên cứu thêm. Truyền các tùy chọn đã cập nhật. Tùy chọn bao gồm các tham số khác nhau cho phiên. Xem phần Phân tích Độ dài Session Tag bên dưới để biết thêm thông tin.
 
 ```
 +----+----+----+----+----+----+----+----+
@@ -1765,9 +1769,9 @@ addl data :: optional, 0 or more bytes, for future expansion, debugging,
 ```
 #### Tùy chọn
 
-CHƯA ĐƯỢC TRIỂN KHAI, cần nghiên cứu thêm. Truyền các tùy chọn đã cập nhật. Tùy chọn bao gồm các tham số khác nhau cho phiên. Xem phần Phân tích Độ dài Session Tag bên dưới để biết thêm thông tin.
-
 Khối tùy chọn có thể có độ dài thay đổi, vì more_options có thể hiện diện.
+
+SOTW là khuyến nghị của người gửi cho người nhận về cửa sổ tag đến của người nhận (độ nhìn trước tối đa). RITW là tuyên bố của người gửi về cửa sổ tag đến (độ nhìn trước tối đa) mà anh ta dự định sử dụng. Mỗi bên sau đó sẽ thiết lập hoặc điều chỉnh độ nhìn trước dựa trên một số tính toán tối thiểu hoặc tối đa hoặc các tính toán khác.
 
 ```
 +----+----+----+----+----+----+----+----+
@@ -1816,14 +1820,14 @@ rdelay: Requested intra-message delay, 2 bytes big endian, msec average
 
 more_options :: Format undefined, for future use
 ```
-SOTW là khuyến nghị của người gửi cho người nhận về cửa sổ tag đến của người nhận (độ nhìn trước tối đa). RITW là tuyên bố của người gửi về cửa sổ tag đến (độ nhìn trước tối đa) mà anh ta dự định sử dụng. Mỗi bên sau đó sẽ thiết lập hoặc điều chỉnh độ nhìn trước dựa trên một số tính toán tối thiểu hoặc tối đa hoặc các tính toán khác.
-
 Ghi chú:
+
+Vấn đề:
 
 - Hy vọng sẽ không bao giờ cần hỗ trợ cho độ dài session tag không mặc định.
 - Cửa sổ tag là MAX_SKIP trong tài liệu Signal.
 
-Vấn đề:
+Việc triển khai là tùy chọn. Độ dài (số lượng tin nhắn được gửi) trong bộ thẻ trước đó (PN). Bên nhận có thể xóa ngay lập tức các thẻ cao hơn PN từ bộ thẻ trước đó. Bên nhận có thể hết hạn các thẻ nhỏ hơn hoặc bằng PN từ bộ thẻ trước đó sau một thời gian ngắn (ví dụ: 2 phút).
 
 - Đàm phán các tùy chọn vẫn chưa được xác định.
 - Các giá trị mặc định chưa được xác định.
@@ -1832,7 +1836,7 @@ Vấn đề:
 
 #### Số Thứ Tự Tin Nhắn
 
-Việc triển khai là tùy chọn. Độ dài (số lượng tin nhắn được gửi) trong bộ thẻ trước đó (PN). Bên nhận có thể xóa ngay lập tức các thẻ cao hơn PN từ bộ thẻ trước đó. Bên nhận có thể hết hạn các thẻ nhỏ hơn hoặc bằng PN từ bộ thẻ trước đó sau một thời gian ngắn (ví dụ: 2 phút).
+Ghi chú:
 
 ```
 +----+----+----+----+----+
@@ -1843,7 +1847,7 @@ blk :: 6
 size :: 2
 PN :: 2 bytes big endian. The index of the last tag sent in the previous tag set.
 ```
-Ghi chú:
+Khóa DH ratchet tiếp theo nằm trong payload và là tùy chọn. Chúng ta không ratchet mỗi lần. (Điều này khác với signal, nơi nó nằm trong header và được gửi mỗi lần)
 
 - PN tối đa là 65535.
 - Định nghĩa của PN bằng định nghĩa Signal, trừ đi một.
@@ -1854,11 +1858,11 @@ Ghi chú:
 
 #### Khóa Công Khai DH Ratchet Tiếp Theo
 
-Khóa DH ratchet tiếp theo nằm trong payload và là tùy chọn. Chúng ta không ratchet mỗi lần. (Điều này khác với signal, nơi nó nằm trong header và được gửi mỗi lần)
-
 Đối với ratchet đầu tiên, Key ID = 0.
 
 Không được phép trong NS hoặc NSR. Chỉ được bao gồm trong các thông điệp Existing Session.
+
+Ghi chú:
 
 ```
 +----+----+----+----+----+----+----+----+
@@ -1887,7 +1891,7 @@ key ID :: The key ID of this key. 2 bytes, big endian
 Public Key :: The next X25519 public key, 32 bytes, little endian
               Only if bit 0 is 1
 ```
-Ghi chú:
+Điều này chỉ được gửi nếu một khối yêu cầu ack đã được nhận. Có thể có nhiều ack để xác nhận nhiều tin nhắn.
 
 - Key ID là một bộ đếm tăng dần cho khóa cục bộ được sử dụng cho tag set đó, bắt đầu từ 0.
 - ID không được thay đổi trừ khi khóa thay đổi.
@@ -1899,9 +1903,9 @@ Ghi chú:
 
 #### Xác nhận
 
-Điều này chỉ được gửi nếu một khối yêu cầu ack đã được nhận. Có thể có nhiều ack để xác nhận nhiều tin nhắn.
-
 Không được phép trong NS hoặc NSR. Chỉ được bao gồm trong các thông điệp Existing Session.
+
+Ghi chú:
 
 ```
 +----+----+----+----+----+----+----+----+
@@ -1918,7 +1922,7 @@ for each ack:
 tagsetid :: 2 bytes, big endian, from the message being acked
 N :: 2 bytes, big endian, from the message being acked
 ```
-Ghi chú:
+Yêu cầu một xác nhận trong băng tần. Để thay thế Thông điệp DeliveryStatus ngoài băng tần trong Garlic Clove.
 
 - ID bộ tag và N xác định duy nhất thông điệp đang được ack.
 - Trong các bộ tag đầu tiên được sử dụng cho một phiên theo mỗi hướng, ID bộ tag là 0.
@@ -1927,11 +1931,11 @@ Ghi chú:
 
 #### Yêu cầu Xác nhận
 
-Yêu cầu một xác nhận trong băng tần. Để thay thế Thông điệp DeliveryStatus ngoài băng tần trong Garlic Clove.
-
 Nếu một ack rõ ràng được yêu cầu, ID tagset hiện tại và số thứ tự thông điệp (N) sẽ được trả về trong một khối ack.
 
 Không được phép trong NS hoặc NSR. Chỉ được bao gồm trong các thông điệp Existing Session.
+
+Tất cả padding đều nằm bên trong các khung AEAD. TODO Padding bên trong AEAD nên tuân thủ gần đúng các tham số đã thương lượng. TODO Alice đã gửi các tham số tx/rx min/max mà cô ấy yêu cầu trong thông điệp NS. TODO Bob đã gửi các tham số tx/rx min/max mà anh ấy yêu cầu trong thông điệp NSR. Các tùy chọn đã cập nhật có thể được gửi trong giai đoạn dữ liệu. Xem thông tin khối tùy chọn ở trên.
 
 ```
 +----+----+----+----+
@@ -1945,9 +1949,9 @@ flg :: 1 byte flags
 ```
 #### Đệm
 
-Tất cả padding đều nằm bên trong các khung AEAD. TODO Padding bên trong AEAD nên tuân thủ gần đúng các tham số đã thương lượng. TODO Alice đã gửi các tham số tx/rx min/max mà cô ấy yêu cầu trong thông điệp NS. TODO Bob đã gửi các tham số tx/rx min/max mà anh ấy yêu cầu trong thông điệp NSR. Các tùy chọn đã cập nhật có thể được gửi trong giai đoạn dữ liệu. Xem thông tin khối tùy chọn ở trên.
-
 Nếu có mặt, đây phải là khối cuối cùng trong frame.
+
+Ghi chú:
 
 ```
 +----+----+----+----+----+----+----+----+
@@ -1962,7 +1966,7 @@ blk :: 254
 size :: 2 bytes, big endian, 0-65516
 padding :: zeros or random data
 ```
-Ghi chú:
+Các implementation nên bỏ qua những loại block không xác định để đảm bảo khả năng tương thích với phiên bản tương lai.
 
 - Padding toàn bộ bằng số không là được, vì nó sẽ được mã hóa.
 - Các chiến lược padding sẽ được quyết định sau (TBD).
@@ -1975,7 +1979,7 @@ Ghi chú:
 
 #### Các loại khối khác
 
-Các implementation nên bỏ qua những loại block không xác định để đảm bảo khả năng tương thích với phiên bản tương lai.
+Đây là trường hợp sử dụng phổ biến nhất, và hầu hết các trường hợp sử dụng streaming không phải HTTP cũng sẽ giống hệt trường hợp này. Một thông điệp ban đầu nhỏ được gửi đi, một phản hồi theo sau, và các thông điệp bổ sung được gửi theo cả hai hướng.
 
 #### Công việc tương lai
 
@@ -1985,8 +1989,6 @@ Các implementation nên bỏ qua những loại block không xác định để
 
 ### HTTP GET
 
-Đây là trường hợp sử dụng phổ biến nhất, và hầu hết các trường hợp sử dụng streaming không phải HTTP cũng sẽ giống hệt trường hợp này. Một thông điệp ban đầu nhỏ được gửi đi, một phản hồi theo sau, và các thông điệp bổ sung được gửi theo cả hai hướng.
-
 Một HTTP GET thường vừa trong một I2NP message duy nhất. Alice gửi một yêu cầu nhỏ với một Session message mới duy nhất, đi kèm một reply leaseset. Alice bao gồm ratchet ngay lập tức đến khóa mới. Bao gồm chữ ký để liên kết với điểm đến. Không yêu cầu xác nhận.
 
 Bob thực hiện ratchet ngay lập tức.
@@ -1994,6 +1996,8 @@ Bob thực hiện ratchet ngay lập tức.
 Alice thực hiện ratchet ngay lập tức.
 
 Tiếp tục với những phiên đó.
+
+Alice có ba lựa chọn:
 
 ```
 Alice                           Bob
@@ -2052,17 +2056,17 @@ Alice                           Bob
 ```
 ### HTTP POST
 
-Alice có ba lựa chọn:
-
 1)  Chỉ gửi thông điệp đầu tiên (kích thước cửa sổ = 1), như trong HTTP GET. Không
 
-    recommended.
 2)  Gửi tối đa streaming window, nhưng sử dụng cùng Elligator2-encoded
+
+    recommended.
+3)  Triển khai được khuyến nghị. Gửi tối đa streaming window, nhưng sử dụng một
 
     cleartext public key. All messages contain same next public key
     (ratchet). This will be visible to OBGW/IBEP because they all start
     with the same cleartext. Things proceed as in 1). Not recommended.
-3)  Triển khai được khuyến nghị. Gửi tối đa streaming window, nhưng sử dụng một
+Luồng thông điệp Tùy chọn 3:
 
     different Elligator2-encoded cleartext public key (session) for
     each. All messages contain same next public key (ratchet). This will
@@ -2071,7 +2075,7 @@ Alice có ba lựa chọn:
     public key, and respond to all with the same ratchet. Alice uses
     that next public key and continues.
 
-Luồng thông điệp Tùy chọn 3:
+Một tin nhắn đơn lẻ, với một phản hồi duy nhất được mong đợi. Các tin nhắn hoặc phản hồi bổ sung có thể được gửi.
 
 ```
 Alice                           Bob
@@ -2154,9 +2158,9 @@ Alice                           Bob
 ```
 ### Datagram Có Thể Trả Lời
 
-Một tin nhắn đơn lẻ, với một phản hồi duy nhất được mong đợi. Các tin nhắn hoặc phản hồi bổ sung có thể được gửi.
-
 Tương tự như HTTP GET, nhưng với các tùy chọn nhỏ hơn cho kích thước cửa sổ session tag và thời gian tồn tại. Có thể không yêu cầu ratchet.
+
+Nhiều thông điệp ẩn danh, không mong đợi phản hồi.
 
 ```
 Alice                           Bob
@@ -2211,9 +2215,9 @@ Alice                           Bob
 ```
 ### Nhiều Raw Datagram
 
-Nhiều thông điệp ẩn danh, không mong đợi phản hồi.
-
 Trong kịch bản này, Alice yêu cầu một phiên, nhưng không có ràng buộc. Tin nhắn phiên mới được gửi. Không có reply LS nào được gói kèm. Một reply DSM được gói kèm (đây là trường hợp sử dụng duy nhất yêu cầu DSM được gói kèm). Không có khóa tiếp theo được bao gồm. Không có reply hoặc ratchet nào được yêu cầu. Không có ratchet nào được gửi. Tùy chọn đặt cửa sổ session tags về zero.
+
+Một tin nhắn ẩn danh đơn lẻ, không mong đợi phản hồi.
 
 ```
 Alice                           Bob
@@ -2252,9 +2256,9 @@ Alice                           Bob
 ```
 ### Datagram Thô Đơn
 
-Một tin nhắn ẩn danh đơn lẻ, không mong đợi phản hồi.
-
 Tin nhắn một lần được gửi. Không có reply LS hoặc DSM được gộp chung. Không bao gồm khóa tiếp theo. Không yêu cầu phản hồi hoặc ratchet. Không có ratchet được gửi. Các tùy chọn đặt cửa sổ session tags về không.
+
+Các session tồn tại lâu dài có thể thực hiện ratchet, hoặc yêu cầu ratchet, bất cứ lúc nào để duy trì tính bảo mật thuận chiều (forward secrecy) từ thời điểm đó trở đi. Các session phải thực hiện ratchet khi chúng tiến gần đến giới hạn số tin nhắn gửi trên mỗi session (65535).
 
 ```
 Alice                           Bob
@@ -2266,15 +2270,15 @@ Alice                           Bob
 ```
 ### Phiên Tồn Tại Lâu Dài
 
-Các session tồn tại lâu dài có thể thực hiện ratchet, hoặc yêu cầu ratchet, bất cứ lúc nào để duy trì tính bảo mật thuận chiều (forward secrecy) từ thời điểm đó trở đi. Các session phải thực hiện ratchet khi chúng tiến gần đến giới hạn số tin nhắn gửi trên mỗi session (65535).
+Như với giao thức ElGamal/AES+SessionTag hiện tại, các triển khai phải giới hạn lưu trữ session tag và bảo vệ chống lại các cuộc tấn công làm cạn kiệt bộ nhớ.
 
 ## Các Cân nhắc Triển khai
 
 ### Phòng thủ
 
-Như với giao thức ElGamal/AES+SessionTag hiện tại, các triển khai phải giới hạn lưu trữ session tag và bảo vệ chống lại các cuộc tấn công làm cạn kiệt bộ nhớ.
-
 Một số chiến lược được khuyến nghị bao gồm:
+
+Các tham số và thời gian chờ được khuyến nghị:
 
 - Giới hạn cứng về số lượng session tags được lưu trữ
 - Hết hạn tích cực của các phiên kết nối đến không hoạt động khi chịu áp lực bộ nhớ
@@ -2284,7 +2288,7 @@ Một số chiến lược được khuyến nghị bao gồm:
 
 ### Tham số
 
-Các tham số và thời gian chờ được khuyến nghị:
+Sau đây là các khuyến nghị để phân loại các thông điệp đến.
 
 - Kích thước tagset NSR: 12 tsmin và tsmax
 - Kích thước tagset ES 0: tsmin 24, tsmax 160
@@ -2303,19 +2307,17 @@ Các tham số và thời gian chờ được khuyến nghị:
 
 ### Phân loại
 
-Sau đây là các khuyến nghị để phân loại các thông điệp đến.
+Trên một tunnel được sử dụng duy nhất với giao thức này, thực hiện xác thực như hiện đang làm với ElGamal/AES+SessionTags:
 
 #### Chỉ X25519
-
-Trên một tunnel được sử dụng duy nhất với giao thức này, thực hiện xác thực như hiện đang làm với ElGamal/AES+SessionTags:
 
 Đầu tiên, xử lý dữ liệu ban đầu như một session tag, và tra cứu session tag đó. Nếu tìm thấy, giải mã bằng cách sử dụng dữ liệu đã lưu trữ liên kết với session tag đó.
 
 Nếu không tìm thấy, coi dữ liệu ban đầu là khóa công khai DH và nonce. Thực hiện phép toán DH và KDF được chỉ định, và thử giải mã dữ liệu còn lại.
 
-#### X25519 Chia sẻ với ElGamal/AES+SessionTags
-
 Trên một tunnel hỗ trợ cả giao thức này và ElGamal/AES+SessionTags, phân loại các thông điệp đến như sau:
+
+#### X25519 Chia sẻ với ElGamal/AES+SessionTags
 
 Do có lỗ hổng trong đặc tả ElGamal/AES+SessionTags, khối AES không được đệm đến độ dài ngẫu nhiên khác chia hết cho 16. Do đó, độ dài của các thông điệp Existing Session chia cho 16 luôn dư 0, và độ dài của các thông điệp New Session chia cho 16 luôn dư 2 (vì khối ElGamal dài 514 byte).
 
@@ -2329,15 +2331,15 @@ Nếu không tìm thấy, và dữ liệu có độ dài ít nhất 642 (514 + 1
 
 Lưu ý rằng nếu đặc tả ElGamal/AES+SessionTag được cập nhật để cho phép padding không phải mod-16, thì mọi thứ sẽ cần được thực hiện theo cách khác.
 
-### Truyền lại và Chuyển đổi Trạng thái
-
 Lớp ratchet không thực hiện truyền lại, và ngoại trừ hai trường hợp, không sử dụng bộ đếm thời gian cho việc truyền tải. Bộ đếm thời gian cũng được yêu cầu cho thời gian chờ của tagset.
+
+### Truyền lại và Chuyển đổi Trạng thái
 
 Timer truyền tải chỉ được sử dụng để gửi NSR và để trả lời bằng ES khi một ES nhận được chứa yêu cầu ACK. Thời gian chờ khuyến nghị là một giây. Trong hầu hết các trường hợp, lớp cao hơn (datagram hoặc streaming) sẽ trả lời, buộc phải có NSR hoặc ES, và timer có thể bị hủy. Nếu timer kích hoạt, hãy gửi payload trống với NSR hoặc ES.
 
-#### Phản hồi tầng Ratchet
-
 Các triển khai ban đầu dựa vào lưu lượng hai chiều ở các lớp cao hơn. Có nghĩa là, các triển khai giả định rằng lưu lượng theo hướng ngược lại sẽ sớm được truyền tải, điều này sẽ buộc phải có bất kỳ phản hồi cần thiết nào ở lớp ECIES.
+
+#### Phản hồi tầng Ratchet
 
 Tuy nhiên, một số lưu lượng có thể là đơn hướng hoặc có băng thông rất thấp, do đó không có lưu lượng tầng cao hơn để tạo ra phản hồi kịp thời.
 
@@ -2347,9 +2349,9 @@ Các triển khai nên khởi động một bộ đếm thời gian khi nhận �
 
 Cũng có thể thích hợp sử dụng timeout ngắn hơn nữa cho các phản hồi đối với thông điệp NS và NSR, để chuyển lưu lượng sang các thông điệp ES hiệu quả càng sớm càng tốt.
 
-#### Ràng buộc NS cho NSR
-
 Tại lớp ratchet, với vai trò Bob, Alice chỉ được biết đến qua static key. Tin nhắn NS được xác thực ([Noise](https://noiseprotocol.org/noise.html) IK sender authentication 1). Tuy nhiên, điều này không đủ để lớp ratchet có thể gửi bất cứ thứ gì cho Alice, vì việc định tuyến mạng yêu cầu một Destination đầy đủ.
+
+#### Ràng buộc NS cho NSR
 
 Trước khi NSR có thể được gửi, Destination đầy đủ của Alice phải được khám phá bởi lớp ratchet hoặc một giao thức có thể trả lời ở lớp cao hơn, có thể là [Datagrams](/docs/specs/datagrams/) có thể trả lời hoặc [Streaming](/docs/specs/streaming/). Sau khi tìm thấy Leaseset cho Destination đó, Leaseset đó sẽ chứa cùng một khóa tĩnh như được chứa trong NS.
 
@@ -2361,9 +2363,9 @@ Một thiết kế thay thế là duy trì một bộ nhớ đệm hoặc cơ s�
 
 Cả thông số kỹ thuật này và các thông số khác đều không yêu cầu nghiêm ngặt rằng mọi NS phải chứa Leaseset của Alice. Tuy nhiên, trên thực tế, nó nên như vậy. Thời gian chờ tagset sender ES được khuyến nghị (8 phút) ngắn hơn thời gian chờ Leaseset tối đa (10 phút), vì vậy có thể có một khoảng thời gian nhỏ mà phiên trước đó đã hết hạn, Alice nghĩ rằng Bob vẫn còn Leaseset hợp lệ của cô ấy, và không gửi Leaseset mới cùng với NS mới. Đây là một chủ đề cần nghiên cứu thêm.
 
-#### Nhiều Tin nhắn NS
-
 Nếu không nhận được phản hồi NSR trước khi lớp cao hơn (datagram hoặc streaming) gửi thêm dữ liệu, có thể là một lần truyền lại, Alice phải soạn một NS mới, sử dụng một khóa tạm thời mới. Không được tái sử dụng khóa tạm thời từ bất kỳ NS trước đó nào. Alice phải duy trì trạng thái handshake bổ sung và tagset nhận được suy xuất, để nhận các tin nhắn NSR phản hồi lại bất kỳ NSR nào đã được gửi.
+
+#### Nhiều Tin nhắn NS
 
 Các triển khai có thể giới hạn tổng số thông điệp NS được gửi, hoặc tốc độ gửi thông điệp NS, bằng cách xếp hàng đợi hoặc loại bỏ các thông điệp lớp cao hơn trước khi chúng được gửi.
 
@@ -2373,9 +2375,9 @@ Trong một số tình huống nhất định, khi chịu tải cao hoặc trong
 
 Đây là chủ đề cần nghiên cứu thêm về việc liệu Bob có thể chọn gửi các thông điệp ES một cách suy đoán ngay sau NSR, thậm chí trước khi nhận được ES đầu tiên từ Alice. Trong một số tình huống và mẫu lưu lượng nhất định, điều này có thể tiết kiệm đáng kể băng thông và CPU. Chiến lược này có thể dựa trên các phương pháp heuristic như mẫu lưu lượng, tỷ lệ phần trăm ES nhận được trên tagset của phiên đầu tiên, hoặc các dữ liệu khác.
 
-#### Nhiều Thông Điệp NSR
-
 Đối với mỗi thông điệp NS nhận được, cho đến khi nhận được thông điệp ES, Bob phải trả lời bằng một NSR mới, hoặc do lưu lượng tầng cao hơn được gửi, hoặc do hết thời gian gửi NSR.
+
+#### Nhiều Thông Điệp NSR
 
 Mỗi NSR sử dụng trạng thái handshake và tagset tương ứng với NS đến. Bob phải duy trì trạng thái handshake và tagset cho tất cả các thông điệp NS nhận được, cho đến khi nhận được thông điệp ES.
 
@@ -2387,17 +2389,17 @@ Khi Alice nhận được NSR, Alice thực hiện split() để sinh ra các kh
 
 Các tagset NSR đến khác có thể được loại bỏ sớm hoặc được phép hết hạn, nhưng Alice nên giữ chúng trong một thời gian ngắn để giải mã bất kỳ thông điệp NSR nào khác được nhận.
 
-### Ngăn chặn tấn công phát lại
-
 Bob phải triển khai bộ lọc Bloom hoặc cơ chế khác để ngăn chặn các cuộc tấn công replay NS, nếu DateTime được bao gồm là gần đây, và từ chối các thông điệp NS có DateTime quá cũ. Bob cũng có thể sử dụng kiểm tra phát hiện replay trước đó cho khóa ephemeral trùng lặp (trước hoặc sau khi giải mã Elligator2) để phát hiện và loại bỏ các thông điệp NS trùng lặp gần đây trước khi giải mã.
+
+### Ngăn chặn tấn công phát lại
 
 Các thông điệp NSR và ES có khả năng ngăn chặn replay tự nhiên vì session tag chỉ được sử dụng một lần.
 
 Garlic messages cũng có khả năng ngăn chặn replay nếu router triển khai bộ lọc Bloom toàn router dựa trên ID tin nhắn I2NP.
 
-## Thay đổi liên quan
-
 Tra cứu Cơ sở dữ liệu từ ECIES Destinations: Xem [Prop154](/proposals/154-ratchet/), hiện đã được tích hợp trong [I2NP](/docs/specs/i2np/) cho phiên bản 0.9.46.
+
+## Thay đổi liên quan
 
 Đặc tả này yêu cầu hỗ trợ LS2 để xuất bản khóa công khai X25519 cùng với leaseset. Không cần thay đổi gì đối với các đặc tả LS2 trong [I2NP](/docs/specs/i2np/). Tất cả hỗ trợ đã được thiết kế, chỉ định và triển khai trong [Prop123](/proposals/123-new-netdb-entries/) được triển khai trong phiên bản 0.9.38.
 
@@ -2407,13 +2409,15 @@ Tùy chọn cần thiết để kích hoạt ECIES là một thuộc tính I2CP 
 
 Các giá trị điển hình là i2cp.leaseSetEncType=4 chỉ cho ECIES, hoặc i2cp.leaseSetEncType=4,0 cho khóa kép ECIES và ElGamal.
 
-## Khả năng tương thích
-
 Bất kỳ router nào hỗ trợ LS2 với dual keys (0.9.38 trở lên) đều có thể kết nối đến các điểm đích có dual keys.
+
+## Khả năng tương thích
 
 Các điểm đến chỉ sử dụng ECIES yêu cầu phần lớn các floodfill được cập nhật lên 0.9.46 để nhận được phản hồi tra cứu được mã hóa. Xem [Prop154](/proposals/154-ratchet/).
 
 Các điểm đến chỉ sử dụng ECIES chỉ có thể kết nối với các điểm đến khác cũng chỉ sử dụng ECIES hoặc sử dụng khóa kép.
+
+Các destination chỉ dùng ECIES chỉ có thể kết nối với những destination khác cũng chỉ dùng ECIES hoặc dùng dual-key.
 
 ## Tham khảo
 

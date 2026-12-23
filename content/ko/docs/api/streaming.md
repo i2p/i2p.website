@@ -309,23 +309,27 @@ pong 패킷은 ECHO 플래그가 설정되어 있어야 합니다. sendStreamId�
 
 Streaming은 `i2p.streaming.answerPings=false` 설정을 통해 pong 전송을 비활성화하도록 구성할 수 있습니다.
 
+### 제로 길이 페이로드 {#zero}
+
+시퀀스 번호가 영보다 크지만 페이로드 길이가 영인 패킷은 드물어야 하지만 합법입니다. 예를 들어 CLOSE flag가 있는 패킷을 보낼 때 생성될 수 있습니다.
+
 ### 0-RTT 문제점 {#0rtt}
 
-위에서 언급한 바와 같이, TCP와 달리 streaming은 SYN 패킷에 데이터를 번들링하여 0-RTT 데이터 전송을 허용합니다. 이것이 선호되는 구현 방식입니다. 또한, streaming은 SYN 이후에 SYN-ACK를 받기 전에 추가 데이터 패킷들(초기 윈도우 크기까지)을 전송할 수 있도록 허용합니다. 이러한 패킷들은 0이 아닌 시퀀스 번호를 가지고, SYN 플래그가 설정되지 않으며, sendStreamID가 0입니다.
+위에서 언급한 바와 같이, TCP와 달리 streaming은 SYN 패킷에 데이터를 묶어 0-RTT 데이터 전달을 허용합니다. 이것이 선호되는 구현입니다. 또한 streaming은 SYN 이후, SYN-ACK를 수신하기 전에 추가 데이터 패킷(초기 window size까지)을 전송하는 것을 허용합니다. 이러한 패킷은 nonzero sequence number를 가지며, SYN flag가 설정되지 않고, zero sendStreamID를 가집니다.
 
-수신자는 핸드셰이크 중에 순서가 바뀌거나 손실된 패킷을 처리할 수 있도록 설계해야 하며, 여기에는 SYN보다 먼저 데이터 패킷이 도착하는 경우도 포함됩니다. 권장하는 구현 방법은 알려지지 않은 ID에 대한 non-SYN 패킷을 드롭하지 말고 큐에 저장한 후, SYN이 수신된 후 큐에서 검색하는 것입니다.
+수신 측은 핸드셰이크 중 패킷의 순서가 뒤바뀌거나 패킷이 손실되는 상황, 그리고 SYN보다 데이터 패킷이 먼저 도착하는 경우까지 대비해 설계해야 합니다. 선호되는 구현은 알 수 없는 ID에 대해 non-SYN 패킷을 버리지 않고 큐에 저장한 뒤, SYN을 수신한 후 큐에서 꺼내는 것입니다.
 
-역방향에서도 상황은 비슷합니다. 연결 수신자(Bob)는 SYN-ACK 전송을 지연시키고(ACK DELAY) 애플리케이션으로부터의 데이터를 짧은 시간 동안 기다려야 합니다. 애플리케이션으로부터 데이터를 받으면, 해당 데이터를(최대 패킷 크기까지) SYN-ACK 패킷에 넣어서 전송합니다. 초기 윈도우 크기까지의 추가 데이터 패킷들도 SYN-ACK의 ACK를 기다리지 않고 전송될 수 있습니다.
+반대 방향에서도 상황은 비슷합니다. 연결 수신자(Bob)는 SYN-ACK 전송을 지연(ACK DELAY)시키고 애플리케이션으로부터의 데이터를 잠시 기다려야 합니다. 애플리케이션으로부터 데이터를 받으면, 이를 (최대 패킷 크기까지) SYN-ACK 패킷에 넣어 전송합니다. SYN-ACK에 대한 ACK를 기다리지 않고, 초기 윈도 크기까지의 추가 데이터 패킷도 전송할 수 있습니다.
 
-발신자는 SYN-ACK를 받기 전에 수신된 모든 데이터 패킷을 버퍼링해야 하며, 이는 핸드셰이크 완료 후의 순서 이탈 처리와 동일합니다.
+originator는 SYN-ACK 이전에 수신된 데이터 패킷을 버퍼링해야 하며, 이는 handshake가 완료된 후의 out-of-order 처리와 동일합니다.
 
 ### 스트리밍 라이브러리 테스트 {#testing}
 
-새로운 또는 변경된 스트리밍 라이브러리를 테스트하는 개발자를 위해, Java I2P는 지연시간, 패킷 손실, 지연 지터를 포함한 실제 네트워크 환경의 재현 가능한 테스트를 위한 간단한 로컬 테스트 유틸리티를 제공합니다. 이는 로컬 연결을 위한 I2CP 서버만을 구현하는 작은 스텁입니다.
+새롭거나 변경된 streaming 라이브러리를 테스트하는 개발자를 위해, Java I2P는 지연 시간, 패킷 손실, 지연 지터를 포함한 실제 네트워크 조건을 재현 가능하게 테스트할 수 있는 간단한 로컬 테스트 유틸리티를 제공합니다. 이는 로컬 연결용 I2CP 서버만 구현한 작은 스텁입니다.
 
-개발자들은 10ms에서 최소 15초까지의 지연 시간과 0에서 10%까지의 패킷 손실을 포함한 다양한 일반적인 매개변수로 테스트해야 합니다. 지터를 추가하면 순서가 바뀐 패킷 처리를 쉽게 테스트할 수 있습니다.
+개발자는 10ms에서 15s 이상까지의 지연 시간과 0~10%의 패킷 손실을 포함해 다양한 일반적인 매개변수로 테스트해야 합니다. 지터를 추가하면 순서가 뒤바뀐 패킷 처리를 쉽게 테스트할 수 있습니다.
 
-이것은 두 애플리케이션 중 하나를 수동으로 중단시켜 버퍼 오버플로우(CHOKE/UNCHOKE)를 테스트하기에도 좋은 설정입니다.
+두 애플리케이션 중 하나를 수동으로 중단하여 버퍼 오버플로(CHOKE/UNCHOKE)를 테스트하기에도 좋은 설정입니다.
 
 i2p.i2p 소스 패키지에서:
 
@@ -334,19 +338,19 @@ i2p.i2p 소스 패키지에서:
 - Developers can pass I2CP options (e.g., tunnel lengths, encryption types, or connection settings) through the `options` map.  
 - `I2PSocket` and `I2PServerSocket` mirror standard Java `Socket` interfaces, making migration straightforward.
 
-### i2p.streaming.profile 참고사항 {#profile}
+### i2p.streaming.profile 참고 사항 {#profile}
 
-이 옵션은 두 가지 값을 지원합니다. 1=bulk, 2=interactive입니다. 이 옵션은 예상되는 트래픽 패턴에 대한 힌트를 streaming library 및/또는 router에 제공합니다.
+이 옵션은 두 가지 값을 지원합니다. 1=bulk, 2=interactive입니다. 이 옵션은 예상되는 트래픽 패턴에 대한 힌트를 스트리밍 라이브러리 및/또는 router에 제공합니다.
 
-"Bulk"는 지연 시간을 희생하더라도 높은 대역폭을 위해 최적화한다는 의미입니다. 이것이 기본값입니다. "Interactive"는 대역폭이나 효율성을 희생하더라도 낮은 지연 시간을 위해 최적화한다는 의미입니다. 최적화 전략이 있다면 구현에 따라 달라지며, 스트리밍 프로토콜 외부의 변경사항을 포함할 수 있습니다.
+"Bulk"는 지연 시간을 희생하더라도 높은 대역폭에 최적화하는 것을 의미합니다. 이것이 기본값입니다. "Interactive"는 대역폭이나 효율성을 희생하더라도 낮은 지연 시간에 최적화하는 것을 의미합니다. 최적화 전략이 존재하는 경우 이는 구현에 따라 달라지며, 스트리밍 프로토콜 외부의 변경을 포함할 수 있습니다.
 
-API 버전 0.9.63까지 Java I2P는 1(bulk) 이외의 값에 대해 오류를 반환하고 tunnel이 시작되지 않았습니다. API 0.9.64부터 Java I2P는 이 값을 무시합니다. API 버전 0.9.63까지 i2pd는 이 옵션을 무시했지만, API 0.9.64부터 i2pd에서 구현되었습니다.
+API 버전 0.9.63까지 Java I2P는 1(bulk) 이외의 값에 대해 오류를 반환했고 tunnel은 시작되지 않았습니다. API 0.9.64부터 Java I2P는 해당 값을 무시합니다. API 버전 0.9.63까지 i2pd는 이 옵션을 무시했으며, API 0.9.64부터 i2pd에서 구현됩니다.
 
-streaming 프로토콜에는 프로필 설정을 상대방에게 전달하기 위한 플래그 필드가 포함되어 있지만, 이는 알려진 어떤 router에서도 구현되지 않았습니다.
+스트리밍 프로토콜에는 프로파일 설정을 상대방에게 전달하기 위한 플래그 필드가 포함되어 있지만, 이는 알려진 어떤 router에서도 구현되어 있지 않습니다.
 
-### Control Block 공유 {#sharing}
+### 제어 블록 공유 {#sharing}
 
-streaming lib는 "TCP" Control Block 공유를 지원합니다. 이는 동일한 원격 피어에 대한 연결 간에 세 가지 중요한 streaming lib 매개변수(윈도우 크기, 왕복 시간, 왕복 시간 편차)를 공유합니다. 이는 연결 중의 "앙상블" 공유가 아닌 연결 열기/닫기 시점의 "시간적" 공유에 사용됩니다([RFC 2140](http://www.ietf.org/rfc/rfc2140.txt) 참조). 동일한 router의 다른 Destination에 정보가 누출되지 않도록 ConnectionManager당(즉, 로컬 Destination당) 별도의 공유가 있습니다. 주어진 피어의 공유 데이터는 몇 분 후에 만료됩니다. 다음 Control Block Sharing 매개변수는 router당 설정할 수 있습니다:
+streaming lib는 "TCP" Control Block 공유를 지원합니다. 이는 동일한 원격 peer로의 연결 간에 세 가지 중요한 streaming lib 파라미터(윈도 크기, 왕복 시간, 왕복 시간 분산)를 공유합니다. 이는 연결 개시/종료 시점의 "temporal" 공유에 사용되며, 연결 중의 "ensemble" 공유에는 사용되지 않습니다([RFC 2140](http://www.ietf.org/rfc/rfc2140.txt) 참조). ConnectionManager별로(즉, 로컬 Destination별로) 별도의 공유가 있으므로 동일한 router의 다른 Destination으로 정보가 누출되지 않습니다. 특정 peer에 대한 공유 데이터는 몇 분 후에 만료됩니다. 다음 Control Block Sharing 파라미터는 router별로 설정할 수 있습니다:
 
 1. **SYN sent** — initiator includes optional data.  
 2. **SYN/ACK response** — responder includes optional data.  
@@ -355,7 +359,7 @@ streaming lib는 "TCP" Control Block 공유를 지원합니다. 이는 동일한
 
 ### 기타 매개변수 {#other}
 
-다음 매개변수들은 권장 기본값입니다. 기본값은 구현에 따라 다를 수 있습니다:
+다음 파라미터는 권장 기본값입니다. 기본값은 구현에 따라 달라질 수 있습니다:
 
 - The streaming layer continuously adapts to network latency and throughput via RTT-based feedback.  
 - Applications perform best when routers are contributing peers (participating tunnels enabled).  
@@ -363,11 +367,11 @@ streaming lib는 "TCP" Control Block 공유를 지원합니다. 이는 동일한
 
 ### 역사 {#history}
 
-streaming 라이브러리는 I2P를 위해 유기적으로 성장해왔습니다. 처음에 mihi가 I2PTunnel의 일부로 "mini streaming library"를 구현했는데, 이는 윈도우 크기가 1개 메시지로 제한되어 있었습니다(다음 메시지를 보내기 전에 ACK가 필요했음). 이후 이것이 일반적인 streaming 인터페이스(TCP 소켓을 미러링)로 리팩토링되었고, 슬라이딩 윈도우 프로토콜과 높은 대역폭 x 지연 곱을 고려한 최적화가 적용된 완전한 streaming 구현이 배포되었습니다. 개별 stream은 최대 패킷 크기 및 기타 옵션을 조정할 수 있습니다. 기본 메시지 크기는 정확히 두 개의 1K I2NP tunnel 메시지에 맞도록 선택되며, 손실된 메시지 재전송의 대역폭 비용과 여러 메시지의 지연 시간 및 오버헤드 사이의 합리적인 절충안입니다.
+스트리밍 라이브러리는 I2P를 위해 자연스럽게 발전해 왔습니다. 먼저 mihi가 I2PTunnel의 일부로 "mini streaming library"를 구현했는데, 이는 윈도 크기가 메시지 1개로 제한되어 있었고(다음 메시지를 보내기 전에 ACK가 필요), 이후 일반 스트리밍 인터페이스(TCP 소켓을 미러링)로 리팩터링되었으며, 전체 스트리밍 구현은 슬라이딩 윈도 프로토콜과 높은 대역폭-지연 곱을 고려한 최적화와 함께 배포되었습니다. 개별 스트림은 최대 패킷 크기와 기타 옵션을 조정할 수 있습니다. 기본 메시지 크기는 정확히 두 개의 1K I2NP tunnel 메시지에 맞도록 선택되며, 손실된 메시지를 재전송하는 대역폭 비용과 여러 메시지의 지연 및 오버헤드 사이에서 합리적인 절충안입니다.
 
 ## Interoperability and Best Practices
 
-스트리밍 라이브러리의 동작은 애플리케이션 수준의 성능에 큰 영향을 미치므로, 추가 분석이 필요한 중요한 영역입니다.
+스트리밍 라이브러리의 동작은 애플리케이션 수준 성능에 지대한 영향을 미치므로, 추가 분석이 필요한 중요한 영역입니다.
 
 - Always test against both **Java I2P** and **i2pd** to ensure full compatibility.  
 - Although the protocol is standardized, minor implementation differences may exist.  

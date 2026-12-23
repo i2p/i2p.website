@@ -6,8 +6,8 @@ aliases:
   - "/tr/docs/specs/ecies-x25519-aead-ratchet"
   - "/tr/docs/specs/ecies-x25519-aead-ratchet/"
 category: "Protokoller"
-lastUpdated: "2025-06"
-accurateFor: "0.9.67"
+lastUpdated: "2026-12"
+accurateFor: "0.9.72"
 ---
 
 ## Not
@@ -1432,17 +1432,21 @@ tagsetKey = HKDF(sharedSecret, ZEROLEN, "XDHRatchetTagSet", 32)
 rootKey = nextRootKey // from previous tagset in this direction
 newTagSet = DH_INITIALIZE(rootKey, tagsetKey)
 ```
-#### 4b) Oturum Etiketi Ratchet
+##### KDF
 
 Signal'de olduğu gibi her mesaj için ratchet'ler. Oturum etiketi ratchet'i simetrik anahtar ratchet'i ile senkronize edilir, ancak alıcı anahtar ratchet'i bellek tasarrufu için "geride kalabilir".
+
+#### 4b) Oturum Etiketi Ratchet
 
 Transmitter, iletilen her mesaj için bir kez ratchet yapar. Ek etiketlerin saklanmasına gerek yoktur. Transmitter ayrıca mevcut zincirdeki mesajın mesaj numarası olan 'N' için bir sayaç tutmalıdır. 'N' değeri gönderilen mesaja dahil edilir. Mesaj Numarası blok tanımına bakın.
 
 Alıcı, maksimum pencere boyutu kadar ileri ratchet yapmalı ve etiketleri oturumla ilişkili bir "etiket seti"nde saklamalıdır. Alındıktan sonra, saklanan etiket atılabilir ve önceki alınmamış etiketler yoksa, pencere ilerletilebilir. Alıcı, her oturum etiketiyle ilişkili 'N' değerini tutmalı ve gönderilen mesajdaki sayının bu değerle eşleştiğini kontrol etmelidir. Mesaj Numarası blok tanımına bakın.
 
+Bu RATCHET_TAG() tanımıdır.
+
 ##### KDF
 
-Bu RATCHET_TAG() tanımıdır.
+Signal'de olduğu gibi her mesaj için ratchet'ler. Her simetrik anahtar ilişkili bir mesaj numarası ve oturum etiketine sahiptir. Oturum anahtarı ratchet'i simetrik etiket ratchet'i ile senkronize edilir, ancak alıcı anahtar ratchet'i bellek tasarrufu için "geride kalabilir".
 
 ```
 Inputs:
@@ -1486,17 +1490,17 @@ tag_n = keydata_n[32:39]
 ```
 #### 4c) Simetrik Anahtar Ratchet
 
-Signal'de olduğu gibi her mesaj için ratchet'ler. Her simetrik anahtar ilişkili bir mesaj numarası ve oturum etiketine sahiptir. Oturum anahtarı ratchet'i simetrik etiket ratchet'i ile senkronize edilir, ancak alıcı anahtar ratchet'i bellek tasarrufu için "geride kalabilir".
-
 Verici, gönderilen her mesaj için bir kez ratchet yapar. Ek anahtarların saklanması gerekmez.
 
 Alıcı bir session tag aldığında, simetrik anahtar ratchet'ını ilişkili anahtara kadar ilerletmemişse, ilişkili anahtara "yetişmek" zorundadır. Alıcı muhtemelen henüz alınmamış olan önceki tag'ler için anahtarları önbelleğe alacaktır. Alındıktan sonra, saklanan anahtar atılabilir ve eğer önceki alınmamış tag'ler yoksa, pencere ilerletilebilir.
 
 Verimlilik için, session tag ve simetrik anahtar ratchet'ları ayrıdır, böylece session tag ratchet'ı simetrik anahtar ratchet'ından önde çalışabilir. Bu aynı zamanda ek güvenlik sağlar, çünkü session tag'ları hat üzerinden gönderilir.
 
+Bu RATCHET_KEY() fonksiyonunun tanımıdır.
+
 ##### KDF
 
-Bu RATCHET_KEY() fonksiyonunun tanımıdır.
+Bu, ElGamal/AES+SessionTags spesifikasyonunda tanımlanan AES bölüm formatını değiştirir.
 
 ```
 Inputs:
@@ -1531,15 +1535,15 @@ k_n = keydata_n[32:63]
 ```
 ### 5) Yük
 
-Bu, ElGamal/AES+SessionTags spesifikasyonunda tanımlanan AES bölüm formatını değiştirir.
-
 Bu, [NTCP2](/docs/specs/ntcp2/) spesifikasyonunda tanımlanan aynı blok formatını kullanır. Bireysel blok türleri farklı şekilde tanımlanır.
 
 Uygulayıcıların kod paylaşımını teşvik etmenin ayrıştırma sorunlarına yol açabileceği endişeleri bulunmaktadır. Uygulayıcılar kod paylaşımının faydalarını ve risklerini dikkatli bir şekilde değerlendirmeli ve iki bağlam için sıralama ve geçerli blok kurallarının farklı olduğundan emin olmalıdır.
 
+Şifrelenmiş uzunluk, verinin kalan kısmıdır. Şifresi çözülmüş uzunluk, şifrelenmiş uzunluktan 16 eksiktir. Tüm blok türleri desteklenir. Tipik içerikler aşağıdaki blokları içerir:
+
 #### Payload Bölümü Şifresi çözülmüş veri
 
-Şifrelenmiş uzunluk, verinin kalan kısmıdır. Şifresi çözülmüş uzunluk, şifrelenmiş uzunluktan 16 eksiktir. Tüm blok türleri desteklenir. Tipik içerikler aşağıdaki blokları içerir:
+Şifrelenmiş çerçevede sıfır veya daha fazla blok bulunur. Her blok bir baytlık tanımlayıcı, iki baytlık uzunluk ve sıfır veya daha fazla bayt veri içerir.
 
 <table style="border: 1px solid var(--color-border); border-collapse: collapse;">
 <tr style="background-color: var(--color-bg-secondary);">
@@ -1595,13 +1599,13 @@ Uygulayıcıların kod paylaşımını teşvik etmenin ayrıştırma sorunların
 </table>
 #### Şifrelenmemiş veri
 
-Şifrelenmiş çerçevede sıfır veya daha fazla blok bulunur. Her blok bir baytlık tanımlayıcı, iki baytlık uzunluk ve sıfır veya daha fazla bayt veri içerir.
-
 Genişletilebilirlik için, alıcılar bilinmeyen tip numaralarına sahip blokları ZORUNLU olarak görmezden gelmeli ve bunları dolgu olarak değerlendirmelidir.
 
 Şifrelenmiş veri maksimum 65535 bayttır ve 16-baytlık kimlik doğrulama başlığını içerir, bu nedenle maksimum şifrelenmemiş veri 65519 bayttır.
 
 (Poly1305 doğrulama etiketi gösterilmedi):
+
+New Session mesajında, DateTime bloğu gereklidir ve ilk blok olmalıdır.
 
 ```
 +----+----+----+----+----+----+----+----+
@@ -1646,23 +1650,21 @@ Maximum single block data size is 65516 bytes.
 ```
 #### Blok Sıralama Kuralları
 
-New Session mesajında, DateTime bloğu gereklidir ve ilk blok olmalıdır.
-
 Diğer izin verilen bloklar:
-
-- Garlic Clove (tip 11)
-- Seçenekler (tip 5)
-- Dolgu (tip 254)
 
 New Session Reply mesajında hiçbir blok gerekli değildir.
 
-Diğer izin verilen bloklar:
-
 - Garlic Clove (tip 11)
 - Seçenekler (tip 5)
 - Dolgu (tip 254)
 
+Diğer izin verilen bloklar:
+
 Başka hiçbir bloka izin verilmez. Dolgu (padding) varsa, son blok olmalıdır.
+
+- Garlic Clove (tip 11)
+- Seçenekler (tip 5)
+- Dolgu (tip 254)
 
 Mevcut Oturum mesajında, aşağıdaki gereksinimler dışında hiçbir blok gerekli değildir ve sıra belirtilmemiştir:
 
@@ -1670,9 +1672,11 @@ Termination, eğer mevcutsa, Padding dışında son blok olmalıdır. Padding, e
 
 Tek bir çerçevede birden fazla Garlic Clove bloğu olabilir. Tek bir çerçevede en fazla iki Next Key bloğu olabilir. Tek bir çerçevede birden fazla Padding bloğuna izin verilmez. Diğer blok türlerinin muhtemelen tek bir çerçevede birden fazla bloğu olmayacaktır, ancak bu yasaklanmamıştır.
 
+Bir son kullanma tarihi. Tekrar saldırılarının önlenmesine yardımcı olur. Bob, bu zaman damgasını kullanarak mesajın güncel olduğunu doğrulamalıdır. Zaman geçerliyse, Bob tekrar saldırılarını önlemek için bir Bloom filtresi veya başka bir mekanizma uygulamalıdır. Bob ayrıca, şifre çözme işleminden önce son dönemdeki yinelenen NS mesajlarını tespit etmek ve atmak için yinelenen geçici anahtar (Elligator2 çözümlemesi öncesi veya sonrası) kontrolü yapabilir. Genellikle yalnızca New Session mesajlarında bulunur.
+
 #### TarihSaat
 
-Bir son kullanma tarihi. Tekrar saldırılarının önlenmesine yardımcı olur. Bob, bu zaman damgasını kullanarak mesajın güncel olduğunu doğrulamalıdır. Zaman geçerliyse, Bob tekrar saldırılarını önlemek için bir Bloom filtresi veya başka bir mekanizma uygulamalıdır. Bob ayrıca, şifre çözme işleminden önce son dönemdeki yinelenen NS mesajlarını tespit etmek ve atmak için yinelenen geçici anahtar (Elligator2 çözümlemesi öncesi veya sonrası) kontrolü yapabilir. Genellikle yalnızca New Session mesajlarında bulunur.
+[I2NP](/docs/specs/i2np/)'de belirtildiği gibi tek bir çözülmüş Garlic Clove, kullanılmayan veya gereksiz alanları kaldırmak için yapılan değişikliklerle birlikte. Uyarı: Bu format ElGamal/AES formatından önemli ölçüde farklıdır. Her clove ayrı bir payload bloğudur. Garlic Clove'lar bloklar arasında veya ChaChaPoly çerçeveleri arasında parçalanamaz.
 
 ```
 +----+----+----+----+----+----+----+
@@ -1686,7 +1690,7 @@ timestamp :: Unix timestamp, unsigned seconds.
 ```
 #### Garlic Clove
 
-[I2NP](/docs/specs/i2np/)'de belirtildiği gibi tek bir çözülmüş Garlic Clove, kullanılmayan veya gereksiz alanları kaldırmak için yapılan değişikliklerle birlikte. Uyarı: Bu format ElGamal/AES formatından önemli ölçüde farklıdır. Her clove ayrı bir payload bloğudur. Garlic Clove'lar bloklar arasında veya ChaChaPoly çerçeveleri arasında parçalanamaz.
+Notlar:
 
 ```
 +----+----+----+----+----+----+----+----+
@@ -1718,7 +1722,7 @@ Message_ID :: 4 byte `Integer` I2NP message ID
 
 Expiration :: 4 bytes, seconds since the epoch
 ```
-Notlar:
+Uygulanması isteğe bağlıdır. Oturumu sonlandır. Bu, çerçevedeki son dolgu olmayan blok olmalıdır. Bu oturumda daha fazla mesaj gönderilmeyecektir.
 
 - Uygulayıcılar, bir blok okunurken hatalı biçimlendirilmiş veya kötü niyetli verilerin bir sonraki bloğa taşan okumalar yapmamasını sağlamalıdır.
 - [I2NP](/docs/specs/i2np/) içinde belirtilen Clove Set formatı kullanılmaz. Her clove kendi bloğunda bulunur.
@@ -1728,9 +1732,9 @@ Notlar:
 
 #### Sonlandırma
 
-Uygulanması isteğe bağlıdır. Oturumu sonlandır. Bu, çerçevedeki son dolgu olmayan blok olmalıdır. Bu oturumda daha fazla mesaj gönderilmeyecektir.
-
 NS veya NSR'de izin verilmez. Yalnızca Mevcut Oturum mesajlarında dahil edilir.
+
+UYGULANMAMIŞ, daha fazla çalışma için. Güncellenmiş seçenekleri geçir. Seçenekler oturum için çeşitli parametreler içerir. Daha fazla bilgi için aşağıdaki Session Tag Length Analysis bölümüne bakın.
 
 ```
 +----+----+----+----+----+----+----+----+
@@ -1751,9 +1755,9 @@ addl data :: optional, 0 or more bytes, for future expansion, debugging,
 ```
 #### Seçenekler
 
-UYGULANMAMIŞ, daha fazla çalışma için. Güncellenmiş seçenekleri geçir. Seçenekler oturum için çeşitli parametreler içerir. Daha fazla bilgi için aşağıdaki Session Tag Length Analysis bölümüne bakın.
-
 Seçenekler bloğu değişken uzunlukta olabilir, çünkü more_options mevcut olabilir.
+
+SOTW, gönderenin alıcıya yönelik gelen etiket penceresi (maksimum öngörü) önerisidir. RITW ise gönderenin kullanmayı planladığı gelen etiket penceresi (maksimum öngörü) beyanıdır. Her taraf daha sonra öngörüyü minimum, maksimum veya başka bir hesaplamaya dayalı olarak ayarlar veya düzenler.
 
 ```
 +----+----+----+----+----+----+----+----+
@@ -1802,14 +1806,14 @@ rdelay: Requested intra-message delay, 2 bytes big endian, msec average
 
 more_options :: Format undefined, for future use
 ```
-SOTW, gönderenin alıcıya yönelik gelen etiket penceresi (maksimum öngörü) önerisidir. RITW ise gönderenin kullanmayı planladığı gelen etiket penceresi (maksimum öngörü) beyanıdır. Her taraf daha sonra öngörüyü minimum, maksimum veya başka bir hesaplamaya dayalı olarak ayarlar veya düzenler.
-
 Notlar:
+
+Sorunlar:
 
 - Varsayılan olmayan oturum etiketi uzunluğu desteğinin asla gerekli olmayacağı umulmaktadır.
 - Etiket penceresi Signal belgelerinde MAX_SKIP'tir.
 
-Sorunlar:
+Uygulama isteğe bağlıdır. Önceki etiket kümesindeki uzunluk (gönderilen mesaj sayısı) (PN). Alıcı, önceki etiket kümesinden PN'den yüksek etiketleri hemen silebilir. Alıcı, önceki etiket kümesinden PN'den küçük veya eşit etiketleri kısa bir süre sonra (örn. 2 dakika) geçersiz kılabilir.
 
 - Seçenek müzakeresi henüz belirlenmemiş.
 - Varsayılanlar henüz belirlenmemiş.
@@ -1817,7 +1821,7 @@ Sorunlar:
 
 #### Mesaj Numaraları
 
-Uygulama isteğe bağlıdır. Önceki etiket kümesindeki uzunluk (gönderilen mesaj sayısı) (PN). Alıcı, önceki etiket kümesinden PN'den yüksek etiketleri hemen silebilir. Alıcı, önceki etiket kümesinden PN'den küçük veya eşit etiketleri kısa bir süre sonra (örn. 2 dakika) geçersiz kılabilir.
+Notlar:
 
 ```
 +----+----+----+----+----+
@@ -1828,7 +1832,7 @@ blk :: 6
 size :: 2
 PN :: 2 bytes big endian. The index of the last tag sent in the previous tag set.
 ```
-Notlar:
+Bir sonraki DH ratchet anahtarı payload içindedir ve isteğe bağlıdır. Her seferinde ratchet yapmıyoruz. (Bu, signal'den farklıdır; signal'de header içindedir ve her seferinde gönderilir)
 
 - Maksimum PN 65535'tir.
 - PN tanımı Signal tanımına eşittir, eksi bir.
@@ -1837,11 +1841,11 @@ Notlar:
 
 #### Sonraki DH Ratchet Genel Anahtarı
 
-Bir sonraki DH ratchet anahtarı payload içindedir ve isteğe bağlıdır. Her seferinde ratchet yapmıyoruz. (Bu, signal'den farklıdır; signal'de header içindedir ve her seferinde gönderilir)
-
 İlk ratchet için, Key ID = 0.
 
 NS veya NSR'de izin verilmez. Yalnızca Mevcut Oturum mesajlarında dahil edilir.
+
+Notlar:
 
 ```
 +----+----+----+----+----+----+----+----+
@@ -1870,7 +1874,7 @@ key ID :: The key ID of this key. 2 bytes, big endian
 Public Key :: The next X25519 public key, 32 bytes, little endian
               Only if bit 0 is 1
 ```
-Notlar:
+Bu yalnızca bir ack istek bloğu alındığında gönderilir. Birden fazla mesajı onaylamak için birden fazla ack mevcut olabilir.
 
 - Key ID, o etiket seti için kullanılan yerel anahtar için artan bir sayaçtır, 0'dan başlar.
 - ID, anahtar değişmedikçe değişmemelidir.
@@ -1883,9 +1887,9 @@ Notlar:
 
 #### Onay
 
-Bu yalnızca bir ack istek bloğu alındığında gönderilir. Birden fazla mesajı onaylamak için birden fazla ack mevcut olabilir.
-
 NS veya NSR'de izin verilmez. Yalnızca Mevcut Oturum mesajlarında bulunur.
+
+Notlar:
 
 ```
 +----+----+----+----+----+----+----+----+
@@ -1902,7 +1906,7 @@ for each ack:
 tagsetid :: 2 bytes, big endian, from the message being acked
 N :: 2 bytes, big endian, from the message being acked
 ```
-Notlar:
+In-band onay talep et. Garlic Clove içindeki out-of-band DeliveryStatus Mesajını değiştirmek için.
 
 - Tag seti ID'si ve N, onaylanan mesajı benzersiz şekilde tanımlar.
 - Her yönde bir oturum için kullanılan ilk tag setlerinde, tag seti ID'si 0'dır.
@@ -1911,11 +1915,11 @@ Notlar:
 
 #### Ack İsteği
 
-In-band onay talep et. Garlic Clove içindeki out-of-band DeliveryStatus Mesajını değiştirmek için.
-
 Açık bir onay istenirse, mevcut tagset ID'si ve mesaj numarası (N) bir onay bloğunda döndürülür.
 
 NS veya NSR'de izin verilmez. Yalnızca Mevcut Oturum mesajlarında dahil edilir.
+
+Tüm dolgu (padding) AEAD çerçeveleri içindedir. TODO AEAD içindeki dolgu kabaca müzakere edilen parametrelere uymalıdır. TODO Alice talep ettiği tx/rx min/max parametrelerini NS mesajında gönderdi. TODO Bob talep ettiği tx/rx min/max parametrelerini NSR mesajında gönderdi. Güncellenmiş seçenekler veri aşamasında gönderilebilir. Yukarıdaki seçenekler bloğu bilgisine bakın.
 
 ```
 +----+----+----+----+
@@ -1929,9 +1933,9 @@ flg :: 1 byte flags
 ```
 #### Doldurma
 
-Tüm dolgu (padding) AEAD çerçeveleri içindedir. TODO AEAD içindeki dolgu kabaca müzakere edilen parametrelere uymalıdır. TODO Alice talep ettiği tx/rx min/max parametrelerini NS mesajında gönderdi. TODO Bob talep ettiği tx/rx min/max parametrelerini NSR mesajında gönderdi. Güncellenmiş seçenekler veri aşamasında gönderilebilir. Yukarıdaki seçenekler bloğu bilgisine bakın.
-
 Eğer mevcutsa, bu çerçevedeki son blok olmalıdır.
+
+Notlar:
 
 ```
 +----+----+----+----+----+----+----+----+
@@ -1946,7 +1950,7 @@ blk :: 254
 size :: 2 bytes, big endian, 0-65516
 padding :: zeros or random data
 ```
-Notlar:
+Uygulamalar, ileriye dönük uyumluluk için bilinmeyen blok türlerini görmezden gelmelidir.
 
 - Tamamen sıfır dolgulama uygun, çünkü şifrelenecek.
 - Dolgu stratejileri henüz belirlenmedi.
@@ -1959,7 +1963,7 @@ Notlar:
 
 #### Diğer blok türleri
 
-Uygulamalar, ileriye dönük uyumluluk için bilinmeyen blok türlerini görmezden gelmelidir.
+Bu en tipik kullanım durumudur ve HTTP olmayan çoğu akış kullanım durumu da bu kullanım durumuyla aynı olacaktır. Küçük bir başlangıç mesajı gönderilir, bir yanıt gelir ve her iki yönde de ek mesajlar gönderilir.
 
 #### Gelecekteki çalışmalar
 
@@ -1969,8 +1973,6 @@ Uygulamalar, ileriye dönük uyumluluk için bilinmeyen blok türlerini görmezd
 
 ### HTTP GET
 
-Bu en tipik kullanım durumudur ve HTTP olmayan çoğu akış kullanım durumu da bu kullanım durumuyla aynı olacaktır. Küçük bir başlangıç mesajı gönderilir, bir yanıt gelir ve her iki yönde de ek mesajlar gönderilir.
-
 Bir HTTP GET genellikle tek bir I2NP mesajına sığar. Alice tek bir yeni Session mesajı ile küçük bir istek gönderir ve bir yanıt leaseSet'i paketler. Alice yeni anahtara anında ratchet içerir. Hedefle bağlamak için imza içerir. Onay istenmez.
 
 Bob hemen ratchet yapar.
@@ -1978,6 +1980,8 @@ Bob hemen ratchet yapar.
 Alice derhal ratchet yapar.
 
 Bu oturumlarla devam eder.
+
+Alice'in üç seçeneği var:
 
 ```
 Alice                           Bob
@@ -2036,17 +2040,17 @@ Alice                           Bob
 ```
 ### HTTP POST
 
-Alice'in üç seçeneği var:
-
 1)  HTTP GET'te olduğu gibi yalnızca ilk mesajı gönder (pencere boyutu = 1). Değil
 
-    recommended.
 2)  Streaming penceresine kadar gönder, ancak aynı Elligator2-encoded kullanarak
+
+    recommended.
+3)  Önerilen uygulama. Streaming penceresi kadar gönder, ancak bir
 
     cleartext public key. All messages contain same next public key
     (ratchet). This will be visible to OBGW/IBEP because they all start
     with the same cleartext. Things proceed as in 1). Not recommended.
-3)  Önerilen uygulama. Streaming penceresi kadar gönder, ancak bir
+Seçenek 3 mesaj akışı:
 
     different Elligator2-encoded cleartext public key (session) for
     each. All messages contain same next public key (ratchet). This will
@@ -2055,7 +2059,7 @@ Alice'in üç seçeneği var:
     public key, and respond to all with the same ratchet. Alice uses
     that next public key and continues.
 
-Seçenek 3 mesaj akışı:
+Tek bir yanıt beklenen tek bir mesaj. Ek mesajlar veya yanıtlar gönderilebilir.
 
 ```
 Alice                           Bob
@@ -2138,9 +2142,9 @@ Alice                           Bob
 ```
 ### Yanıtlanabilir Datagram
 
-Tek bir yanıt beklenen tek bir mesaj. Ek mesajlar veya yanıtlar gönderilebilir.
-
 HTTP GET'e benzer, ancak oturum etiketi pencere boyutu ve yaşam süresi için daha küçük seçeneklerle. Belki de ratchet talep etmeyin.
+
+Yanıt beklenmeden birden fazla anonim mesaj.
 
 ```
 Alice                           Bob
@@ -2195,9 +2199,9 @@ Alice                           Bob
 ```
 ### Çoklu Ham Veri Paketleri
 
-Yanıt beklenmeden birden fazla anonim mesaj.
-
 Bu senaryoda Alice bir oturum talep eder, ancak bağlama yapmadan. Yeni oturum mesajı gönderilir. Yanıt LS paketi dahil edilmez. Bir yanıt DSM paketi dahil edilir (bu, paketlenmiş DSM gerektiren tek kullanım durumudur). Sonraki anahtar dahil edilmez. Yanıt veya ratchet talep edilmez. Ratchet gönderilmez. Seçenekler oturum etiketleri penceresini sıfıra ayarlar.
+
+Yanıt beklenmeden gönderilen tek bir anonim mesaj.
 
 ```
 Alice                           Bob
@@ -2236,9 +2240,9 @@ Alice                           Bob
 ```
 ### Tekil Ham Datagram
 
-Yanıt beklenmeden gönderilen tek bir anonim mesaj.
-
 Tek seferlik mesaj gönderildi. Yanıt LS veya DSM paketlenmedi. Sonraki anahtar dahil edilmedi. Yanıt veya ratchet talep edilmedi. Ratchet gönderilmedi. Seçenekler oturum etiketleri penceresini sıfıra ayarladı.
+
+Uzun süreli oturumlar, o andan itibaren ileri gizliliği korumak için herhangi bir zamanda ratchet yapabilir veya ratchet talep edebilir. Oturumlar, oturum başına gönderilen mesaj sınırına (65535) yaklaştıkça ratchet yapmak zorundadır.
 
 ```
 Alice                           Bob
@@ -2250,15 +2254,15 @@ Alice                           Bob
 ```
 ### Uzun Süreli Oturumlar
 
-Uzun süreli oturumlar, o andan itibaren ileri gizliliği korumak için herhangi bir zamanda ratchet yapabilir veya ratchet talep edebilir. Oturumlar, oturum başına gönderilen mesaj sınırına (65535) yaklaştıkça ratchet yapmak zorundadır.
+Mevcut ElGamal/AES+SessionTag protokolünde olduğu gibi, uygulamalar oturum etiketi depolamasını sınırlamalı ve bellek tüketme saldırılarına karşı korunmalıdır.
 
 ## Uygulama Hususları
 
 ### Savunma
 
-Mevcut ElGamal/AES+SessionTag protokolünde olduğu gibi, uygulamalar oturum etiketi depolamasını sınırlamalı ve bellek tüketme saldırılarına karşı korunmalıdır.
-
 Önerilen bazı stratejiler şunlardır:
+
+Önerilen parametreler ve zaman aşımları:
 
 - Depolanan session tag sayısında katı sınır
 - Bellek baskısı altındayken boştaki gelen oturumların agresif süre dolumu
@@ -2268,7 +2272,7 @@ Mevcut ElGamal/AES+SessionTag protokolünde olduğu gibi, uygulamalar oturum eti
 
 ### Parametreler
 
-Önerilen parametreler ve zaman aşımları:
+Gelen mesajları sınıflandırmak için aşağıdaki öneriler sunulmaktadır.
 
 - NSR tagset boyutu: 12 tsmin ve tsmax
 - ES tagset 0 boyutu: tsmin 24, tsmax 160
@@ -2287,19 +2291,17 @@ Mevcut ElGamal/AES+SessionTag protokolünde olduğu gibi, uygulamalar oturum eti
 
 ### Sınıflandırma
 
-Gelen mesajları sınıflandırmak için aşağıdaki öneriler sunulmaktadır.
+Yalnızca bu protokolle kullanılan bir tunnel üzerinde, şu anda ElGamal/AES+SessionTags ile yapıldığı gibi kimlik doğrulama yapın:
 
 #### Yalnızca X25519
-
-Yalnızca bu protokolle kullanılan bir tunnel üzerinde, şu anda ElGamal/AES+SessionTags ile yapıldığı gibi kimlik doğrulama yapın:
 
 İlk olarak, başlangıç verisini bir session tag (oturum etiketi) olarak ele alın ve session tag'i arayın. Bulunursa, o session tag ile ilişkili saklanan veriyi kullanarak şifreleyin.
 
 Bulunamazsa, başlangıç verisini DH public key ve nonce olarak ele alın. Bir DH işlemi ve belirtilen KDF gerçekleştirin, ve kalan veriyi şifre çözmeye çalışın.
 
-#### X25519 ElGamal/AES+SessionTags ile Paylaşımlı
-
 Hem bu protokolü hem de ElGamal/AES+SessionTags'i destekleyen bir tunnel'da, gelen mesajları şu şekilde sınıflandırın:
+
+#### X25519 ElGamal/AES+SessionTags ile Paylaşımlı
 
 ElGamal/AES+SessionTags spesifikasyonundaki bir kusur nedeniyle, AES bloğu rastgele mod-16 olmayan bir uzunluğa doldurulmaz. Bu nedenle, Mevcut Oturum mesajlarının uzunluğu mod 16 her zaman 0'dır ve Yeni Oturum mesajlarının uzunluğu mod 16 her zaman 2'dir (çünkü ElGamal bloğu 514 bayt uzunluğundadır).
 
@@ -2313,15 +2315,15 @@ Bulunamadığında ve veri en az 642 (514 + 128) bayt uzunluğundaysa ve uzunluk
 
 ElGamal/AES+SessionTag spesifikasyonunun mod-16 olmayan padding'e izin verecek şekilde güncellenmesi durumunda, işlerin farklı şekilde yapılması gerekecektir.
 
-### Yeniden İletimler ve Durum Geçişleri
-
 Ratchet katmanı yeniden iletim yapmaz ve iki istisna dışında, iletimler için zamanlayıcı kullanmaz. Zamanlayıcılar ayrıca tagset zaman aşımı için gereklidir.
+
+### Yeniden İletimler ve Durum Geçişleri
 
 İletim zamanlayıcıları yalnızca NSR göndermek ve alınan bir ES'de ACK isteği bulunduğunda ES ile yanıtlamak için kullanılır. Önerilen zaman aşımı süresi bir saniyedir. Hemen hemen tüm durumlarda, üst katman (datagram veya streaming) yanıt verecek, bir NSR veya ES'yi zorlayacak ve zamanlayıcı iptal edilebilecektir. Zamanlayıcı tetiklenirse, NSR veya ES ile boş bir payload gönderin.
 
-#### Ratchet Katmanı Yanıtları
-
 İlk uygulamalar üst katmanlarda çift yönlü trafiğe dayanmaktadır. Yani, uygulamalar karşı yönde trafiğin yakında iletileceğini varsayar ve bu durum ECIES katmanında gerekli herhangi bir yanıtı zorlar.
+
+#### Ratchet Katmanı Yanıtları
 
 Ancak, belirli trafik tek yönlü veya çok düşük bant genişliğinde olabilir, bu durumda zamanında yanıt oluşturacak daha yüksek katman trafiği bulunmayabilir.
 
@@ -2331,9 +2333,9 @@ Uygulamalar, yanıt gerektiren bu mesajlardan biri alındığında bir zamanlay�
 
 NS ve NSR mesajlarına yanıtlar için daha da kısa bir zaman aşımı uygulamak, trafiği mümkün olan en kısa sürede verimli ES mesajlarına kaydırmak için uygun olabilir.
 
-#### NSR için NS Bağlama
-
 Ratchet katmanında, Bob olarak, Alice yalnızca statik anahtar ile bilinir. NS mesajı doğrulanmıştır ([Noise](https://noiseprotocol.org/noise.html) IK gönderen doğrulaması 1). Ancak, ratchet katmanının Alice'e herhangi bir şey gönderebilmesi için bu yeterli değildir, çünkü ağ yönlendirmesi tam bir Destination gerektirir.
+
+#### NSR için NS Bağlama
 
 NSR gönderilebilmeden önce, Alice'in tam Destination'ı ya ratchet katmanı ya da daha üst katman yanıtlanabilir protokolü tarafından keşfedilmelidir; bu yanıtlanabilir [Datagrams](/docs/specs/datagrams/) veya [Streaming](/docs/specs/streaming/) olabilir. O Destination için Leaseset bulunduktan sonra, bu Leaseset NS'de bulunanla aynı statik anahtarı içerecektir.
 
@@ -2345,9 +2347,9 @@ Alternatif bir tasarım, statik anahtarın bir Destination ile eşlendiği bir �
 
 Ne bu spesifikasyon ne de diğerleri her NS'nin Alice'in Leaseset'ini içermesini kesin olarak gerektirmez. Ancak pratikte içermelidir. Önerilen ES tagset gönderen zaman aşımı (8 dakika), maksimum Leaseset zaman aşımından (10 dakika) daha kısadır, bu nedenle önceki oturumun süresi dolmuş, Alice'in Bob'un hala geçerli Leaseset'ine sahip olduğunu düşünüp yeni NS ile yeni bir Leaseset göndermediği küçük bir zaman penceresi olabilir. Bu, daha fazla çalışma gerektiren bir konudur.
 
-#### Çoklu NS Mesajları
-
 Eğer üst katman (datagram veya streaming) daha fazla veri göndermeden önce NSR yanıtı alınmazsa, muhtemelen yeniden iletim olarak, Alice yeni bir geçici anahtar kullanarak yeni bir NS oluşturmalıdır. Önceki herhangi bir NS'den gelen geçici anahtarı yeniden kullanmayın. Alice, gönderilen herhangi bir NSR'ye yanıt olarak NSR mesajlarını almak için ek handshake durumunu ve türetilmiş alma tagset'ini korumalıdır.
+
+#### Çoklu NS Mesajları
 
 Uygulamalar, gönderilen NS mesajlarının toplam sayısını veya NS mesajı gönderme hızını, üst katman mesajlarını gönderilmeden önce kuyruğa alarak veya düşürerek sınırlayabilir.
 
@@ -2357,9 +2359,9 @@ Alınan her NS için Bob bir NSR giden tagset oluşturur, bir NSR gönderir, bir
 
 Bob'un NSR'den hemen sonra, Alice'tan ilk ES'i almadan önce bile spekülatif olarak ES mesajları göndermeyi seçip seçemeyeceği daha ileri araştırma gerektiren bir konudur. Belirli senaryolar ve trafik desenlerinde bu, önemli ölçüde bant genişliği ve CPU tasarrufu sağlayabilir. Bu strateji, trafik desenleri, ilk oturumun tagset'inde alınan ES'lerin yüzdesi veya diğer veriler gibi buluşsal yöntemlere dayalı olabilir.
 
-#### Çoklu NSR Mesajları
-
 Her alınan NS mesajı için, bir ES mesajı alınana kadar, Bob ya üst katman trafiği gönderilmesi ya da NSR gönderim zamanlayıcısının süresi dolması nedeniyle yeni bir NSR ile yanıt vermelidir.
+
+#### Çoklu NSR Mesajları
 
 Her NSR, gelen NS'ye karşılık gelen el sıkışma durumunu ve etiket setini kullanır. Bob, bir ES mesajı alınana kadar, alınan tüm NS mesajları için el sıkışma durumu ve etiket setini korumalıdır.
 
@@ -2371,17 +2373,17 @@ Alice bir NSR aldığında, Alice ES oturum anahtarlarını türetmek için bir 
 
 Diğer gelen NSR etiket setleri yakında kaldırılabilir veya sürelerinin dolmasına izin verilebilir, ancak Alice alınan diğer NSR mesajlarını şifrelemek için bunları kısa bir süre saklamalıdır.
 
-### Yeniden Oynatma Önleme
-
 Bob, dahil edilen DateTime yakın zamanlı ise NS yeniden oynatma saldırılarını önlemek için bir Bloom filtresi veya başka bir mekanizma uygulamalı ve DateTime'ın çok eski olduğu NS mesajlarını reddetmelidir. Bob ayrıca şifre çözme işleminden önce yakın zamandaki yinelenen NS mesajlarını tespit etmek ve düşürmek için yinelenen geçici anahtar (Elligator2 kod çözme öncesi veya sonrası) için daha önceki bir yeniden oynatma tespit kontrolü kullanabilir.
+
+### Yeniden Oynatma Önleme
 
 NSR ve ES mesajları, session tag tek kullanımlık olduğu için doğal olarak tekrar oynatma korumasına sahiptir.
 
 Garlic mesajları ayrıca router, I2NP mesaj kimliğine dayalı router genelinde Bloom filtresi uygularsa tekrar oynatma korumasına sahiptir.
 
-## İlgili Değişiklikler
-
 ECIES Hedeflerinden Veritabanı Aramaları: [Prop154](/proposals/154-ratchet/)'e bakın, şimdi 0.9.46 sürümü için [I2NP](/docs/specs/i2np/)'ye dahil edilmiştir.
+
+## İlgili Değişiklikler
 
 Bu spesifikasyon, leaseSet ile birlikte X25519 genel anahtarını yayınlamak için LS2 desteği gerektirir. [I2NP](/docs/specs/i2np/) içindeki LS2 spesifikasyonlarında herhangi bir değişiklik gerekmez. Tüm destek, 0.9.38'de uygulanmış olan [Prop123](/proposals/123-new-netdb-entries/) içinde tasarlanmış, spesifiye edilmiş ve uygulanmıştır.
 
@@ -2391,13 +2393,15 @@ ECIES'i etkinleştirmek için gereken seçenek, I2CP, BOB, SAM veya i2ptunnel i�
 
 Tipik değerler yalnızca ECIES için i2cp.leaseSetEncType=4 veya ECIES ve ElGamal ikili anahtarları için i2cp.leaseSetEncType=4,0'dır.
 
-## Uyumluluk
-
 Çift anahtar ile LS2'yi destekleyen herhangi bir router (0.9.38 veya daha yüksek) çift anahtarlı destinasyonlara bağlantıyı desteklemelidir.
+
+## Uyumluluk
 
 Yalnızca ECIES hedefleri, şifrelenmiş arama yanıtları almak için floodfill'lerin çoğunluğunun 0.9.46 sürümüne güncellenmesini gerektirir. Bkz. [Prop154](/proposals/154-ratchet/).
 
 ECIES-only hedefleri yalnızca ECIES-only olan veya dual-key olan diğer hedeflerle bağlantı kurabilir.
+
+ECIES-only destination'lar yalnızca ECIES-only veya dual-key olan diğer destination'larla bağlantı kurabilir.
 
 ## Referanslar
 

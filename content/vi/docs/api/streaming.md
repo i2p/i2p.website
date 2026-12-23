@@ -309,23 +309,27 @@ Từ phiên bản phát hành 0.9.18, các ping và pong có thể chứa payloa
 
 Streaming có thể được cấu hình để vô hiệu hóa việc gửi pong bằng cách thiết lập i2p.streaming.answerPings=false.
 
-### Các Vấn Đề 0-RTT {#0rtt}
+### Payload có độ dài bằng không {#zero}
 
-Như đã lưu ý ở trên, không giống như TCP, streaming cho phép truyền dữ liệu 0-RTT bằng cách gộp dữ liệu vào gói SYN. Đây là cách triển khai được ưu tiên. NGOÀI RA, streaming cho phép các gói dữ liệu bổ sung (tối đa bằng kích thước cửa sổ ban đầu) được gửi sau SYN, trước khi nhận được SYN-ACK. Những gói này sẽ có số thứ tự khác không, sẽ không có cờ SYN được đặt, và sẽ có sendStreamID bằng không.
+Các packet có số thứ tự lớn hơn không nhưng payload có độ dài bằng không nên hiếm gặp, tuy nhiên vẫn hợp lệ. Chúng có thể được tạo ra, ví dụ, khi gửi một packet với cờ CLOSE.
 
-Các bên nhận nên thiết kế để xử lý các gói tin bị lộn xộn thứ tự hoặc bị mất trong quá trình handshake, bao gồm việc các gói tin dữ liệu đến trước gói SYN. Cách triển khai được khuyên dùng là xếp hàng đợi, không loại bỏ, các gói tin không phải SYN cho một ID không xác định, và lấy chúng từ hàng đợi sau khi nhận được gói SYN.
+### Vấn đề 0-RTT {#0rtt}
 
-Theo chiều ngược lại, mọi thứ cũng tương tự. Người nhận kết nối (Bob) nên trì hoãn việc gửi SYN-ACK (ACK DELAY) và đợi một khoảng thời gian ngắn để nhận dữ liệu từ ứng dụng. Khi nhận được dữ liệu từ ứng dụng, đặt nó (tối đa là kích thước gói tin tối đa) vào gói tin SYN-ACK và gửi đi. Các gói tin dữ liệu bổ sung, tối đa đến kích thước cửa sổ ban đầu, cũng có thể được gửi mà không cần đợi ACK của SYN-ACK.
+Như đã nêu ở trên, khác với TCP, streaming cho phép truyền dữ liệu 0-RTT bằng cách gộp dữ liệu vào gói SYN. Đây là cách triển khai được ưu tiên. NGOÀI RA, streaming cho phép gửi thêm các gói dữ liệu (tối đa bằng kích thước cửa sổ ban đầu) sau SYN, trước khi nhận được SYN-ACK. Các gói này sẽ có số tuần tự khác không, không bật cờ SYN và có sendStreamID bằng không.
 
-Bên khởi tạo nên đệm các gói dữ liệu nhận được trước SYN-ACK, tương tự như việc xử lý không theo thứ tự sau khi quá trình bắt tay hoàn tất.
+Bên nhận nên thiết kế để chịu được các gói tin đến sai thứ tự hoặc bị mất trong quá trình handshake, bao gồm cả trường hợp các gói dữ liệu đến trước SYN. Cách triển khai được ưu tiên là đưa vào hàng đợi, thay vì loại bỏ, các gói không phải SYN ứng với một ID chưa biết, và lấy chúng ra khỏi hàng đợi sau khi SYN được nhận.
 
-### Kiểm thử Thư viện Streaming {#testing}
+Ở chiều ngược lại, mọi thứ cũng tương tự. Bên nhận kết nối (Bob) nên trì hoãn việc gửi SYN-ACK (ACK DELAY) và chờ một thời gian ngắn để nhận dữ liệu từ ứng dụng. Khi nhận được dữ liệu từ ứng dụng, hãy đưa dữ liệu đó (tối đa bằng kích thước gói tối đa) vào gói SYN-ACK và gửi đi. Các gói dữ liệu bổ sung, tối đa bằng kích thước cửa sổ ban đầu, cũng có thể được gửi mà không cần chờ ACK của SYN-ACK.
 
-Đối với các nhà phát triển đang thử nghiệm các thư viện streaming mới hoặc đã thay đổi, Java I2P cung cấp một tiện ích thử nghiệm cục bộ đơn giản để thử nghiệm có thể tái tạo các điều kiện mạng thực tế, bao gồm độ trễ, mất gói tin và jitter độ trễ. Đây là một stub nhỏ chỉ triển khai một máy chủ I2CP cho các kết nối cục bộ.
+Bên khởi tạo nên đệm bất kỳ gói dữ liệu nào nhận được trước SYN-ACK, giống như cách xử lý ngoài thứ tự sau khi handshake hoàn tất.
 
-Các nhà phát triển nên kiểm thử với một phạm vi rộng các tham số điển hình, bao gồm độ trễ từ 10ms đến ít nhất 15s, và tỷ lệ mất gói từ 0 đến 10%. Thêm jitter giúp dễ dàng kiểm thử việc xử lý các gói tin không theo thứ tự.
+### Kiểm thử các thư viện streaming {#testing}
 
-Đây cũng là một thiết lập tốt để kiểm tra tràn bộ đệm (CHOKE/UNCHOKE) bằng cách tạm dừng thủ công một trong hai ứng dụng.
+Đối với các nhà phát triển đang kiểm thử các thư viện streaming mới hoặc đã thay đổi, Java I2P cung cấp một tiện ích kiểm thử cục bộ đơn giản để kiểm thử có thể tái lập các điều kiện mạng thực tế, bao gồm độ trễ, mất gói và delay jitter. Đây là một stub nhỏ chỉ triển khai I2CP server cho các kết nối cục bộ.
+
+Các nhà phát triển nên kiểm thử với nhiều tham số điển hình, bao gồm latency từ 10ms đến ít nhất 15s, và packet loss từ 0 đến 10%. Việc thêm jitter giúp dễ dàng kiểm thử việc xử lý các gói tin đến không đúng thứ tự.
+
+Đây cũng là một thiết lập phù hợp để kiểm thử tràn bộ đệm (CHOKE/UNCHOKE) bằng cách tạm dừng thủ công một trong hai ứng dụng.
 
 Từ gói mã nguồn i2p.i2p:
 
@@ -334,28 +338,28 @@ Từ gói mã nguồn i2p.i2p:
 - Developers can pass I2CP options (e.g., tunnel lengths, encryption types, or connection settings) through the `options` map.  
 - `I2PSocket` and `I2PServerSocket` mirror standard Java `Socket` interfaces, making migration straightforward.
 
-### Ghi chú về i2p.streaming.profile {#profile}
+### i2p.streaming.profile Ghi chú {#profile}
 
-Tùy chọn này hỗ trợ hai giá trị; 1=bulk và 2=interactive. Tùy chọn này cung cấp gợi ý cho thư viện streaming và/hoặc router về mẫu lưu lượng dự kiến.
+Tùy chọn này hỗ trợ hai giá trị; 1=bulk và 2=interactive. Tùy chọn này cung cấp gợi ý cho streaming library và/hoặc router về mẫu lưu lượng được mong đợi.
 
-"Bulk" có nghĩa là tối ưu hóa cho băng thông cao, có thể phải đánh đổi độ trễ. Đây là mặc định. "Interactive" có nghĩa là tối ưu hóa cho độ trễ thấp, có thể phải đánh đổi băng thông hoặc hiệu suất. Các chiến lược tối ưu hóa, nếu có, phụ thuộc vào cách triển khai và có thể bao gồm các thay đổi bên ngoài giao thức streaming.
+"Bulk" có nghĩa là tối ưu cho băng thông cao, có thể phải đánh đổi bằng độ trễ. Đây là mặc định. "Interactive" có nghĩa là tối ưu cho độ trễ thấp, có thể phải đánh đổi bằng băng thông hoặc hiệu quả. Các chiến lược tối ưu, nếu có, phụ thuộc vào cách triển khai và có thể bao gồm các thay đổi nằm ngoài giao thức streaming.
 
-Qua phiên bản API 0.9.63, Java I2P sẽ trả về lỗi cho bất kỳ giá trị nào khác ngoài 1 (bulk) và tunnel sẽ không khởi động được. Từ API 0.9.64 trở đi, Java I2P bỏ qua giá trị này. Qua phiên bản API 0.9.63, i2pd đã bỏ qua tùy chọn này; nó được triển khai trong i2pd từ API 0.9.64.
+Từ API phiên bản 0.9.63 trở về trước, Java I2P sẽ trả về lỗi với mọi giá trị khác 1 (bulk) và tunnel sẽ không khởi động được. Kể từ API 0.9.64, Java I2P bỏ qua giá trị này. Từ API phiên bản 0.9.63 trở về trước, i2pd đã bỏ qua tùy chọn này; tùy chọn này được triển khai trong i2pd kể từ API 0.9.64.
 
-Mặc dù giao thức streaming bao gồm một trường flag để truyền cài đặt profile đến đầu kia, điều này không được triển khai trong bất kỳ router nào đã biết.
+Mặc dù giao thức streaming có bao gồm một trường cờ để truyền cài đặt profile đến đầu bên kia, điều này không được triển khai trong bất kỳ router nào đã biết.
 
 ### Chia sẻ Control Block {#sharing}
 
-Thư viện streaming hỗ trợ chia sẻ "TCP" Control Block. Điều này chia sẻ ba tham số quan trọng của thư viện streaming (kích thước cửa sổ, thời gian khứ hồi, phương sai thời gian khứ hồi) giữa các kết nối tới cùng một peer từ xa. Tính năng này được sử dụng cho chia sẻ "tạm thời" tại thời điểm mở/đóng kết nối, không phải chia sẻ "tập hợp" trong suốt một kết nối (Xem [RFC 2140](http://www.ietf.org/rfc/rfc2140.txt)). Có một chia sẻ riêng biệt cho mỗi ConnectionManager (tức là mỗi Destination cục bộ) để không có rò rỉ thông tin sang các Destination khác trên cùng một router. Dữ liệu chia sẻ cho một peer nhất định sẽ hết hạn sau vài phút. Các tham số Control Block Sharing sau đây có thể được thiết lập cho mỗi router:
+streaming lib hỗ trợ chia sẻ Control Block "TCP". Việc này chia sẻ ba tham số quan trọng của streaming lib (kích thước window, round trip time, độ biến thiên round trip time) giữa các kết nối đến cùng một peer từ xa. Tính năng này được dùng để chia sẻ "temporal" tại thời điểm mở/đóng kết nối, không phải chia sẻ "ensemble" trong suốt một kết nối (xem [RFC 2140](http://www.ietf.org/rfc/rfc2140.txt)). Có một vùng chia sẻ riêng cho mỗi ConnectionManager (tức là cho mỗi Destination cục bộ) để không rò rỉ thông tin sang các Destination khác trên cùng một router. Dữ liệu chia sẻ cho một peer nhất định sẽ hết hạn sau vài phút. Có thể đặt các tham số Control Block Sharing sau đây theo từng router:
 
 1. **SYN sent** — initiator includes optional data.  
 2. **SYN/ACK response** — responder includes optional data.  
 3. **ACK finalization** — establishes reliability and session state.  
 4. **FIN/RESET** — used for orderly closure or abrupt termination.
 
-### Các Tham Số Khác {#other}
+### Các tham số khác {#other}
 
-Các tham số sau đây là giá trị mặc định được khuyến nghị. Giá trị mặc định có thể khác nhau, tùy thuộc vào cách triển khai:
+Các tham số sau đây là giá trị mặc định được khuyến nghị. Giá trị mặc định có thể khác nhau tùy thuộc vào cách triển khai:
 
 - The streaming layer continuously adapts to network latency and throughput via RTT-based feedback.  
 - Applications perform best when routers are contributing peers (participating tunnels enabled).  
@@ -363,11 +367,11 @@ Các tham số sau đây là giá trị mặc định được khuyến nghị. 
 
 ### Lịch sử {#history}
 
-Thư viện streaming đã phát triển một cách tự nhiên cho I2P - đầu tiên mihi đã triển khai "mini streaming library" như một phần của I2PTunnel, được giới hạn ở kích thước cửa sổ là 1 message (yêu cầu ACK trước khi gửi message tiếp theo), sau đó nó được tái cấu trúc thành một giao diện streaming tổng quát (phản ánh TCP sockets) và triển khai streaming đầy đủ được triển khai với giao thức sliding window và các tối ưu hóa để tính đến sản phẩm băng thông cao x độ trễ. Các stream riêng lẻ có thể điều chỉnh kích thước packet tối đa và các tùy chọn khác. Kích thước message mặc định được chọn để phù hợp chính xác với hai tunnel message I2NP 1K, và là một sự cân bằng hợp lý giữa chi phí băng thông của việc truyền lại các message bị mất và độ trễ cùng overhead của nhiều message.
+Thư viện streaming đã phát triển một cách tự nhiên cho I2P - đầu tiên mihi triển khai "mini streaming library" như một phần của I2PTunnel, với giới hạn kích thước cửa sổ là 1 message (yêu cầu ACK trước khi gửi message tiếp theo), sau đó nó được tách ra thành một giao diện streaming chung (mô phỏng theo TCP socket) và phiên bản streaming đầy đủ đã được triển khai với giao thức cửa sổ trượt cùng các tối ưu hóa để tính đến tích băng thông × độ trễ lớn. Mỗi stream riêng lẻ có thể điều chỉnh kích thước packet tối đa và các tùy chọn khác. Kích thước message mặc định được chọn để vừa khít chính xác trong hai tunnel message I2NP 1K, và là sự cân bằng hợp lý giữa chi phí băng thông khi truyền lại các message bị mất với độ trễ và chi phí phụ trội của nhiều message.
 
 ## Interoperability and Best Practices
 
-Hành vi của thư viện streaming có tác động sâu sắc đến hiệu suất ở cấp độ ứng dụng, và do đó, đây là một lĩnh vực quan trọng cần được phân tích thêm.
+Hành vi của thư viện streaming có ảnh hưởng sâu sắc đến hiệu năng ở cấp ứng dụng, và do đó, đây là một lĩnh vực quan trọng cần phân tích thêm.
 
 - Always test against both **Java I2P** and **i2pd** to ensure full compatibility.  
 - Although the protocol is standardized, minor implementation differences may exist.  
