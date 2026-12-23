@@ -10,8 +10,8 @@ aliases:
   - "/docs/specs/ecies-x25519-aead-ratchet"
   - "/docs/specs/ecies-x25519-aead-ratchet/"
 category: "Protocols"
-lastUpdated: "2025-06"
-accurateFor: "0.9.67"
+lastUpdated: "2026-12"
+accurateFor: "0.9.72"
 ---
 
 ## Note
@@ -1746,6 +1746,18 @@ tagsetKey = HKDF(sharedSecret, ZEROLEN, "XDHRatchetTagSet", 32)
 rootKey = nextRootKey // from previous tagset in this direction
 newTagSet = DH_INITIALIZE(rootKey, tagsetKey)
 ```
+
+##### DH RATCHET RATE LIMITING
+
+To prevent resource exhaustion,
+implementations must not allow more than one unique pending next key.
+Discard additional keys; do not compute the DH or generate another pending tagset.
+Implementations should require a minimum time, or a minimum number
+of consumed tags (recommended: 512) before accepting a next key.
+The recommendation is to send a next key starting at tag 4096.
+Ratcheting faster than every 512 tags is not recommended.
+
+
 #### 4b) Session Tag Ratchet
 
 Ratchets for every message, as in Signal. The session tag ratchet is
